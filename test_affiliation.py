@@ -15,6 +15,23 @@ from counts import expected
 N = expected()
 
 
+def verify_palette():
+    """Every category colour is a saturated, high-visibility hue, never a near-white or grey."""
+    import colorsys
+    import re
+
+    seen = set()
+    viewer = Path("site/index.html").read_text()
+    for k, (_, _, hex_) in classes.items():
+        r, g, b = (int(hex_[i : i + 2], 16) / 255 for i in (1, 3, 5))
+        _, s, v = colorsys.rgb_to_hsv(r, g, b)
+        assert s >= 0.6 and v >= 0.55, (k, hex_, s, v)
+        assert hex_ not in seen, hex_
+        seen.add(hex_)
+        # The imagery viewer repeats the palette and must stay in step.
+        assert re.search(rf'{k}: \["[^"]+", "{hex_}"\]', viewer), (k, hex_)
+
+
 def verify_files():
     with Path("buildings.csv").open() as fp:
         rows = list(csv.DictReader(fp))
@@ -114,5 +131,6 @@ def verify_browser():
 
 
 if __name__ == "__main__":
+    verify_palette()
     verify_files()
     verify_browser()

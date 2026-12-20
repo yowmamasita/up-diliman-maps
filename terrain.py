@@ -180,7 +180,7 @@ def draw(fs, records):
                     stats["buildings"] += 1
                     category = records[f.id]["category"]
                     color = classes[category][2]
-                    edge = "#757572" if category == "unknown" else "#5b5255"
+                    edge = "#3b3436"
                     attrs += f' data-use="{category}"'
                 layers[ctx + "buildings"].append(element(g, color, edge, 0.75, attrs))
             elif on and (style := land(t)):
