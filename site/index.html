@@ -134,6 +134,7 @@ function fit(bounds, maxZoom = 18) {
 // Rotating or resizing across the breakpoint refits the overview, or the selection.
 phoneQuery.addEventListener("change", () => {
   if (!geo) return;
+  map.invalidateSize({ pan: false });
   const layer = byId.get(selected);
   fit(layer ? layerBounds(layer) : geo.getBounds(), layer ? 19 : 18);
 });
@@ -220,6 +221,12 @@ function select(id, zoom = true) {
     $("panel").scrollTop = 0;
   }
   if (zoom) fit(layerBounds(layer), 19);
+  else if (phoneQuery.matches) {
+    // A tapped footprint stays visible above the collapsed panel.
+    const c = map.latLngToContainerPoint(layerBounds(layer).getCenter());
+    const top = $("panel").getBoundingClientRect().top;
+    if (c.y > top - 20) map.panBy([0, c.y - top / 2]);
+  }
   if (location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
 }
 

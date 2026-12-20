@@ -112,10 +112,26 @@ def check_site():
             p.wait_for_selector("#legend label")
             p.evaluate("void map.addLayer(drones)")
             p.wait_for_function("!document.getElementById('drone').hidden")
-            p.locator("#drone summary").scroll_into_view_if_needed()
-            assert p.locator("#drone summary").is_visible()
+            panel = p.locator("#panel").bounding_box()
+            p.mouse.move(panel["x"] + 40, panel["y"] + 40)
+            p.mouse.wheel(0, 2000)
+            p.wait_for_function("document.getElementById('panel').scrollTop > 0")
             box = p.locator("#drone summary").bounding_box()
-            assert box["y"] + box["height"] <= 568, box
+            assert panel["y"] <= box["y"] and box["y"] + box["height"] <= 568, box
+            # Tapping a footprint low on the map pans it clear of the panel.
+            p.locator("#toggle").click()
+            p.evaluate("""() => {
+                const layer = byId.get('w258071367');
+                map.setView(layer.getBounds().getCenter(), 19, { animate: false });
+                const top = document.getElementById('panel').getBoundingClientRect().top;
+                map.panBy([0, -(top - map.getSize().y / 2) - 40], { animate: false });
+                layer.fire('click');
+            }""")
+            p.wait_for_timeout(500)
+            assert p.evaluate("""() => {
+                const c = map.latLngToContainerPoint(byId.get('w258071367').getBounds().getCenter());
+                return c.y < document.getElementById('panel').getBoundingClientRect().top;
+            }""")
             p.close()
             # A failed or malformed data request says so instead of loading forever.
             for status, body in [(404, ""), (200, "{}")]:
@@ -132,7 +148,7 @@ def check_site():
             p.goto(url)
             p.wait_for_selector("#legend label")
             p.set_viewport_size({"width": 360, "height": 760})
-            # Rotating to portrait refits the overview above the panel.
+            # Rotating to portrait refits the overview above the panel, and back again.
             p.wait_for_timeout(400)
             assert p.evaluate("""() => {
                 const c = map.latLngToContainerPoint(geo.getBounds().getCenter());
@@ -142,6 +158,10 @@ def check_site():
                 "document.querySelector('.leaflet-control-attribution').getBoundingClientRect().bottom"
                 " < document.getElementById('panel').getBoundingClientRect().top"
             )
+            p.set_viewport_size({"width": 1400, "height": 900})
+            p.wait_for_timeout(400)
+            assert p.evaluate("map.getZoom()") < 17
+            p.set_viewport_size({"width": 360, "height": 760})
             # Credits for drone imagery disappear with the layer, also after a resize.
             p.evaluate("void map.addLayer(drones)")
             p.wait_for_function("!document.getElementById('drone').hidden")
