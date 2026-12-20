@@ -16,7 +16,9 @@ uv pip install -r requirements.txt
 .venv/bin/python audit.py
 .venv/bin/python test_affiliation.py
 .venv/bin/python test_facilities.py
+.venv/bin/python counts.py
 .venv/bin/python test_review.py
+.venv/bin/python test_site.py
 .venv/bin/python package.py
 ```
 

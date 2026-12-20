@@ -20,7 +20,7 @@ There are 11,644 mapped footprints. 193 are confirmed UP facilities and **4,722 
 |---|---|---|---|
 | 1 | **Close the leads.** Each of these records has a clue but not enough evidence yet. Open [review.html](https://yowmamasita.github.io/up-diliman-maps/review.html), choose "Unresolved", then the "Conflicts or leads" filter. That filter also lists the 2 status questions from task 4. | 168 | Anyone with a browser |
 | 2 | **Check the edge buildings.** These footprints sit across the campus boundary. Is each one UP, a neighbour, or neither? | 111 | Anyone |
-| 3 | **Name the big unknown buildings.** 33 unresolved footprints are 300 m² or larger, e.g. the block between Romulo Hall and the School of Economics, the block north of DOST-ASTI, and the large roofs between Pael and the BAI compound. No online source names them. | 33 | **People on campus** (a photo of a building sign is enough) |
+| 3 | **Name the big unknown buildings.** 33 unresolved footprints are 300 m² or larger, e.g. the block between Romulo Hall and the School of Economics, the block north of DOST-ASTI, and the large roofs between Pael and the BAI compound. Most have no online listing at all; a few have only weak leads. | 33 | **People on campus** (a photo of a building sign is enough) |
 | 4 | **Settle two status questions.** Is the former CASAA site gone? Is the Citimall block in use? | 2 | People on campus |
 | 5 | **Review the settlement grouping.** About 4,300 unresolved footprints fall inside informal settlements ([study](source/settlements.md)). They need a reviewed ID list before they can be classed as community. | 4,300 | Researchers |
 | 6 | **Match the directory records.** 125 of the 315 entries in the [campus architect's directory](https://oca-upd-portal.netlify.app/buildings/upd) aren't linked to a footprint yet. Some are demolished or planned; others have no pin, e.g. Music Annex, Engineering Library and the CVM buildings. | 125 | Anyone |
@@ -56,6 +56,7 @@ uv pip install -r requirements.txt
 .venv/bin/python -m playwright install chromium
 .venv/bin/python build.py          # about 30 seconds; writes the map, explorer, review and atlas
 .venv/bin/python counts.py         # shows which totals your change moved
+.venv/bin/python audit.py
 .venv/bin/python test_affiliation.py && .venv/bin/python test_facilities.py && .venv/bin/python test_review.py && .venv/bin/python test_site.py
 ```
 
