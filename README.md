@@ -6,8 +6,8 @@ An open map of every building on the University of the Philippines Diliman campu
 
 This is a community project. It is not affiliated with or endorsed by the University of the Philippines.
 
-**[Open the map viewer](https://yowmamasita.github.io/up-diliman-maps/)**. You can zoom in, search, and click any building to see its evidence. From there you can also open:
-- the [building explorer](https://yowmamasita.github.io/up-diliman-maps/buildings.html);
+**[Open the building explorer](https://yowmamasita.github.io/up-diliman-maps/)**. It opens on the confirmed UP facilities. You can zoom in, search, and click any building to see its evidence. From there you can also open:
+- the [imagery viewer](https://yowmamasita.github.io/up-diliman-maps/map-viewer.html), an OpenStreetMap base with drone imagery;
 - the [evidence review](https://yowmamasita.github.io/up-diliman-maps/review.html);
 - the [facility atlas](https://yowmamasita.github.io/up-diliman-maps/facilities.html);
 - the [print map and downloads](https://yowmamasita.github.io/up-diliman-maps/map.html) (PDF, SVG, GeoJSON, CSV, DXF).
@@ -71,7 +71,7 @@ Open `buildings.html` or `review.html` in a browser. [BUILD.md](BUILD.md) has th
 | `source/oca.tsv`, `annex.tsv` | Matches to the campus architect directory and the 2023 building inventory |
 | `source/settlements.*` | Draft grouping of the settlement footprints |
 | `source/diliman.osm.pbf` | The OpenStreetMap snapshot everything is built from |
-| `site/index.html` | The map viewer published on GitHub Pages |
+| `site/index.html` | The imagery viewer, published on GitHub Pages as `map-viewer.html` |
 | `*.py`, `*.template.html` | Build scripts and page templates |
 | `counts.json` | Expected totals checked by the tests |
 

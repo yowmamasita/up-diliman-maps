@@ -1,4 +1,4 @@
-"""Checks the GitHub Pages map viewer (site/index.html) against the built register."""
+"""Checks the imagery viewer (site/index.html, published as map-viewer.html) against the built register."""
 
 import functools
 import http.server

@@ -238,3 +238,5 @@ def export(records, places, content, names):
         .replace("<!--PLAN-->", svg(W, H, [content, show_labels(names)]))
     )
     Path("buildings.html").write_text(html)
+    # The imagery viewer reads buildings.geojson and layers.json from beside it.
+    Path("map-viewer.html").write_text(Path("site/index.html").read_text())

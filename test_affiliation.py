@@ -76,6 +76,10 @@ def verify_browser():
             errors = []
             p.on("pageerror", lambda e, sink=errors: sink.append(str(e)))
             p.goto(Path("buildings.html").resolve().as_uri())
+            # With no hash the explorer opens on UP facilities, as the site home does.
+            assert p.locator("[data-filter=up]").get_attribute("aria-pressed") == "true"
+            assert p.locator("#buildings path:not(.dim)").count() == N["up_facilities"]
+            assert p.locator('nav a[href="map-viewer.html"]').count() == 1
             assert p.evaluate("document.documentElement.scrollWidth") == w
             q = p.locator("#query")
             q.fill("Quezon Hall")

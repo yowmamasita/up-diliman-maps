@@ -29,7 +29,7 @@ nav{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;margin:12px 0}
 <input id="query" type="search" aria-label="Find a building, site or OSM ID" placeholder="Find a building, site or OSM ID">
 <span id="count" aria-live="polite"></span><div id="results"></div>
 <div id="info" aria-live="polite"></div><div id="filters"></div>
-<nav><a href="review.html">Building review</a><a href="facilities.html">Facility dimensions</a><a href="buildings.csv" download>CSV</a><a href="buildings.geojson" download>GeoJSON</a><a href="UP-Diliman.pdf">Atlas</a><a href="map.html">Map &amp; sources</a></nav>
+<nav><a href="map-viewer.html">Imagery viewer</a><a href="review.html">Building review</a><a href="facilities.html">Facility dimensions</a><a href="buildings.csv" download>CSV</a><a href="buildings.geojson" download>GeoJSON</a><a href="UP-Diliman.pdf">Atlas</a><a href="map.html">Map &amp; sources</a></nav>
 <details><summary>How to read the classifications</summary>
 <p>Residential form identifies mapped houses, terraces or detached homes. It cannot establish a current occupant or residential tenure. UP facility means a building name or use matched to a university record, including teaching, research, service and residence halls. A match does not establish whether the building is currently open. Likely UP covers mapped university uses and footprints within a UP unit compound. Housing is an estate-level identification. Community means a local facility or residential context. BLISS developments have residential context only. Unresolved covers missing or conflicting evidence and historical structures. Individual occupants and property titles are unverified.</p>
 <p>The map gives specific building evidence priority. Otherwise, a site match requires at least 90% of the footprint inside both the site and the outline. Another institution or a commercial use may be on university land. The legend counts footprints, including auxiliary structures, from 18 December 2026.</p>
@@ -167,7 +167,7 @@ svg.onpointerup=e=>{pointers.delete(e.pointerId);if(!dragged&&start&&byID.has(st
 svg.onpointercancel=e=>{pointers.delete(e.pointerId);dragged=true};
 clearInfo();update();
 function locate(){
- const id=location.hash.slice(1);
+ const id=location.hash.slice(1)||'up';
  if(Object.hasOwn(types,id))document.querySelector('[data-filter='+id+']').click();
  else if(byID.has(id)){filter='';query.value='';update();choose(id,true)}
 }
