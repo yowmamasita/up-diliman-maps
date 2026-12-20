@@ -227,7 +227,9 @@ function select(id, zoom = true, tapped = null) {
     const top = $("panel").getBoundingClientRect().top;
     // Aim between the zoom and layer buttons and the panel, so neither covers the spot.
     const controls = document.querySelector(".leaflet-top.leaflet-right").getBoundingClientRect().bottom;
-    if (c.y > top - 20) map.panBy([0, c.y - (controls + top) / 2]);
+    // On short landscape screens the buttons reach the panel; then aim above the panel only.
+    const target = controls < top - 40 ? (controls + top) / 2 : top / 2;
+    if (c.y > top - 20) map.panBy([0, c.y - target]);
   }
   if (location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
 }
