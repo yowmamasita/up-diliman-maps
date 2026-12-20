@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Building review · UP Diliman</title>
+    <style>
+      @font-face {
+        font-family: Source;
+        src: url(source/SourceSans3.ttf);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f8f8f3;
+        color: #193936;
+        font:
+          16px/1.36 Source,
+          system-ui,
+          sans-serif;
+        --red: #86293f;
+        --green: #16493e;
+        --line: #d7dfd8;
+        --grey: #48655f;
+      }
+      nav,
+      .row,
+      .spread,
+      header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      a {
+        color: var(--red);
+        text-underline-offset: 3px;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+        background: white;
+        border: 1px solid #b5c5b9;
+        padding: 7px 10px;
+        border-radius: 4px;
+        min-width: 0;
+      }
+      button,
+      select,
+      summary {
+        cursor: pointer;
+      }
+      header,
+      .spread {
+        justify-content: space-between;
+      }
+      header {
+        background: #123d35;
+        padding: 15px 3vw;
+        color: white;
+      }
+      header a {
+        color: inherit;
+        text-decoration: none;
+      }
+      header strong {
+        font-size: 21px;
+      }
+      header b {
+        font-weight: 500;
+        opacity: 0.82;
+      }
+      nav {
+        font-weight: 600;
+        font-size: 15px;
+      }
+      nav a:hover,
+      a:hover {
+        text-decoration: underline;
+      }
+      main {
+        max-width: 1450px;
+        margin: auto;
+        padding: 28px 3vw 60px;
+      }
+      h1,
+      h2 {
+        margin: 0;
+        letter-spacing: -0.03em;
+        line-height: 1.04;
+      }
+      h1 {
+        font-size: clamp(34px, 4vw, 48px);
+      }
+      p {
+        margin: 9px 0;
+        max-width: 88ch;
+      }
+      small,
+      .small {
+        font-size: 14px;
+        color: var(--grey);
+      }
+      #totals {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        margin: 23px 0 15px;
+        gap: 8px;
+      }
+      #totals button {
+        text-align: left;
+        padding: 13px;
+        font-size: 15px;
+        line-height: 1.15;
+        border: 1px solid var(--line);
+        border-radius: 5px;
+      }
+      #totals strong {
+        font-size: 28px;
+        display: block;
+        margin-bottom: 3px;
+      }
+      #totals button[aria-pressed="true"] {
+        color: white;
+        background: #86293f;
+        border-color: #86293f;
+      }
+      button:hover {
+        background: #e5efe5;
+      }
+      button:disabled {
+        opacity: 0.55;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: 1.45fr 1fr 1fr 1.1fr 1fr auto;
+        gap: 8px;
+      }
+      section,
+      aside,
+      details {
+        margin-top: 16px;
+        padding: 18px;
+        border: 1px solid var(--line);
+        background: white;
+        border-radius: 6px;
+        min-width: 0;
+      }
+      #record {
+        overflow-wrap: anywhere;
+        border-left: 4px solid var(--red);
+      }
+      #record h2 {
+        font-size: 27px;
+        margin: 6px 0;
+      }
+      #record nav {
+        margin-top: 14px;
+      }
+      #record p {
+        max-width: 110ch;
+      }
+      #extra:empty {
+        display: none;
+      }
+      #table {
+        padding: 0;
+        overflow: hidden;
+      }
+      #table > .spread {
+        padding: 11px 15px;
+      }
+      #table button {
+        padding: 5px 10px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-variant-numeric: tabular-nums;
+      }
+      td,
+      th {
+        text-align: left;
+        border-bottom: 1px solid #e6ebe7;
+        padding: 9px 13px;
+        overflow-wrap: anywhere;
+      }
+      th {
+        background: #e8eee8;
+        color: var(--grey);
+        font-weight: 600;
+        font-size: 14px;
+      }
+      td:first-child {
+        width: 36%;
+      }
+      td:last-child,
+      th:last-child {
+        text-align: right;
+      }
+      td small,
+      td a {
+        display: block;
+      }
+      td a {
+        font-weight: 600;
+      }
+      tr.current {
+        background: #f9eeed;
+      }
+      .badge {
+        display: inline-block;
+        background: #e6eee6;
+        color: #19533e;
+        padding: 3px 7px;
+        border-radius: 3px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .unknown,
+      .site {
+        background: #fae9ce;
+        color: #814214;
+      }
+      .up {
+        background: #f7dfe7;
+        color: #86293f;
+      }
+      summary {
+        font-weight: 600;
+      }
+      footer {
+        margin-top: 22px;
+      }
+      @media (max-width: 850px) {
+        .controls {
+          grid-template-columns: 1fr 1fr;
+        }
+        .controls input {
+          grid-column: span 2;
+        }
+        #totals {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        td:nth-child(4),
+        th:nth-child(4) {
+          display: none;
+        }
+      }
+      @media (max-width: 600px) {
+        main {
+          padding: 16px 12px;
+        }
+        nav {
+          gap: 7px 12px;
+        }
+        header {
+          padding: 12px;
+        }
+        #totals {
+          grid-template-columns: 1fr 1fr;
+          gap: 6px;
+          margin-top: 16px;
+        }
+        #totals button {
+          padding: 8px;
+          font-size: 14px;
+        }
+        #totals strong {
+          font-size: 21px;
+        }
+        #totals button:last-child {
+          grid-column: span 2;
+        }
+        #totals button:last-child strong {
+          display: inline;
+          margin-right: 8px;
+        }
+        td,
+        th {
+          padding: 8px 7px;
+          font-size: 14px;
+        }
+        td:nth-child(2),
+        th:nth-child(2) {
+          display: none;
+        }
+        td:first-child {
+          width: 45%;
+        }
+        td:last-child {
+          width: 21%;
+        }
+        small,
+        .small,
+        td .badge {
+          font-size: 13px;
+        }
+        .controls > * {
+          padding: 7px;
+          font-size: 14px;
+        }
+        #record h2 {
+          font-size: 22px;
+        }
+        aside,
+        details {
+          padding: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="row"><strong>UP Diliman</strong><b>Building review</b></div>
+      <nav>
+        <a href="buildings.html#unknown">Unresolved map</a
+        ><a href="facilities.html">Facility atlas</a
+        ><a download href="unresolved.csv">Unresolved CSV</a
+        ><a download href="building-review.csv">Full review CSV</a>
+      </nav>
+    </header>
+    <main>
+      <h1>Which buildings belong to UP?</h1>
+      <p id="intro"></p>
+      <div id="totals"></div>
+      <div class="controls">
+        <input
+          type="search"
+          id="q"
+          placeholder="Building, alias, street, ID or unit"
+          aria-label="Search reviewed footprints"
+        /><select id="scope" aria-label="Review scope">
+          <option value="">All evidence</option>
+          <option value="prior">Previously unresolved</option>
+          <option value="changed">Changed use</option>
+          <option value="pins">Directory pins</option>
+          <option value="lead">Conflicts or leads</option>
+          <option value="status">Status unresolved</option>
+          <option value="flagged">Pin warnings</option>
+          <option value="boundary">Boundary checks</option>
+          <option value="large">At least 500 m²</option></select
+        ><select id="area" aria-label="Barangay"></select
+        ><select id="grid" aria-label="Grid cell"></select
+        ><select id="order" aria-label="Sort">
+          <option>Largest first</option>
+          <option>Smallest first</option>
+          <option>By name</option></select
+        ><button id="reset">Reset</button>
+      </div>
+      <aside id="record" aria-live="polite"></aside>
+      <section id="table">
+        <div class="spread">
+          <strong id="count"></strong>
+          <div class="row">
+            <button id="prev">Previous</button
+            ><span id="page" class="small"></span
+            ><button id="next">Next</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Building or map ID</th>
+              <th>Previous</th>
+              <th>Current use</th>
+              <th>Barangay</th>
+              <th>Area m²</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </section>
+      <details>
+        <summary>How to read this review</summary>
+        <p>
+          The comparison covers the original unresolved and likely-UP records,
+          plus two corrected facility records. Select any row’s name to see its
+          evidence. Click Locate on map for the footprint and surrounding
+          streets. The facility atlas shows measurements for direct UP matches.
+        </p>
+        <p>
+          The register compares the 18 December 2026 OSM extract with the
+          <a href="https://oca-upd-portal.netlify.app/buildings/upd"
+            >campus architect’s directory</a
+          >,
+          <a href="https://ovcpd.upd.edu.ph/plans-maps/">UP plans and Annex 4</a
+          >, institutional records and mapped use. A pin inside a polygon is a
+          lead. The same directory includes project sites, demolished buildings
+          and outside institutions. A verified campus function does not verify
+          ownership, opening date or exact walls.
+        </p>
+        <p>
+          House, terrace and detached tags establish residential context only. A
+          commercial point can describe one occupant. The
+          <a href="https://lupanghinirang.upd.edu.ph/sections/communities/"
+            >university’s community history</a
+          >
+          and
+          <a
+            href="https://cids.up.edu.ph/wp-content/uploads/2024/02/Informal-Settlement-on-UP-Diliman-Campus.pdf"
+            >UP CIDS study</a
+          >
+          document how housing and university uses coexist. The
+          <a
+            href="https://services5.arcgis.com/gE59mvM953BCF5o6/arcgis/rest/services/UPDiliman/FeatureServer/1"
+            >2014 footprint layer</a
+          >
+          had duplicated records and inconsistent overlap with current mapping.
+          No classifications were assigned from it.
+        </p>
+        <p>
+          Barangay context requires 90% area overlap with one of six mapped
+          administrative boundaries. An empty field means no qualifying match in
+          that subset. Grid cells are 250 m squares. Each centroid goes into
+          just one cell, named by its southwest corner in UTM zone 51N. Menu
+          counts cover the selected group before additional filters. Geography
+          alone never determines affiliation.
+        </p>
+      </details>
+      <footer class="small">
+        20 December 2026 · Independent review · Map data ©
+        <a href="https://www.openstreetmap.org/copyright"
+          >OpenStreetMap contributors</a
+        >
+        ·
+        <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>
+      </footer>
+    </main>
+    <script>
+      const [keys, raw, types] = REVIEW_DATA;
+      const $ = (id) => document.getElementById(id);
+      const fmt = (x) =>
+        Number(x).toLocaleString("en-US", { maximumFractionDigits: 1 });
+      const esc = (s) =>
+        String(s ?? "")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;");
+      const link = (url, t) => '<a href="' + esc(url) + '">' + esc(t) + "</a>";
+      const clean = (s) =>
+        s
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "");
+      const data = raw.map((row) => {
+        let r = Object.fromEntries(keys.map((k, i) => [k, row[i]]));
+        r.search = clean(
+          [
+            r.name,
+            r.site,
+            r.osm_id,
+            r.osm_name,
+            r.previous_name,
+            r.oca_records,
+            r.state,
+            r.basis,
+            r.barangay,
+          ].join(" "),
+        );
+        return r;
+      });
+      const byID = new Map(data.map((r) => [r.osm_id, r]));
+      const groups = [
+        ["New UP matches", (r) => r.state === "New UP match"],
+        ["Context identified", (r) => r.state === "Context identified"],
+        ["Likely UP", (r) => r.category === "site"],
+        ["Unresolved", (r) => r.category === "unknown"],
+        ["All reviewed", (r) => true],
+      ];
+      const labels = {
+        up: "UP facility",
+        unknown: "Unresolved",
+        site: "Likely UP",
+        housing: "UP housing",
+        community: "Community",
+        mixed: "Shared / retail",
+        external: "Other institution",
+      };
+      const badge = (r) =>
+        '<span class="badge ' +
+        r.category +
+        '">' +
+        labels[r.category] +
+        "</span>";
+      const old = data.filter((r) => r.previous === "unknown"),
+        remaining = old.filter((r) => r.category === "unknown");
+      $("intro").textContent =
+        "Of " +
+        fmt(old.length) +
+        " previously unresolved footprints, " +
+        fmt(old.length - remaining.length) +
+        " now have a use or context. " +
+        old.filter((r) => r.category === "up").length +
+        " matched UP facilities. Another " +
+        data.filter((r) => r.previous === "site" && r.category === "up")
+          .length +
+        " likely-UP records now have direct facility evidence.";
+      let mode = 0,
+        results = [],
+        page = 0,
+        active = "",
+        perPage = 20;
+      groups.forEach(([label, test], i) => {
+        const btn = document.createElement("button");
+        btn.innerHTML =
+          "<strong>" + fmt(data.filter(test).length) + "</strong>" + label;
+        btn.onclick = () => start(i);
+        $("totals").append(btn);
+      });
+      function selectMenu(id, label, scope) {
+        const counts = new Map();
+        for (const r of scope) {
+          let v = r[id === "area" ? "barangay" : "grid"] || "Unassigned";
+          counts.set(v, (counts.get(v) || 0) + 1);
+        }
+        $(id).replaceChildren(
+          new Option(label, ""),
+          ...Array.from(counts)
+            .sort((a, b) => b[1] - a[1])
+            .map(([v, n]) => new Option(v + " · " + fmt(n), v)),
+        );
+      }
+      function start(i, target = "") {
+        mode = i;
+        page = 0;
+        $("q").value = "";
+        $("order").selectedIndex = 0;
+        $("scope").selectedIndex = 0;
+        const scope = data.filter(groups[mode][1]);
+        selectMenu("area", "All barangays", scope);
+        selectMenu("grid", "All grid cells", scope);
+        [...$("totals").children].forEach((el, j) =>
+          el.setAttribute("aria-pressed", mode === j),
+        );
+        apply(target);
+      }
+      function apply(target = "") {
+        const query = clean($("q").value.trim());
+        const scope = {
+          "": () => true,
+          prior: (r) => r.previous === "unknown",
+          changed: (r) => r.previous !== r.category,
+          pins: (r) => !!r.oca_records,
+          lead: (r) =>
+            ["Conflict or lead", "Status unresolved"].includes(r.state),
+          status: (r) => r.state === "Status unresolved",
+          flagged: (r) => !!r.pin_flags,
+          boundary: (r) => r.state === "Boundary check",
+          large: (r) => r.area_m2 >= 500,
+        }[$("scope").value];
+        results = data.filter(
+          (r) =>
+            groups[mode][1](r) &&
+            scope(r) &&
+            (!$("area").value ||
+              (r.barangay || "Unassigned") === $("area").value) &&
+            (!$("grid").value || r.grid === $("grid").value) &&
+            r.search.includes(query),
+        );
+        if ($("order").selectedIndex === 1) results.reverse();
+        if ($("order").selectedIndex === 2)
+          results.sort((a, b) =>
+            (a.name || a.osm_id).localeCompare(b.name || b.osm_id),
+          );
+        page = Math.max(
+          0,
+          Math.floor(results.findIndex((r) => r.osm_id === target) / perPage),
+        );
+        render(target);
+      }
+      function render(target = "") {
+        let items = results.slice(page * perPage, (page + 1) * perPage);
+        $("count").textContent = fmt(results.length) + " footprints";
+        $("page").textContent = results.length
+          ? page + 1 + " / " + Math.ceil(results.length / perPage)
+          : "0 / 0";
+        $("prev").disabled = !page;
+        $("next").disabled = (page + 1) * perPage >= results.length;
+        $("rows").innerHTML = items
+          .map(
+            (r) =>
+              '<tr id="row' +
+              r.osm_id +
+              '"><td>' +
+              link("#" + r.osm_id, r.name || r.osm_id) +
+              "<small>" +
+              (r.name ? r.osm_id + " · " : "") +
+              esc(r.state) +
+              "</small></td><td>" +
+              labels[r.previous] +
+              "</td><td>" +
+              badge(r) +
+              "</td><td>" +
+              esc(r.barangay || "—") +
+              "</td><td>" +
+              fmt(r.area_m2) +
+              "</td></tr>",
+          )
+          .join("");
+        if (items.length)
+          detail(items.find((r) => r.osm_id === target) || items[0]);
+        else {
+          $("record").textContent =
+            "No matching records. Try another filter or reset the review.";
+          history.replaceState(null, "", location.pathname);
+        }
+      }
+      function detail(r) {
+        active = r.osm_id;
+        document
+          .querySelectorAll("tr.current")
+          .forEach((el) => el.classList.remove("current"));
+        $("row" + active).classList.add("current");
+        history.replaceState(null, "", "#" + active);
+        const pin = r.oca_records
+          ? r.oca_records
+              .split(" | ")
+              .map((name, i) => link(r.oca_links.split(" | ")[i], name))
+              .join(" · ")
+          : "";
+        $("record").innerHTML =
+          '<div class="spread"><div>' +
+          badge(r) +
+          " &nbsp; " +
+          esc(r.state) +
+          "</div><small>" +
+          active +
+          " · " +
+          fmt(r.area_m2) +
+          " m² · " +
+          r.inside_pct +
+          "% inside outline</small></div><h2>" +
+          esc(r.name || r.site || "Unnamed footprint") +
+          "</h2>" +
+          (r.site && r.name !== r.site
+            ? "<strong>" + esc(r.site) + "</strong>"
+            : "") +
+          "<p>" +
+          esc(r.basis) +
+          '</p><div class="small">' +
+          (r.previous_name && r.previous_name !== r.name
+            ? "Previously mapped as " + esc(r.previous_name) + " · "
+            : "") +
+          "OSM building=" +
+          esc(r.building_tag) +
+          " · " +
+          (r.barangay ? link(r.barangay_link, r.barangay) + " · " : "") +
+          "Grid " +
+          r.grid +
+          "</div>" +
+          (r.pin_flags
+            ? '<div class="badge site">' + esc(r.pin_flags) + "</div>"
+            : "") +
+          (pin
+            ? '<p class="small">Directory pins inside this footprint · ' +
+              pin +
+              "</p>"
+            : "") +
+          "<nav>" +
+          link("buildings.html#" + active, "Locate on map ↗") +
+          (r.category === "up"
+            ? link("facilities.html#" + active, "Facility sheet ↗")
+            : "") +
+          link(r.osm, "OSM geometry") +
+          (r.source !== r.osm && !r.oca_links.split(" | ").includes(r.source)
+            ? link(r.source, "Evidence ↗")
+            : "") +
+          "</nav>";
+      }
+      $("prev").onclick = () => {
+        page--;
+        render();
+      };
+      $("next").onclick = () => {
+        page++;
+        render();
+      };
+      $("q").oninput = () => apply();
+      for (let key of ["area", "grid", "order", "scope"])
+        $(key).onchange = () => apply();
+      $("reset").onclick = () => start(mode);
+      function follow() {
+        const r = byID.get(location.hash.slice(1));
+        if (!r) {
+          start(location.hash === "#unknown" ? 3 : 0);
+          return;
+        }
+        if ($("row" + r.osm_id)) detail(r);
+        else
+          start(
+            groups.findIndex((x) => x[1](r)),
+            r.osm_id,
+          );
+      }
+      window.onhashchange = () => {
+        follow();
+        $("record").scrollIntoView({ block: "nearest" });
+      };
+      follow();
+    </script>
+  </body>
+</html>

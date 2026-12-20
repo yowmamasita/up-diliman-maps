@@ -1,0 +1,34 @@
+osm_id	field	value	unit	source	note
+w117164671	revit			https://digitalarchives.upd.edu.ph/item/60016/7/	2022 thesis describes Revit and Insight energy modelling of the Registrar’s building. Framework geometry was simplified for shading analysis.
+w28756784	revit			https://digitalarchives.upd.edu.ph/item/60016/7/	2022 thesis describes a Revit energy model of Alumni Engineers Centennial Hall. Verify exterior geometry against as-built drawings.
+w40671090	revit			https://digitalarchives.upd.edu.ph/item/60016/7/	2022 thesis names the Institute of Mathematics. Confirm main building and annex coverage before reusing a model.
+w1332806907	structural_model			https://ice.upd.edu.ph/faculty/oscar-victor-m-antonio-jr-2/	Antonio et al. (2017), Analytical Modelling of Melchor Hall Using Non-Destructive Tests. The journal page returned 404 during link checking. The SAP2000 study used Melchor Hall as-built details and substituted historical Palma Hall plans for missing original drawings.
+w1332806907	community_model			https://3dwarehouse.sketchup.com/model/b6195256-2106-4b4f-b5a8-7db9b238a440/UP-Diliman-Melchor-Hall	Community SketchUp listing. Scale, provenance and as-built status unknown. Geometry excluded.
+w29252614	interior_model			https://isprs-archives.copernicus.org/articles/XLII-4-W5/45/2017/	Researchers modelled the museum’s second floor to simulate visitor movement. Coverage is limited.
+w567795777	point_cloud			https://isprs-archives.copernicus.org/articles/XLVIII-4-W8-2023/307/2024/	Ingles et al. surveyed the exterior with mobile laser scanning. The study describes the point cloud. Raw scan and control points still needed.
+r12333468	total_floor_area	1879.42	m²	https://up.edu.ph/up-opens-new-training-center-for-fighting-maroons/	University announcement for the completed training center.
+w661333185	floor_area	1200	m²	https://oica.upd.edu.ph/culture-arts-in-up-diliman/cultural-facilities/sports-facilities/	Venue figure differs from the planning inventory. Scope may differ.
+w661333185	facility_area	1457	m²	https://upd.edu.ph/upd-health-and-fitness-facility-inaugurated/	Inauguration announcement. Verify what this area includes before comparing.
+w98724280	storeys	3		https://surp.upd.edu.ph/administration.html	SURP description of MINUTE.
+w393078054	minimum_storeys	4		https://oica.upd.edu.ph/culture-arts-in-up-diliman/cultural-facilities/multi-purpose-spaces/	Venue located on the fourth floor. This establishes only a lower bound.
+w98309750	minimum_storeys	4		https://oica.upd.edu.ph/culture-arts-in-up-diliman/cultural-facilities/multi-purpose-spaces/	Venue located on the fourth floor. Reconcile this with the building identity and reported levels.
+w567795777	drone_model			https://isprs-annals.copernicus.org/articles/X-5-W4-2025/151/2026/isprs-annals-X-5-W4-2025-151-2026.pdf#page=2	Separate drone survey of NIMBB for solar modelling. A digital surface model includes roof features and surrounding objects.
+w20283525	historical_main_block_storeys	4		https://iskomunidad.upd.edu.ph/index.php?title=The_Main_Library_Building&oldid=17228	Historical count includes the basement. The same description reports five completed decks in the stack wing.
+w798231769	minimum_storeys	5		https://lawlib.law.upd.edu.ph/about/	The library lists periodicals on the fifth floor. Check whether the lower level is counted as a storey.
+w798231769	storeys	4		https://law.upd.edu.ph/about-up-law/	The College describes a four-storey library between Malcolm and Bocobo.
+w128739161	lead			https://law.upd.edu.ph/about-up-law/	The named library lies between Malcolm and Bocobo. This administrative block lies to the west.
+w97654132	minimum_storeys	4		https://cssp.upd.edu.ph/contact-us/	CSSP lists offices on the fourth floor. This is a lower bound.
+w183246492	storeys	2		https://ice.upd.edu.ph/comslab/	The combined construction materials and structures lab is described as two storeys. Check the directory scope.
+w567907639	storeys	7		https://upd.edu.ph/room-to-grow-architecture-inaugurates-new-buildings/	Inauguration account for the classroom block describes seven floors. Check the eight-storey planning figures.
+w794240137	lead			https://upca.upd.edu.ph/locations/benito-sy-pow-auditorium/	The college identifies a dedicated venue in the architecture complex.
+w794301967	lead			https://msi.upd.edu.ph/facilities/mbris/	MSI describes the marine biodiversity collections and museum.
+w794627359	lead			https://www.dfsn.che.upd.edu.ph/facilities-laboratories	The department identifies the facility alongside the Pilot Food Plant.
+w692895891	lead			https://ice.upd.edu.ph/coastal-engineering-laboratory/	ICE identifies the coastal laboratory. Check the directory construction status before using floor data.
+w629323116	lead			https://up.edu.ph/renovation-of-the-up-college-of-music-complex-is-now-underway/	The project lists Music Resource Hall separately from the main building and auditorium.
+w794603298	total_floor_area	1986.35	m²	https://upd.edu.ph/new-solair-building-inaugurated/	The five-storey West Wing inauguration reports this total area. Reconcile with the different planning inventory figure.
+w794233012	lead			https://resilience.up.edu.ph/	The institute identifies its Apacible Street office.
+w614136087	lead			https://up.edu.ph/wp-content/uploads/2025/03/250331_UPSA-Citizens-Charter-2025-1st-Edition.pdf#page=944	The system locates its Procurement Office on Ylanan Street.
+w291166602	lead			https://oica.upd.edu.ph/culture-arts-in-up-diliman/cultural-facilities/multi-purpose-spaces/	Venue listing for Lorena Barros Hall in the Vinzons Hill area.
+w794266471	directory_height	3.45	m	https://oca-upd-portal.netlify.app/buildings/upd/787611b3-01d6-4ced-a799-6f154e21f3b4	The directory lists the shelter height as 3.45. Metres assumed. Pin near the boundary and no independent measurement.
+w97654150	lead			https://che.upd.edu.ph/department-of-family-life-and-child-development/	The college identifies the Child Development Center on Ma. Regidor Street. Separate the current site from the historic buildings marked demolished.
+w97654153	lead			https://oca-upd-portal.netlify.app/buildings/upd/08a99c88-c8ab-4b81-910d-8019f3f2e6dd	Excluded renovation record. Its directory point is 377 m outside the footprint and cannot support this building’s measurements.

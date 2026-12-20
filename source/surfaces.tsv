@@ -1,0 +1,16 @@
+osm_id	field	value	unit	source	note
+w1332806907	roof_area	3409.76	m²	https://www.mdpi.com/2075-5309/16/13/2603	Table 5. Modelled surface area from as-built plans and 2011 LiDAR. Roof surface area may differ from the ground footprint.
+w1332806907	north_facade_area	3581.82	m²	https://www.mdpi.com/2075-5309/16/13/2603	Table 5. Modelled surface area from as-built plans and 2011 LiDAR. Gross façade area by direction includes openings.
+w1332806907	east_facade_area	1214.64	m²	https://www.mdpi.com/2075-5309/16/13/2603	Table 5. Modelled surface area from as-built plans and 2011 LiDAR. Gross façade area by direction includes openings.
+w1332806907	west_facade_area	1388.25	m²	https://www.mdpi.com/2075-5309/16/13/2603	Table 5. Modelled surface area from as-built plans and 2011 LiDAR. Gross façade area by direction includes openings.
+w1332806907	south_facade_area	3385.87	m²	https://www.mdpi.com/2075-5309/16/13/2603	Table 5. Modelled surface area from as-built plans and 2011 LiDAR. Gross façade area by direction includes openings.
+w30605411	roof_area	2261.32	m²	https://www.mdpi.com/2075-5309/16/13/2603	Table 5. Modelled surface area from as-built plans and 2011 LiDAR. Roof surface area may differ from the ground footprint.
+w30605411	north_facade_area	412.72	m²	https://www.mdpi.com/2075-5309/16/13/2603	Table 5. Modelled surface area from as-built plans and 2011 LiDAR. Gross façade area by direction includes openings.
+w30605411	east_facade_area	565.65	m²	https://www.mdpi.com/2075-5309/16/13/2603	Table 5. Modelled surface area from as-built plans and 2011 LiDAR. Gross façade area by direction includes openings.
+w30605411	west_facade_area	507.23	m²	https://www.mdpi.com/2075-5309/16/13/2603	Table 5. Modelled surface area from as-built plans and 2011 LiDAR. Gross façade area by direction includes openings.
+w30605411	south_facade_area	363.39	m²	https://www.mdpi.com/2075-5309/16/13/2603	Table 5. Modelled surface area from as-built plans and 2011 LiDAR. Gross façade area by direction includes openings.
+w27261906	roof_area	2050.33	m²	https://www.mdpi.com/2075-5309/16/13/2603	Table 5. Modelled surface area from as-built plans and 2011 LiDAR. Roof surface area may differ from the ground footprint.
+w27261906	north_facade_area	418.67	m²	https://www.mdpi.com/2075-5309/16/13/2603	Table 5. Modelled surface area from as-built plans and 2011 LiDAR. Gross façade area by direction includes openings.
+w27261906	east_facade_area	2472.79	m²	https://www.mdpi.com/2075-5309/16/13/2603	Table 5. Modelled surface area from as-built plans and 2011 LiDAR. Gross façade area by direction includes openings.
+w27261906	west_facade_area	2741.90	m²	https://www.mdpi.com/2075-5309/16/13/2603	Table 5. Modelled surface area from as-built plans and 2011 LiDAR. Gross façade area by direction includes openings.
+w27261906	south_facade_area	492.88	m²	https://www.mdpi.com/2075-5309/16/13/2603	Table 5. Modelled surface area from as-built plans and 2011 LiDAR. Gross façade area by direction includes openings.

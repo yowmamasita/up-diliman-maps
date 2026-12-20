@@ -1,0 +1,1003 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>UP Diliman · Facility atlas</title>
+    <style>
+      @font-face {
+        font-family: Source;
+        src: url(source/SourceSans3.ttf);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f8f8f3;
+        color: #193936;
+        font:
+          16px/1.38 Source,
+          system-ui,
+          sans-serif;
+        --red: #86293f;
+        --green: #16493e;
+        --line: #d7dfd8;
+        --grey: #48655f;
+      }
+      a {
+        color: var(--red);
+        text-underline-offset: 3px;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      select,
+      summary {
+        cursor: pointer;
+      }
+      header,
+      nav,
+      .row,
+      .between {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      .between,
+      header {
+        justify-content: space-between;
+      }
+      header {
+        background: #123d35;
+        padding: 15px 3vw;
+        color: white;
+      }
+      header a {
+        color: inherit;
+        text-decoration: none;
+      }
+      header strong {
+        font-size: 21px;
+      }
+      header b {
+        font-weight: 500;
+        opacity: 0.82;
+      }
+      nav {
+        font-weight: 600;
+        font-size: 15px;
+      }
+      nav a:hover,
+      a:hover {
+        text-decoration: underline;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: clamp(265px, 23vw, 358px) minmax(0, 1fr);
+        margin: auto;
+        max-width: 1760px;
+      }
+      aside {
+        border-right: 1px solid var(--line);
+        height: 100vh;
+        position: sticky;
+        top: 0;
+        display: flex;
+        flex-direction: column;
+        background: #fff;
+      }
+      .filter {
+        padding: 22px 20px 12px;
+        border-bottom: 1px solid var(--line);
+      }
+      input,
+      select {
+        padding: 9px 10px;
+        width: 100%;
+        border: 1px solid #aebfb7;
+        border-radius: 4px;
+        background: white;
+        margin: 5px 0;
+      }
+      #list {
+        overflow: auto;
+        flex: 1;
+      }
+      #list a {
+        display: block;
+        color: inherit;
+        padding: 12px 20px;
+        line-height: 1.16;
+        font-weight: 620;
+        border-bottom: 1px solid #edf0ea;
+      }
+      #list a:not(:hover) {
+        text-decoration: none;
+      }
+      #list a[aria-current="true"] {
+        background: #f8eded;
+        color: var(--red);
+        box-shadow: inset 4px 0 var(--red);
+      }
+      #list small {
+        display: block;
+        margin-top: 5px;
+        font-weight: 400;
+      }
+      small,
+      .small {
+        font-size: 14px;
+        color: var(--grey);
+      }
+      main {
+        padding: 30px clamp(16px, 3vw, 48px) 50px;
+        min-width: 0;
+      }
+      main,
+      aside {
+        overflow-wrap: anywhere;
+      }
+      h1 {
+        font-size: clamp(28px, 3vw, 46px);
+        margin: 7px 0 12px;
+        line-height: 1.04;
+        letter-spacing: -0.03em;
+      }
+      h2 {
+        font-size: 21px;
+        line-height: 1.1;
+        margin: 0 0 12px;
+      }
+      h3,
+      .eye {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--grey);
+        margin: 0;
+      }
+      p {
+        margin: 8px 0;
+      }
+      article {
+        display: grid;
+        grid-template-columns: minmax(0, 1.52fr) minmax(290px, 1fr);
+        gap: 18px;
+        margin: 18px 0;
+      }
+      section,
+      details {
+        min-width: 0;
+        padding: 20px;
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        margin-bottom: 14px;
+      }
+      article > div > *:last-child {
+        margin-bottom: 0;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 14px;
+        font-weight: 600;
+        padding: 3px 9px;
+        border-radius: 4px;
+        background: #fae9ce;
+        color: #814214;
+        margin: 0 6px 4px 0;
+      }
+      .ok {
+        background: #dceee4;
+        color: #19533e;
+      }
+      figure {
+        margin: 0;
+      }
+      .drawing {
+        padding: 0;
+        overflow: hidden;
+      }
+      .grid {
+        background-color: #edf3ed;
+        background-image:
+          linear-gradient(#1b58460b 1px, transparent 1px),
+          linear-gradient(90deg, #1b58460b 1px, transparent 1px);
+        background-size: 18px 18px;
+      }
+      svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      svg text {
+        font:
+          600 16px Source,
+          sans-serif;
+        fill: var(--green);
+      }
+      .strip {
+        padding: 12px 16px;
+        border-top: 1px solid var(--line);
+        font-size: 14px;
+      }
+      .numbers {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px 16px;
+        padding: 16px 20px;
+      }
+      .numbers b {
+        display: block;
+        font-size: 23px;
+        line-height: 1.1;
+        font-weight: 620;
+      }
+      .numbers div:first-child b {
+        color: var(--red);
+      }
+      table {
+        border-collapse: collapse;
+        font-variant-numeric: tabular-nums;
+        width: 100%;
+        font-size: 15px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 7px 5px 7px 0;
+        border-bottom: 1px solid #e6ebe7;
+      }
+      td:not(:first-child),
+      th:not(:first-child) {
+        text-align: right;
+      }
+      th {
+        font-weight: 600;
+        color: var(--grey);
+        font-size: 14px;
+      }
+      button {
+        border: 1px solid #b5c5b9;
+        background: white;
+        border-radius: 4px;
+        padding: 5px 9px;
+      }
+      button:hover,
+      button[aria-pressed="true"] {
+        background: var(--green);
+        color: white;
+      }
+      summary {
+        font-weight: 620;
+      }
+      details[open] summary {
+        margin-bottom: 10px;
+      }
+      .ref {
+        padding: 11px 0;
+        border-top: 1px solid var(--line);
+        font-size: 15px;
+      }
+      .ref:last-child {
+        padding-bottom: 0;
+      }
+      .ref p {
+        margin: 4px 0;
+      }
+      .ref b {
+        font-weight: 620;
+      }
+      .obs {
+        font-weight: 700;
+        color: var(--red);
+      }
+      .edge-list {
+        max-height: 245px;
+        overflow: auto;
+      }
+      #edges tr.active {
+        background: #fff0d4;
+      }
+      #plan line.pick {
+        stroke: transparent;
+        stroke-width: 11;
+        cursor: crosshair;
+      }
+      #plan .hot {
+        stroke: #d37702;
+        stroke-width: 5;
+        pointer-events: none;
+      }
+      #roof {
+        max-width: 540px;
+        margin: 12px auto;
+      }
+      #mobile {
+        display: none;
+      }
+      footer {
+        padding: 15px 0;
+        border-top: 1px solid var(--line);
+      }
+      @media (max-width: 1090px) {
+        article {
+          display: block;
+        }
+        article > div > *:last-child {
+          margin-bottom: 14px;
+        }
+        main {
+          padding-top: 22px;
+        }
+      }
+      @media (max-width: 730px) {
+        .layout {
+          display: block;
+        }
+        aside {
+          height: auto;
+          position: static;
+          border: 0;
+        }
+        .filter {
+          padding: 10px 15px;
+        }
+        #mobile {
+          display: block;
+        }
+        #list {
+          display: none;
+        }
+        header {
+          padding: 10px 15px;
+          gap: 6px;
+        }
+        nav {
+          gap: 7px 14px;
+        }
+        header strong {
+          font-size: 18px;
+        }
+        main {
+          padding: 16px 14px;
+        }
+        section,
+        details {
+          padding: 15px;
+        }
+        .numbers b {
+          font-size: 20px;
+        }
+        .numbers {
+          padding: 12px;
+          gap: 10px;
+        }
+        .strip {
+          padding: 10px 12px;
+        }
+        .row,
+        .between {
+          gap: 8px;
+        }
+        article {
+          margin-top: 12px;
+        }
+      }
+      @page {
+        size: A4;
+        margin: 12mm;
+      }
+      @media print {
+        body {
+          background: white;
+          font-size: 11pt;
+        }
+        header,
+        aside,
+        button,
+        .no-print,
+        details:not([open]) {
+          display: none;
+        }
+        .layout {
+          display: block;
+        }
+        main {
+          padding: 0;
+        }
+        article {
+          display: block;
+        }
+        section,
+        details,
+        figure {
+          break-inside: avoid;
+        }
+        svg {
+          max-height: 83mm;
+        }
+        #roof {
+          max-height: 100mm;
+        }
+        h1 {
+          font-size: 22pt;
+        }
+        .numbers {
+          grid-template-columns: 1fr 1fr 1fr 1fr;
+        }
+        .numbers b {
+          font-size: 14pt;
+        }
+        .edge-list {
+          max-height: none;
+        }
+        .grid {
+          print-color-adjust: exact;
+        }
+        a {
+          color: inherit;
+        }
+      }
+      @media print {
+        nav, #reading {display:none}
+        #sheet > article section:not(.drawing) {break-inside:auto}
+        .ref, tr, #roof {break-inside:avoid}
+        .ref, section {font-size:10pt;padding:6px}
+        h2 {break-after:avoid;font-size:13pt}
+        h2, p {margin:3px 0}
+        section, details {margin-bottom:6px}
+        th, td {padding:4px 0}
+        .numbers {padding:6px}
+        .strip {padding:6px}
+        svg {max-height:70mm}
+        #edges button {display:inline;border:0;padding:0}
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="row"><strong>UP Diliman</strong><b>Facility atlas</b></div>
+      <nav>
+        <a href="buildings.html#up">Campus map</a><a href="facilities.svg">SVG</a
+        ><a href="facilities.csv" download>Register</a><a href="facilities.geojson" download>GeoJSON</a
+        ><a href="facilities.dxf" download>2D DXF</a><a href="facility-edges.csv" download>Edges</a>
+      </nav>
+    </header>
+    <div class="layout">
+      <aside>
+        <div class="filter">
+          <label class="eye" for="q">Find a building</label>
+          <input id="q" type="search" placeholder="Name, alias or ID" autocomplete="off" />
+          <select id="filter" aria-label="Filter by evidence"></select>
+          <select id="mobile" aria-label="Choose a building"></select>
+          <div class="between small">
+            <span id="count" aria-live="polite"></span><a href="#" id="reset">Reset</a>
+          </div>
+        </div>
+        <div id="list"></div>
+      </aside>
+      <main>
+        <div id="sheet"></div>
+        <details id="method">
+          <summary>Methods, limitations and next measurements</summary>
+          <p>
+            This independent atlas covers the ATLAS_COUNT footprints matched directly to a UP facility in the
+            campus register. A polygon can combine different wings. Nearby buildings and probable matches
+            remain in the <a href="buildings.html">full map</a>.
+          </p>
+          <p>
+            The plan rotates each polygon into its minimum-area rectangle. A long-axis bearing of 0° runs
+            north–south. All grid bearings use WGS 84 / UTM zone 51N. The envelope measures overall
+            mapped extent. Exterior length excludes inner rings. Footprint area subtracts all holes.
+            Neither footprint nor roof area represents total floor area.
+          </p>
+          <p>
+            The local extract dates to 18 December 2026. Coordinate digits in the exports preserve
+            computations. Actual uncertainty can reach several metres. Review the
+            <a href="map.html">drone checkpoints</a> before using any dimensions.
+          </p>
+          <p>
+            The
+            <a href="https://oca-upd-portal.netlify.app/buildings/upd">campus architect’s directory</a>
+            and <a href="https://ovcpd.upd.edu.ph/plans-maps/">2023 planning inventory</a> may differ by
+            date, wing, partial floor or refurbishment. Candidate and wing records never supply a
+            whole-building floor count. Directory coordinates can be duplicated. A pin inside a footprint
+            alone cannot verify identity. Zero and blank entries are treated as unknown. Directory areas
+            were excluded because of apparent placeholder values.
+          </p>
+          <p>
+            Plan comparison flags identify differences of at least 3 m on either axis. This is a review
+            threshold. Differences in extent, site proposals and entrance steps can all change the
+            result. A missing flag gives no assurance of accuracy.
+          </p>
+          <p>
+            Public searches on 19 December 2026 used building names and aliases. The absence of a
+            verified public model here leaves open the possibility of unpublished or differently named
+            records. Studies can use simplified geometry. For verification, obtain the approved exterior
+            as-built plans, dated IFC or Revit model, survey control and level schedule from the
+            <a href="https://ovcpd.upd.edu.ph/office-of-the-campus-architect/"
+              >Office of the Campus Architect</a
+            >. Confirm the exact building and construction phase, units, rotation, datum and revision.
+            Check corners, eaves, grade, parapet and ridge heights against independent observations.
+          </p>
+        </details>
+        <footer class="small">
+          Independent campus study · Map data ©
+          <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> ·
+          <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> ·
+          <a href="BUILD.md">Build notes</a>
+        </footer>
+      </main>
+    </div>
+    <script>
+      const data = ATLAS_SHEET_DATA;
+      if (location.protocol === "file:") {
+        const downloads = ATLAS_LOCAL_DOWNLOADS;
+        for (const a of document.querySelectorAll("header a[download]")) {
+          const name = a.getAttribute("href");
+          if (downloads[name]) {
+            a.download = name;
+            a.href = "data:application/octet-stream;base64," + downloads[name];
+          }
+        }
+      }
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) =>
+        String(s ?? "")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;");
+      const link = (url, t) =>
+        '<a target="_blank" rel="noopener" href="' + esc(url) + '">' + esc(t) + "</a>";
+      const fmt = (x) =>
+        Number(x).toLocaleString("en-US", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+      const norm = (s) =>
+        s
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/[^a-z0-9]/g, "");
+      const filters = [
+        ["All facilities", () => true],
+        ["Revit studies", (d) => d.revit_study],
+        ["Building models & scans", (d) => d.study],
+        ["LiDAR height estimates", (d) => d.lidar_model_m],
+        ["Aerial comparisons", (d) => d.air],
+        [
+          "Planning drawings",
+          (d) =>
+            d.refs.some((r) => r.kind === "plans" && r.field === "lead" && r.source.includes("ovcpd")),
+        ],
+        ["Storey differences", (d) => d.storey_conflict],
+        ["Plan discrepancies", (d) => d.review.includes("Check plan extent")],
+        ["Review flags", (d) => d.review],
+        ["No whole-building OCA match", (d) => !d.oca_name],
+      ];
+      filters.forEach(([label, test], i) =>
+        $("filter").add(new Option(label + " · " + data.filter(test).length, i)),
+      );
+      data.sort((a, b) => a.name.localeCompare(b.name));
+      let selected, results;
+      function filter(reset = false) {
+        const q = norm($("q").value);
+        results = data.filter(
+          (d) =>
+            filters[$("filter").value][1](d) &&
+            norm(
+              [
+                d.osm_id,
+                d.name,
+                d.site,
+                d.annex.inventory_name,
+                d.query.split('"')[1],
+                ...d.oca.flatMap((o) => [o.name, o.original, o.reference]),
+              ].join(" "),
+            ).includes(q),
+        );
+        $("count").textContent = results.length + " of " + data.length + " footprints";
+        $("mobile").replaceChildren(
+          ...results.map((d) => new Option(d.name + " · " + d.osm_id, d.osm_id)),
+        );
+        $("list").innerHTML = results
+          .map(
+            (d) =>
+              '<a href="#' +
+              d.osm_id +
+              '" id="i' +
+              d.osm_id +
+              '">' +
+              esc(d.name) +
+              "<small>" +
+              d.osm_id +
+              " · " +
+              fmt(d.long_m) +
+              " × " +
+              fmt(d.short_m) +
+              " m</small></a>",
+          )
+          .join("");
+        if (!results.length) {
+          $("mobile").add(new Option("No match", ""));
+          $("sheet").innerHTML =
+            "<h1>No matching facilities</h1><p>Try a shorter name or reset the filters.</p>";
+          return;
+        }
+        let hit = results.find((d) => d.osm_id === location.hash.slice(1)) || results[0];
+        if (reset || hit.osm_id !== selected || !$("plan")) show(hit.osm_id);
+        else mark(hit.osm_id);
+      }
+      function mark(k) {
+        document
+          .querySelectorAll("#list [aria-current]")
+          .forEach((a) => a.removeAttribute("aria-current"));
+        $("i" + k).setAttribute("aria-current", "true");
+        $("mobile").value = k;
+      }
+      function plan(d) {
+        const w = d.long_m,
+          h = d.short_m,
+          s = Math.min(445 / w, 262 / h),
+          x = 275 - (w * s) / 2,
+          y = 179 - (h * s) / 2;
+        const path = d.rings
+          .map((r) => "M" + r.points.map(([u, v]) => [x + u * s, y + v * s].join(",")).join("L") + "Z")
+          .join("");
+        const bar = [1, 2, 5, 10, 20, 50, 100].filter((i) => i * s < 105).pop() || 1;
+        const edges = d.rings.flatMap((r) =>
+          r.points.map((a, i) => {
+            let b = r.points[(i + 1) % r.points.length],
+              dx = b[0] - a[0],
+              dy = b[1] - a[1];
+            return {
+              part: r.part,
+              hole: r.hole,
+              n: i + 1,
+              length: Math.hypot(dx, dy),
+              az: (d.axis_deg + (Math.atan2(dy, dx) * 180) / Math.PI + 360) % 360,
+              xy:
+                'x1="' +
+                (x + a[0] * s) +
+                '" x2="' +
+                (x + b[0] * s) +
+                '" y1="' +
+                (y + a[1] * s) +
+                '" y2="' +
+                (y + b[1] * s) +
+                '"',
+            };
+          }),
+        );
+        const tick =
+          "M" +
+          x +
+          " " +
+          (y - 5) +
+          "v-21m" +
+          w * s +
+          " 0v21M" +
+          (x - 5) +
+          " " +
+          y +
+          "h-21m0 " +
+          h * s +
+          "h21";
+        const drawing =
+          '<svg id="plan" class="grid" viewBox="0 0 560 370" role="img" aria-label="Rotated mapped footprint with overall dimensions and grid north"><path d="' +
+          path +
+          '" stroke="#86293f" fill="#b75865" fill-opacity=".72" fill-rule="evenodd" stroke-width="2"/><g stroke="#497569" fill="none"><path d="' +
+          tick +
+          '"/><path d="M' +
+          x +
+          " " +
+          (y - 18) +
+          "h" +
+          w * s +
+          "M" +
+          (x - 18) +
+          " " +
+          y +
+          "v" +
+          h * s +
+          '"/><rect x="' +
+          x +
+          '" y="' +
+          y +
+          '" width="' +
+          w * s +
+          '" height="' +
+          h * s +
+          '" stroke-dasharray="4 5"/></g><text text-anchor="middle" x="275" y="' +
+          (y - 24) +
+          '">' +
+          fmt(w) +
+          ' m</text><text text-anchor="middle" transform="translate(' +
+          (x - 25) +
+          ' 179) rotate(-90)">' +
+          fmt(h) +
+          ' m</text><path d="M0 -17L-6 10L0 6L6 10Z" fill="#174737" transform="translate(530 41) rotate(' +
+          (90 - d.axis_deg) +
+          ')"/><text x="530" y="18" text-anchor="middle">N</text><path d="M28 342v6h' +
+          bar * s +
+          'v-6" fill="none" stroke="#16493e" stroke-width="2"/><text x="' +
+          (36 + bar * s) +
+          '" y="352">' +
+          bar +
+          ' m</text><text x="536" y="352" text-anchor="end">' +
+          fmt(d.axis_deg) +
+          "° axis</text>" +
+          edges.map((e, i) => '<line class="pick" data-e="' + i + '" ' + e.xy + "/>").join("") +
+          '<line class="hot" id="hot"/></svg>';
+        const table =
+          "<details><summary>Inspect all " +
+          edges.length +
+          ' boundary segments</summary><div class="edge-list"><table><thead><tr><th>Part · ring</th><th>Edge</th><th>Length</th><th>Bearing</th></tr></thead><tbody id="edges">' +
+          edges
+            .map(
+              (e, i) =>
+                "<tr><td>" +
+                e.part +
+                " · " +
+                (e.hole ? "hole " + e.hole : "outer") +
+                '</td><td><button data-e="' +
+                i +
+                '">' +
+                e.n +
+                "</button></td><td>" +
+                fmt(e.length) +
+                " m</td><td>" +
+                fmt(e.az) +
+                "°</td></tr>",
+            )
+            .join("") +
+          "</tbody></table></div></details>";
+        return { drawing, edges, table };
+      }
+      function photo(d) {
+        const a = d.air;
+        if (!a) return "";
+        const src = "source/roofs/" + d.osm_id + ".jpg";
+        return (
+          '<section><div class="between"><h2>Roof comparison</h2><button id="overlay" aria-pressed="true">Outline on</button></div><p>' +
+          esc(a.note) +
+          '</p><svg id="roof" viewBox="0 0 700 700"><image href="' +
+          src +
+          '" width="700" height="700"/><g id="traces" fill="none" stroke="#c12638" stroke-width="3">' +
+          a.paths.map((p) => '<polyline points="' + p.join(" ") + '"/>').join("") +
+          '</g><polyline fill="none" stroke="#0055bf" stroke-width="4" points="' +
+          a.picks.join(" ") +
+          '"/>' +
+          a.picks
+            .map(
+              (p) =>
+                '<circle cx="' +
+                p[0] +
+                '" cy="' +
+                p[1] +
+                '" r="7" stroke="white" fill="#0055bf" stroke-width="2"/>',
+            )
+            .join("") +
+          '</svg><p class="small">' +
+          (a.spans.length ? "Blue roof picks ≈ " + a.spans.join(" m and ") + " m. " : "") +
+          'Red shows the mapped boundary. North is up. Black areas have no data. Eaves, image alignment and trees can affect comparisons.</p><p class="small">' +
+          link(a.url, a.author + " · " + a.date) +
+          " via OpenAerialMap · cropped · " +
+          link("https://creativecommons.org/licenses/by/4.0/", "CC BY 4.0") +
+          "</p></section>"
+        );
+      }
+      function show(k) {
+        const d = data.find((d) => d.osm_id === k);
+        if (!d) return;
+        selected = k;
+        mark(k);
+        document.title = d.name + " · UP Diliman";
+        if (location.hash !== "#" + k) history.replaceState(null, "", "#" + k);
+        const { drawing, edges, table } = plan(d);
+        const a = d.annex;
+        const metric = (t, v) => "<div><small>" + t + "</small><b>" + v + "</b></div>";
+        const tr = (src, levels, height) =>
+          "<tr><td>" +
+          src +
+          "</td><td>" +
+          (levels || "—") +
+          "</td><td>" +
+          (height ? height + " m" : "—") +
+          "</td></tr>";
+        const refs = d.refs
+          .map(
+            (r) =>
+              '<div class="ref"><b>' +
+              link(
+                r.source,
+                {
+                  revit: "Revit study",
+                  lead: r.kind === "plans" && r.source.includes("ovcpd") ? "Planning drawing" : "Study",
+                  lidar_model_height: "LiDAR estimate",
+                  oca_height: "OCA height",
+                  reported_height: "University report",
+                }[r.field] || r.field.replaceAll("_", " ").replace(/^./, (x) => x.toUpperCase()),
+              ) +
+              '</b> <span class="obs">' +
+              esc(r.value) +
+              " " +
+              esc(r.unit) +
+              "</span><p>" +
+              esc(r.note) +
+              "</p></div>",
+          )
+          .join("");
+        $("sheet").innerHTML =
+          '<div class="between"><div class="eye">UP facility · ' +
+          k +
+          '</div><nav><a href="buildings.html#' +
+          k +
+          '">Locate on map ↗</a><button onclick="print()">Print A4</button></nav></div><h1>' +
+          esc(d.name) +
+          "</h1><div>" +
+          (d.revit_study ? '<span class="tag ok">Revit study</span>' : "") +
+          d.review
+            .split(" / ")
+            .filter(Boolean)
+            .map((t) => '<span class="tag">' + esc(t) + "</span>")
+            .join("") +
+          '</div><article><div><section class="drawing"><div class="numbers">' +
+          metric("OSM envelope ≈", fmt(d.long_m) + " × " + fmt(d.short_m) + " m") +
+          metric("Net footprint", fmt(d.footprint_m2) + " m²") +
+          metric("Outer perimeter", fmt(d.outer_m) + " m") +
+          metric("Inner perimeter", fmt(d.inner_m) + " m") +
+          "</div>" +
+          drawing +
+          '<div class="strip" id="reading">Select a boundary edge to see its length and bearing.</div><div class="strip small">Rotated to fit · Grid north · ' +
+          d.parts +
+          (d.parts === 1 ? " part" : " parts") +
+          " · " +
+          d.holes +
+          (d.holes === 1 ? " hole" : " holes") +
+          ". OSM dimensions are approximate and may differ by metres. Walls remain unverified.</div></section>" +
+          (d.plan_estimate_long_m
+            ? "<section><h2>Plan comparison</h2><table><tr><th>Extent</th><th>Long</th><th>Short</th></tr><tr><td>Mapped</td><td>" +
+              fmt(d.long_m) +
+              " m</td><td>" +
+              fmt(d.short_m) +
+              " m</td></tr><tr><td>Plan estimate</td><td>≈ " +
+              d.plan_estimate_long_m +
+              " m</td><td>≈ " +
+              d.plan_estimate_short_m +
+              ' m</td></tr></table><p class="small">' +
+              esc(d.plan_scope.split("Estimate from")[0]) +
+              " The two outlines may include different features.</p></section>"
+            : "") +
+          table +
+          photo(d) +
+          "</div><div><section><h2>Storeys &amp; height</h2><table><thead><tr><th>Source</th><th>Storeys</th><th>Height</th></tr></thead><tbody>" +
+          tr("Campus architect", d.oca_storeys, d.oca_height_m) +
+          tr("2023 inventory", d.annex_storeys, null) +
+          tr("OSM tags", d.osm_levels, d.osm_height_m) +
+          tr("LiDAR study", d.study_storeys, d.lidar_model_m) +
+          '</tbody></table><p class="small">Dashes indicate missing or unmatched data. Counts may cover different phases.' +
+          (d.oca_storeys === "1" ? " A directory value of one may be a placeholder." : "") +
+          " Heights lack a verified common datum. OSM and study heights may share a source.</p>" +
+          (d.annex_floor_m2
+            ? "<p>Inventory floor area &nbsp; <b>" + fmt(d.annex_floor_m2) + " m²</b></p>"
+            : "") +
+          "</section><section><h2>Models &amp; measurements</h2><p>" +
+          "<b>" +
+          esc(d.model_evidence) +
+          "</b></p><p>No public as-built BIM file verified.</p>" +
+          refs +
+          '<details style="margin:10px 0 0;padding:10px"><summary>Public search terms</summary><p class="small">' +
+          esc(d.query) +
+          "</p>" +
+          link("https://www.google.com/search?q=" + encodeURIComponent(d.query), "Repeat search") +
+          "</details></section><section><h2>Building records</h2>" +
+          d.oca
+            .map(
+              (o) =>
+                '<div class="ref">' +
+                link(o.source, o.name) +
+                " · " +
+                esc(o.scope) +
+                '<p class="small">' +
+                esc(o.reference) +
+                " · " +
+                esc(o.status) +
+                " · " +
+                esc(o.year) +
+                (o.storeys ? " · " + esc(o.storeys) + " storey(s)" : "") +
+                (o.pin_gap_m === ""
+                  ? " · no pin"
+                  : Number(o.pin_gap_m)
+                    ? " · pin " + o.pin_gap_m + " m outside"
+                    : " · pin within rounding tolerance") +
+                "</p></div>",
+            )
+            .join("") +
+          '<div class="ref">' +
+          link(a.url, "Annex 4" + (a.page ? " · p. " + a.page : "")) +
+          " · " +
+          esc(a.scope) +
+          "<p>" +
+          esc(a.inventory_name) +
+          " " +
+          esc(a.year) +
+          "</p>" +
+          (["phase", "main block"].includes(a.scope)
+            ? "<p>Limited scope · " +
+              esc(a.storeys) +
+              " storeys " +
+              (a.floor_area_m2 ? " · " + esc(a.floor_area_m2) + " m²" : "") +
+              "</p>"
+            : "") +
+          '<p class="small">' +
+          esc(a.note) +
+          '</p></div><div class="ref">' +
+          link(d.osm_url, "OpenStreetMap geometry") +
+          " · " +
+          link(d.source, "UP affiliation") +
+          "</div></section></div></article>";
+        function inspect(e) {
+          const n = e.target.dataset.e;
+          if (n === undefined) return;
+          const edge = edges[n];
+          $("hot").outerHTML = '<line class="hot" id="hot" ' + edge.xy + "/>";
+          $("reading").textContent =
+            "Part " +
+            edge.part +
+            " · " +
+            (edge.hole ? "hole " + edge.hole : "outer") +
+            " · edge " +
+            edge.n +
+            " · " +
+            fmt(edge.length) +
+            " m · " +
+            fmt(edge.az) +
+            "° from grid north";
+          document
+            .querySelectorAll("#edges tr")
+            .forEach((el, i) => el.classList.toggle("active", i === +n));
+        }
+        $("plan").onpointerover = inspect;
+        $("plan").onclick = inspect;
+        $("edges").onclick = inspect;
+        if (d.air)
+          $("overlay").onclick = () => {
+            let on = $("overlay").getAttribute("aria-pressed") !== "true";
+            $("overlay").setAttribute("aria-pressed", on);
+            $("traces").style.display = on ? "" : "none";
+            $("overlay").textContent = on ? "Outline on" : "Outline off";
+          };
+      }
+      function navigate() {
+        if (!results.some((d) => d.osm_id === location.hash.slice(1))) {
+          $("filter").value = "0";
+          $("q").value = "";
+          filter(true);
+        } else show(location.hash.slice(1));
+        window.scrollTo(0, 0);
+      }
+      $("q").oninput = () => filter();
+      $("filter").onchange = () => filter();
+      $("mobile").onchange = () => (location.hash = $("mobile").value);
+      $("reset").onclick = (e) => {
+        e.preventDefault();
+        $("filter").value = "0";
+        $("q").value = "";
+        filter(true);
+      };
+      window.onhashchange = navigate;
+      if (!location.hash) history.replaceState(null, "", "#w20283525");
+      filter(true);
+      $("i" + selected).scrollIntoView({ block: "nearest" });
+      window.scrollTo(0, 0);
+    </script>
+  </body>
+</html>

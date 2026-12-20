@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UP Diliman · Building use</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#153d39;background:#fffef9;font:15px/1.45 system-ui,sans-serif}
+main{display:grid;grid-template-columns:355px 1fr;height:100dvh}aside{padding:24px;overflow:auto;border-right:1px solid #d5dad3}a{color:#852e3d;text-underline-offset:3px}
+h1,h2,p{margin:0 0 10px}h1{font-size:30px;letter-spacing:-1.1px;line-height:1.15}h2{font-size:20px;line-height:1.25}small,.hint{color:#516560;font-size:13px}
+button,input{font:inherit;color:inherit;background:#fffef9;border:1px solid #c8d1c9;border-radius:6px;cursor:pointer;padding:7px 10px}
+input{width:100%;margin:7px 0;cursor:text}button:hover,button[aria-pressed=true]{background:#e2ece4}button[aria-pressed=true]{border-color:#3e615b}
+:focus-visible{outline:3px solid #ce8836}#filters button,#results button{display:flex;width:100%;align-items:center;text-align:left;gap:8px;font-size:13px;padding:6px;border-color:transparent}
+#filters b{margin-left:auto;font-variant-numeric:tabular-nums}i{display:inline-block;width:13px;height:13px;flex-shrink:0;border:1px solid #696b65;border-radius:3px;vertical-align:middle}
+#results{max-height:205px;overflow:auto}#results button{border-bottom-color:#ddd}#results small{margin-left:auto}
+#info{margin:14px 0;border-block:1px solid #d5dad3;padding:14px 0;overflow-wrap:anywhere;font-size:14px}
+#info .tag{font-weight:650;font-size:13px;margin:0 0 8px}#info p:last-child{margin:0}
+nav{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;margin:12px 0}
+#frame{position:relative;overflow:hidden;background:#f6f5ee;min-width:0}#frame svg{display:block;width:100%;height:100%;cursor:grab;touch-action:none;user-select:none}
+#frame svg:active{cursor:grabbing}#names,#campus{pointer-events:none}
+#buildings path{cursor:pointer}#buildings path.dim{fill:#ece9df;stroke:#c8c8bc}
+#buildings path:hover,#buildings path.selected{stroke:#132d31;stroke-width:3;fill:#ffdb34;vector-effect:non-scaling-stroke}
+#tools{position:absolute;top:12px;right:12px;display:flex;gap:5px}
+#tools button{min-width:36px;font-weight:600;box-shadow:0 1px 5px #0001}
+#credit{position:absolute;bottom:0;right:0;font-size:11px;background:#fffef9ed;padding:4px 8px}
+#count{font-size:13px;display:block;margin-bottom:8px}
+@media(max-width:800px){main{display:flex;flex-direction:column;height:auto}#frame{order:-1;height:46dvh;position:sticky;top:0;z-index:2;border-bottom:1px solid #d5dad3}aside{padding:16px;overflow:visible;border:none}h1{font-size:24px}#tools{top:6px;right:6px}#tools button{font-size:13px;padding:6px}#results{max-height:140px}input{font-size:16px}}
+</style></head>
+<body><main><aside>
+<h1>UP Diliman buildings</h1>
+<p class="hint">Select a footprint to see the evidence for its classification. The dashed line marks the OpenStreetMap campus outline.</p>
+<input id="query" type="search" aria-label="Find a building, site or OSM ID" placeholder="Find a building, site or OSM ID">
+<span id="count" aria-live="polite"></span><div id="results"></div>
+<div id="info" aria-live="polite"></div><div id="filters"></div>
+<nav><a href="review.html">Building review</a><a href="facilities.html">Facility dimensions</a><a href="buildings.csv" download>CSV</a><a href="buildings.geojson" download>GeoJSON</a><a href="UP-Diliman.pdf">Atlas</a><a href="map.html">Map &amp; sources</a></nav>
+<details><summary>How to read the classifications</summary>
+<p>Residential form identifies mapped houses, terraces or detached homes. It cannot establish a current occupant or residential tenure. UP facility means a building name or use matched to a university record, including teaching, research, service and residence halls. A match does not establish whether the building is currently open. Likely UP covers mapped university uses and footprints within a UP unit compound. Housing is an estate-level identification. Community means a local facility or residential context. BLISS developments have residential context only. Unresolved covers missing or conflicting evidence and historical structures. Individual occupants and property titles are unverified.</p>
+<p>The map gives specific building evidence priority. Otherwise, a site match requires at least 90% of the footprint inside both the site and the outline. Another institution or a commercial use may be on university land. The legend counts footprints, including auxiliary structures, from 18 December 2026.</p>
+<p><a href="https://ovcpd.upd.edu.ph/plans-maps/">UP planning records</a> include the building inventory in Annex 4. <a href="https://lupanghinirang.upd.edu.ph/sections/communities/">UP’s community history</a> gives residential context. The records cover different dates.</p>
+</details>
+</aside>
+<section id="frame" aria-label="Interactive campus plan">
+<!--PLAN-->
+<div id="tools"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit</button><button id="text" aria-pressed="true">Labels</button></div>
+<a id="credit" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
+</section></main>
+<script>
+const [types,notes,records]=/*RECORDS*/;
+const $=id=>document.getElementById(id), svg=document.querySelector('#frame svg');
+const paths=new Map(Array.from($('buildings').children,p=>[p.dataset.osm,p]));
+const byID=new Map(records.map(r=>[r[0],r])), query=$('query');
+const format=n=>n.toLocaleString('en-US');
+const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const aliases={w20283525:'Main Library',w69033169:'University Theater',r71327:'NEC',w27261906:'Administration',w1332806907:'Melchor Hall Engineering',w46918499:'NISMED Dolores Hernandez Hall',r19435339:'AS Arts and Sciences',w97654153:'Vinzons',r1749295:'UPIS elementary w97654142'};
+const index=records.map(r=>[r,normalize([r[0],r[1],notes[r[4]][0],r[4],aliases[r[0]]||''].join(' '))]).sort(([a],[b])=>Boolean(b[1])-Boolean(a[1])||a[1].localeCompare(b[1])||b[6]-a[6]);
+let selected='',filter='',cx=1825,cy=1575,scale=1;
+function setView(x,y,z){
+ scale=Math.max(1,Math.min(90,z));const w=3650/scale,h=3150/scale;
+ cx=Math.max(w/2,Math.min(3650-w/2,x));cy=Math.max(h/2,Math.min(3150-h/2,y));
+ svg.setAttribute('viewBox',[cx-w/2,cy-h/2,w,h].join(' '));
+}
+function zoom(f,x=cx,y=cy){
+ const z=Math.max(1,Math.min(90,scale*f));
+ setView(x+(cx-x)*scale/z,y+(cy-y)*scale/z,z);
+}
+$('plus').onclick=()=>zoom(1.7);$('minus').onclick=()=>zoom(1/1.7);
+$('fit').onclick=()=>setView(1825,1575,1);
+$('text').onclick=()=>{const show=$('text').getAttribute('aria-pressed')!=='true';$('text').setAttribute('aria-pressed',show);$('names').style.display=show?'':'none'};
+function el(tag,txt){let e=document.createElement(tag);e.textContent=txt;return e}
+function dot(cat){let e=el('i','');e.style.background=types[cat][2];return e}
+function link(t,url){let a=el('a',t);a.href=url;a.target='_blank';a.rel='noopener';return a}
+function osm(id){return 'https://www.openstreetmap.org/'+(id[0]==='r'?'relation':'way')+'/'+id.slice(1)}
+function clearInfo(){
+ if(selected)paths.get(selected).classList.remove('selected');selected='';
+ $('info').replaceChildren(el('h2','Use and affiliation'),el('p','UP facilities have a university record match. A site match describes the surrounding compound. Individual tenancy and ownership remain unverified.'));
+}
+function choose(id,focus=false){
+ clearInfo();selected=id;
+ const [key,name,cat,m,ref,pct,area]=byID.get(id),[site,basis,url]=notes[ref],path=paths.get(id);
+ path.classList.add('selected');
+ if(focus){const b=path.getBBox();setView(b.x+b.width/2,b.y+b.height/2,Math.min(35,1200/Math.max(b.width,b.height)))}
+ let tag=el('div',' '+types[cat][0]);tag.className='tag';tag.prepend(dot(cat));
+ let title=name||(m==='area'?'Within '+site:site)||'Unnamed footprint';
+ const info=$('info');info.replaceChildren(tag,el('h2',title));
+ if(cat==='unknown'||cat==='site'){
+  const check=el('a','View research record ↗');check.href='review.html#'+id;info.append(check,el('p',''));
+ }
+ if(cat==='up'){
+  const sheet=el('a','Dimensions & BIM research ↗');
+  sheet.href='facilities.html#'+id;info.append(sheet,el('p',''));
+ }
+ if(site&&name&&site!==name)info.append(el('p',site));
+ let detail=el('p',({area:'Site match',form:'Mapped form',building:'Building match',unmatched:'No match',conflict:'Conflicting sites'})[m]+' · '+format(area)+' m² · '+pct+'% inside outline');detail.className='hint';
+ info.append(detail,el('p',basis),link(key,osm(key)));
+ if(url&&url!==osm(key))info.append(' · ',link(url.startsWith('https://www.openstreetmap.org/')?'Mapped site':'Evidence',url));
+ if(m==='area'&&url!==osm(ref))info.append(' · ',link('Site outline',osm(ref)));
+}
+function update(){
+ const term=normalize(query.value.trim());
+ const found=index.filter(([r,s])=>(!filter||r[2]===filter)&&s.includes(term));
+ if(term)found.sort(([a],[b])=> Number(normalize(b[1])===term)-Number(normalize(a[1])===term)||b[6]-a[6]);
+ const hits=new Set(found.map(([r])=>r[0]));
+ for(const [id,p] of paths)p.classList.toggle('dim',!hits.has(id));
+ for(const b of $('filters').children)b.setAttribute('aria-pressed',b.dataset.filter===filter);
+ $('count').textContent=format(found.length)+' of '+format(records.length)+' footprints'+(term&&found.length>30?' · first 30 shown':'');
+ const results=$('results');results.replaceChildren();results.scrollTop=0;
+ if(term&&!found.length&&('dilimall up shopping center w1303840686'.includes(term))){
+  const site=el('button','DiliMall · site only');
+  site.onclick=()=>{
+   const area=document.querySelector('[data-osm="w1303840686"]').getBBox();
+   setView(area.x+area.width/2,area.y+area.height/2,7);
+   $('info').replaceChildren(el('h2','DiliMall'),el('p','The shopping center has a mapped commercial site but no current building outline. It is excluded from footprint counts.'),link('UP record','https://osu.up.edu.ph/wp-content/uploads/2025/10/1394-Final-Gazette.pdf#page=32'),el('span',' · '),link('Site outline',osm('w1303840686')))
+  };
+  results.append(site)
+ }
+ if(term&&found.length>1){
+  const site=found.filter(([r])=>normalize(notes[r[4]][0])===term);
+  if(site.length>1){
+   const b=el('button','View site · '+site.length+' footprints');
+   b.onclick=()=>{
+    const bounds=site.map(([r])=>paths.get(r[0]).getBBox());
+    const l=Math.min(...bounds.map(r=>r.x)),t=Math.min(...bounds.map(r=>r.y)),r=Math.max(...bounds.map(r=>r.x+r.width)),d=Math.max(...bounds.map(r=>r.y+r.height));
+    setView((l+r)/2,(t+d)/2,Math.min(2950/(r-l),2500/(d-t)));
+    const ref=site[0][0][4],[name,basis,url]=notes[ref];
+    $('info').replaceChildren(el('h2',name),el('p',basis),link('Site evidence',url||osm(ref)));
+    results.replaceChildren()
+   };results.append(b)
+  }
+ }
+ if(term)for(const [r] of found.slice(0,30)){
+  const [id,name,cat,,ref]=r;
+  let b=el('button',name||notes[ref][0]||'Unnamed footprint');b.prepend(dot(cat));b.append(el('small',id));b.onclick=()=>{choose(id,true);results.replaceChildren();query.value=name||id;$('count').textContent='Selected '+id;for(const [k,p] of paths)p.classList.toggle('dim',k!==id)};
+  results.append(b)
+ }
+}
+for(const k of ['',...Object.keys(types)]){
+ const b=el('button',k?types[k][0]:'All footprints');b.dataset.filter=k;
+ if(k)b.prepend(dot(k));b.append(el('b',format(records.filter(r=>!k||r[2]===k).length)));
+ b.onclick=()=>{filter=k;query.value='';clearInfo();update();setView(1825,1575,1)};
+ $('filters').append(b)
+}
+query.oninput=()=>{filter='';clearInfo();update();if(!query.value)setView(1825,1575,1)};
+query.onkeydown=e=>{if(e.key==='Enter')$('results').firstElementChild?.click()};
+const model=(x,y)=>new DOMPoint(x,y).matrixTransform(svg.getScreenCTM().inverse());
+svg.addEventListener('wheel',e=>{e.preventDefault();let p=model(e.clientX,e.clientY);zoom(Math.exp(-e.deltaY*.002),p.x,p.y)},{passive:false});
+let pointers=new Map(),start=null,dragged=false;
+svg.onpointerdown=e=>{
+ if(e.button!==0)return;
+ svg.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pointers.size===1){start=[e.clientX,e.clientY,e.target.dataset.osm];dragged=false}else dragged=true
+};
+svg.onpointermove=e=>{
+ const old=pointers.get(e.pointerId);if(!old)return;
+ const x=e.clientX,y=e.clientY;
+ if(pointers.size===1){
+  if(Math.hypot(x-start[0],y-start[1])>4)dragged=true;
+  const u=svg.getScreenCTM().a;
+  if(dragged)setView(cx-(x-old[0])/u,cy-(y-old[1])/u,scale)
+ }else{
+  const [a,b]=Array.from(pointers).find(([id])=>id!==e.pointerId)[1];
+  const p=model((a+x)/2,(b+y)/2);zoom(Math.hypot(x-a,y-b)/Math.max(1,Math.hypot(old[0]-a,old[1]-b)),p.x,p.y)
+ }
+ pointers.set(e.pointerId,[x,y]);
+};
+svg.onpointerup=e=>{pointers.delete(e.pointerId);if(!dragged&&start&&byID.has(start[2])){
+ if(query.value||filter){query.value='';filter='';update()}
+ choose(start[2]);document.querySelector('aside').scrollTop=0;
+ if(window.innerWidth<=800)window.scrollTo(0,0)
+}};
+svg.onpointercancel=e=>{pointers.delete(e.pointerId);dragged=true};
+clearInfo();update();
+function locate(){
+ const id=location.hash.slice(1);
+ if(Object.hasOwn(types,id))document.querySelector('[data-filter='+id+']').click();
+ else if(byID.has(id)){filter='';query.value='';update();choose(id,true)}
+}
+locate();window.addEventListener('hashchange',locate);
+</script></body></html>

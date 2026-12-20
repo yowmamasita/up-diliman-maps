@@ -1,0 +1,114 @@
+"""Regression checks for the December snapshot and the offline building explorer."""
+
+import csv
+from collections import Counter
+import json
+from pathlib import Path
+from xml.etree import ElementTree as ET
+
+from playwright.sync_api import sync_playwright
+from shapely import Point, from_geojson
+
+from affiliation import classes
+from counts import expected
+
+N = expected()
+
+
+def verify_files():
+    with Path("buildings.csv").open() as fp:
+        rows = list(csv.DictReader(fp))
+    records = {r["osm_id"]: r for r in rows}
+    assert len(rows) == len(records) == N["footprints"]
+    assert "w97654142" not in records
+    for key, cat in {
+        "r1749295": "up",
+        "w27261906": "up",
+        "w97654153": "up",
+        "w30605411": "up",
+        "w37022557": "up",
+        "w291275378": "up",
+        "w27835917": "external",
+        "w82480447": "external",
+        "w416850639": "mixed",
+        "w104749030": "mixed",
+        "w28843790": "site",
+        "w97654154": "unknown",
+        "w542682576": "mixed",
+        "w258071796": "external",
+    }.items():
+        assert records[key]["category"] == cat, key
+    assert {r["category"] for r in rows} == classes.keys()
+    assert Counter(r["category"] for r in rows) == N["categories"]
+    for r in rows:
+        if r["category"] == "up":
+            assert r["match"] == "building" and "openstreetmap" not in r["source"]
+        if r["match"] == "area":
+            assert r["at_edge"] == "False" and float(r["inside_pct"]) >= 90
+        assert r["basis"] and r["source"].startswith("https://")
+    for stem in ["UP-Diliman", "UP-Diliman-base"]:
+        root = ET.parse(stem + ".svg").getroot()
+        paths = [e for e in root.iter() if e.get("data-use")]
+        assert len(paths) == len(records)
+        assert {e.get("data-osm"): e.get("data-use") for e in paths} == {
+            k: r["category"] for k, r in records.items()
+        }
+        for e in paths:
+            assert e.get("fill") == classes[e.get("data-use")][2]
+    geo = json.loads(Path("buildings.geojson").read_text())
+    assert len(geo["features"]) == len(records)
+    for f in geo["features"]:
+        r = records[f["id"]]
+        assert f["properties"]["category"] == r["category"]
+        g = from_geojson(json.dumps(f["geometry"]))
+        assert (
+            g.is_valid
+            and g.distance(Point(float(r["longitude"]), float(r["latitude"]))) < 1e-6
+        ), f["id"]
+    print("Verified overlays, source coverage, categories and geometry.")
+
+
+def verify_browser():
+    with sync_playwright() as pw:
+        b = pw.chromium.launch()
+        for w, h in [(1350, 890), (360, 760)]:
+            p = b.new_page(viewport={"width": w, "height": h})
+            errors = []
+            p.on("pageerror", lambda e, sink=errors: sink.append(str(e)))
+            p.goto(Path("buildings.html").resolve().as_uri())
+            assert p.evaluate("document.documentElement.scrollWidth") == w
+            q = p.locator("#query")
+            q.fill("Quezon Hall")
+            q.press("Enter")
+            assert "UP facility" in p.locator("#info").inner_text()
+            p.locator("[data-filter=up]").click()
+            assert p.locator("#buildings path:not(.dim)").count() == N["up_facilities"]
+            q.fill("UP Town Center")
+            q.press("Enter")
+            assert "lease" in p.locator("#info").inner_text()
+            q.fill("DiliMall")
+            q.press("Enter")
+            assert "no current building outline" in p.locator("#info").inner_text()
+            q.fill("Main Library")
+            q.press("Enter")
+            assert "Gonzalez Hall" in p.locator("#info").inner_text()
+            q.fill("no-such-building")
+            assert p.locator("#count").inner_text().startswith("0 of")
+            p.locator('[data-filter=""]').click()
+            p.locator("#text").click()
+            assert not p.locator("#names").is_visible()
+            q.fill("w27261906")
+            q.press("Enter")
+            p.locator('#buildings path[data-osm="w27261906"]').click()
+            assert "Quezon Hall" in p.locator("#info").inner_text()
+            p.locator("#fit").click()
+            assert p.locator("svg").get_attribute("viewBox") == "0 0 3650 3150"
+            assert not errors, errors
+            p.close()
+        b.close()
+    print("Verified desktop and mobile map interaction.")
+
+
+if __name__ == "__main__":
+    verify_files()
+    verify_browser()

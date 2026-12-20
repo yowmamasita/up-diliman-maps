@@ -1,0 +1,194 @@
+osm_id	page	inventory_name	year	storeys	floor_area_m2	scope	note
+w20283525	126	Gonzalez Hall (University Library)	1950	5	16267.00	building	Historical inventory predates later renovation works.
+w20283619	126	Malcolm Hall (North Concrete Building)	1937	3	8353.00	building	Year transcribed as printed despite the decade heading. Inventory area is 1.26 times footprint × storeys. Check scope and geometry.
+w27261906	126	Quezon Hall	1950	4	6229.00	building	
+w27835896	127	Plaridel Hall (Main) / Plaridel Hall (Annex Building)				group	Both entries report two floors with different floor areas. Extent of the mapped footprint is unclear.
+w28756784	128	Engineering Library Building				uncertain	Unclear which library the older entry covers. This mapped building carries the name Engineering Library 2.
+w29251876	127	Vanguard Building (DMST)	1984	3		building	Inventory gives 1,008 m² for three floors against a 1,610 m² footprint. Verify extent before applying.
+w29252614	127	J.B. Vargas Museum	1983	4	2581.00	building	
+w29252618	128	CAL Building	1998	5	5580.00	building	Separate from the 2008 faculty building project.
+w30605388	127	Bococo Hall	1974	4	3701.00	building	Apparent inventory typo for Bocobo Hall. Verify identity before geometry changes. OSM reports 3 levels. Reconcile floor conventions and building changes.
+w30605391	127	Romulo Hall	1974	4	2686.32	building	OSM reports 3 levels. Reconcile floor conventions and building changes.
+w30605393	127	Business Administration Building (CA E Virata School of Business)	1978	5	12000.00	building	Business school building on the mapped site.
+w30605394	126	Benitez Hall (South Concrete Building)	1946	3	6430.00	building	
+w30605395	126	Palma Hall Annex (Lagmay Hall)	1958	3	2485.00	building	
+w30605408	128	Electrical Electronics Engineering Institute Building 1	1995	4	5530.00	building	First building. A separate record covers Building 2. Inventory area is 1.25 times footprint × storeys. Check scope and geometry.
+w30605411	126	Molave Residence Hall	1961	3	4730.00	building	OSM reports 2 levels. Reconcile floor conventions and building changes.
+r71327	127	National Engineering Center (Main Building)	1979	3	8780.00	building	Main building in Juinio Hall. Annex listed separately on p. 128. OSM reports 4 levels. Reconcile floor conventions and building changes. Inventory area is 1.19 times footprint × storeys. Check scope and geometry.
+w31489496	127	College of Science Library and Administration Building	1988	3	3734.00	building	Distinct from the administration building recorded in 2013.
+w33782702	126	Benton Hall	1958	3	1445.00	building	
+r536071						uncertain	No unique match found in Annex 4, pp. 126–129.
+w37022557						uncertain	No unique match found in Annex 4, pp. 126–129.
+w40622884						uncertain	No unique match found in Annex 4, pp. 126–129.
+w40670690	128	Architecture Building 1	1999	2	2400.71	building	
+w40671090	128	Institute of Mathematics Building 1	1991	3	6734.00	building	Mapped main mathematics building. Verify phases against as-built plans.
+w40671346	126	Palma Hall, Llamas Hall and Pavillon 1-4				group	One inventory row covers six mapped structures. Floor count and total area cannot be allocated separately.
+w40671349	126	Palma Hall, Llamas Hall and Pavillon 1-4				group	One inventory row covers six mapped structures. Floor count and total area cannot be allocated separately.
+w40671350	126	Palma Hall, Llamas Hall and Pavillon 1-4				group	One inventory row covers six mapped structures. Floor count and total area cannot be allocated separately.
+w40671357						uncertain	No unique match found in Annex 4, pp. 126–129.
+w40671358	126	Sampaguita Residence Hall	1965	2	2628.00	building	
+w40671359	126	Palma Hall, Llamas Hall and Pavillon 1-4				group	One inventory row covers six mapped structures. Floor count and total area cannot be allocated separately.
+w46918497	128	Balay Tsanselor	1995	1	687.00	building	Inventory area is 1.26 times footprint × storeys. Check scope and geometry.
+w46918500						uncertain	NISMED operates the hostel. No unique Annex 4 record established.
+w48348599	127	Ylanan Gymnasium (CHK)	1982	2	4987.52	building	
+r536080	128	Marine Science Institute Building	1991	3	10266.05	building	OSM reports 2 levels. Reconcile floor conventions and building changes.
+w69033139	126	Abelardo Hall (Main)	1966	2		building	Main hall listed separately from auditorium and annex. Published 1,077 m² may represent a component of this larger footprint.
+w69033169	128	Villamor Hall (Renovation)	1993	3	5766.00	phase	Renovation year and quantities. Original construction date is separate. Inventory area is 0.43 times footprint × storeys. Check scope and geometry.
+w80346519	127	Philippine Center for Economic Development Hostel (University Hotel)	1978	5	7640.00	building	Hotel building only. The library has a separate inventory row. OSM reports 3 levels. Reconcile floor conventions and building changes.
+w83145387						uncertain	No unique match found in Annex 4, pp. 126–129.
+w89877185	127	Sanggumay Residence Hall	1971	2	2110.00	building	
+r1363334	127	Asian Institute of Tourism (Main Building)	1983	3	12598.00	main block	Historical main building. A tourism heritage renovation is listed separately on p. 129.
+w93885874						uncertain	No unique match found in Annex 4, pp. 126–129.
+w97654133	126	UP Integrated School Grade 3-6 Building Multi-purpose Hll				uncertain	The Grade 3–6 Bulwagan could also match the 1995 UP Integrated School Auditorium on p. 128. Both entries report one floor.
+w97654139						uncertain	No unique match found in Annex 4, pp. 126–129.
+w97654150	127	Family Life and Child Development - Child Development Center				uncertain	Earlier main and prefabricated structures are listed as demolished. The unit is documented on Ma. Regidor Street. The historical records cannot identify the current building phase.
+w97654153	126	Vinzons Hall Main Building	1956	4	4652.00	building	Main building only, distinct from the demolished 1970 activity building. Renovated in 2022. Inventory area is 1.54 times footprint × storeys. Check scope and geometry.
+w98309740	128	Mass Communication Media Center Building 1 (Broadcasting Department)				uncertain	The mapped film and broadcasting buildings are separate. No specific film center dimensions in this row.
+w98309748	128	Mass Communication Media Center Building 1 (Broadcasting Department)	2000			building	The inventory does not give a storey count or floor area for this row.
+w98309750	128	College of Social Works and Community Development Building				uncertain	1991 and 1999 entries show one and three floors. UP OICA also locates a venue on the fourth floor.
+w98321977	128	Public Administration Main Building (NCPAG) / Public Administration Annex Building (NCPAG)				group	The two mapped footprints have identical names. Main and annex cannot be distinguished reliably.
+w98321978	128	Public Administration Main Building (NCPAG) / Public Administration Annex Building (NCPAG)				group	The two mapped footprints have identical names. Main and annex cannot be distinguished reliably.
+w98321981	127	Virata Hall (ISSI)	1970	4	5447.00	building	ISSI building, separate from the School of Business. OSM reports 3 levels. Reconcile floor conventions and building changes.
+w98329030	128	National Institute of Physics				group	Inventory has several phases including the lecture wing on p. 129. The mapped footprint combines multiple wings.
+w98724280	127	MMinute Building (SURP)	1984	3	2430.00	building	The school identifies MINUTE as its three-storey building.
+w98724374						uncertain	No unique match found in Annex 4, pp. 126–129.
+w102676442	126	Andres Bonifacio Centennial Tower (Carillon)	1958	3		building	Anomalous inventory area of 6,794 m² withheld. Check tower and plaza extent. No height implied by floor count.
+w116514774						uncertain	No unique match found in Annex 4, pp. 126–129.
+w117040961						uncertain	No unique match found in Annex 4, pp. 126–129.
+w117163456	128	CHE Gusali 2	1995	2	951.20	building	Mapped alias for Alonso Hall Annex.
+w117163464	128	Institute of Mathematics Building 2				uncertain	The mapped annex may represent another construction phase. Annex name does not establish building number.
+w117163465						uncertain	No unique match found in Annex 4, pp. 126–129.
+w117163471						uncertain	No unique match found in Annex 4, pp. 126–129.
+w117163472						uncertain	No unique match found in Annex 4, pp. 126–129.
+w117164671	128	Office of the University Registrar - Office of Admission	2006	3	2844.00	building	Inventory area is 0.41 times footprint × storeys. Check scope and geometry.
+w117164673	128	Lim Museum	2005	2	325.66	building	
+w117164675	127	UPPD Headquarter / UPD Police Force Barracks / UPD Fire Station				group	The mapped police and fire label may refer to several historical structures.
+w118719657	126	Bartlett Hall and Pre-fabs (Old Veterinary Medicine Building)				group	Record combines the hall and additional structures.
+w118719660	127	Community Affairs Building (Formerly BAI)	1976	1		building	Inventory reports 3,015 m² on one floor, nearly triple this mapped footprint. Area withheld pending verification.
+w126374388						uncertain	No unique match found in Annex 4, pp. 126–129.
+w126374390						uncertain	No unique match found in Annex 4, pp. 126–129.
+w126381528	127	Veterinary Medicine				uncertain	Multiple facilities in 1970 and animal surgical lab renovation on p. 129. No unique match to the teaching hospital.
+w126381529	127	Coral Building (Office of the Campus Architect)	1979	1	360.00	building	
+w126381530	127	DZUP Transmitter				uncertain	A transmitter and a radio station may occupy separate structures. Radio Room on p. 128 is also ambiguous.
+w126381531	128	Diliman Interactive Learning Center and INFOTECH	2004	4	1152.00	building	Verify whether the combined use extends beyond the mapped DILC footprint. OSM reports 3 levels. Reconcile floor conventions and building changes.
+w126381534	127	MSI Seaweed Processing Plant Building	1977	1	503.50	building	Mapped as Seeweed Building.
+w126381539	129	Rehabilitation of Computer Center Main Building	2017	2	664.06	phase	Rehabilitation record. See also 1958 Computer Center on p. 126.
+w126483904						uncertain	No unique match found in Annex 4, pp. 126–129.
+w126749353						uncertain	No unique match found in Annex 4, pp. 126–129.
+w126751294	128	Music Annex Building	2000	2	1054.00	building	Mapped as Abelardo Hall Annex.
+w126762485						uncertain	No unique match found in Annex 4, pp. 126–129.
+w126762486	129	Renovation of Peralta Hall	2016	1		phase	Renovation record. Number of floors may reflect the work scope. OSM reports 2 levels. Reconcile floor conventions and building changes.
+w126763866	128	UP Integrated School (K-2 Building)	1997	2		building	
+w128739161	128	Law Center Administrative Offices and Motorpool Building	2005	2	503.67	building	Reassigned using the campus architect’s pin and the Law Library location between Malcolm and Bocobo. The OSM label conflicts. Check exact office extent.
+r1748585	129	Institute of Chemistry Building 1 (Research Wing)	2011	3	5000.00	building	
+w129624173	126	Palma Hall, Llamas Hall and Pavillon 1-4				group	One inventory row covers six mapped structures. Floor count and total area cannot be allocated separately.
+r1749294	128	Architecture Building 2	2005	2	3387.54	building	OSM reports 1 levels. Reconcile floor conventions and building changes.
+r1749295	126	UP Integrated School Grade 3-6 Building	1962	1		building	
+r1749293	128	Computational Science Research Center (CSRC)	1995	2		building	Listed 6,000 m² is roughly three times the footprint multiplied by floors. Withheld pending a scope check.
+w149993730	126	Albert Hall	1962	1	1218.00	building	
+w149993734	126	Fisheries (Mechanical and Property Office)				uncertain	Insufficient evidence linking the Fisheries entry to the mapped Supply and Property Management Office.
+w149993739	127	University Press and Printery	1978	2	1368.00	building	
+w149993740	127	University Film Center	1978	2		building	The historical 700 m² record is smaller than the current footprint. Verify historical extent.
+r2021715	127	National Center for Transport Studies	1978	2	2278.00	building	
+w181103776	129	Institute of Environmental Science and Metreology (IESM)	2012	3	4203.20	building	
+w183168114	129	Industrial Engineering/ Mechanical Engineering Building Phase 2				uncertain	Phase-specific area cannot stand for the full mapped building.
+w183169386	129	Electrical Electronics Engineering Institute Building 2	2013	4	6174.00	building	Inventory has separate 2017 extension records. OSM reports 5 levels. Reconcile floor conventions and building changes.
+w183171575						uncertain	No unique match found in Annex 4, pp. 126–129.
+w183241888	129	Acacia Residence Hall & Law Centennial Dormitory and OCG				group	Combined inventory entry. No separate values assigned to individual wings.
+w183241889	129	Acacia Residence Hall & Law Centennial Dormitory and OCG				group	Combined inventory entry. No separate values assigned to individual wings.
+w183241890	129	Acacia Residence Hall & Law Centennial Dormitory and OCG				group	Combined inventory entry. No separate values assigned to individual wings.
+w183241891	129	Acacia Residence Hall & Law Centennial Dormitory and OCG				group	Combined inventory entry. No separate values assigned to individual wings.
+w183241892	129	Acacia Residence Hall & Law Centennial Dormitory and OCG				group	Combined inventory entry. No separate values assigned to individual wings.
+w183246487						uncertain	No unique match found in Annex 4, pp. 126–129.
+w183246491	129	Institute of Civil Engineering Building	2013	4	9848.00	building	
+w209304069	128	Sunken Garden Grandstand (Replacement)	2004	1	70.00	building	Small grandstand at the Sunken Garden, separate from the football grandstand.
+w258064215						uncertain	UP planning key 186 identifies this training center. The STTC and dormitory entry belongs to a different project at NISMED.
+w258067544	126	Bonifacio Hall, PERICO, ALEC				group	Combined record with several named elements. A separate SOLAIR entry appears on p. 128.
+r5919077	126	Old Statistic Building 1-4				group	Mapped name references the former Statistics Building. The inventory combines four buildings.
+w258074039	126	Abelardo Hall (Auditorium)	1966	2	2000.00	building	
+w291275378	127	CHK Athletes Quarter				uncertain	Cannot establish whether this historical structure is Balay Atleta.
+w291275421						uncertain	No unique match found in Annex 4, pp. 126–129.
+w300590561	129	College of Science Administration Building	2013	5		building	The inventory’s 3,100 m² is small for the mapped footprint and five floors. Verify building extent.
+w370292333	127	Planades Hall (SURP)				uncertain	Possible one-storey classroom building. SURP uses the name Pre-Fab in its current directory.
+r5768040	126	University Health Service Building (Infirmary) / UHS Llamas Hall				group	Separate 1956 and 1964 records. Mapped health service polygon cannot be assigned to either individually.
+w393078054	126	UP Integrated School (High School Building)				uncertain	This 1963 building and the extension on p. 127 are listed as demolished. The mapped high school is newer.
+r6058407	127	National Institute of Geological Science (NIGS)	1986	3	8300.00	building	
+r7319915	127	Vidal A. Tan Hall (NISMED)	1982	3	3814.00	building	
+w499040278	129	School of Statistics Building (Phase 1)	2013	4		phase	Phase 1 has 3,158 m². Later extent unverified.
+w550589685						uncertain	No unique match found in Annex 4, pp. 126–129.
+w567795777	129	National Institute of Molecular Biology and Biotechnology (NIMBB)				building	Inventory omits year, floors and area.
+r8092763	129	Institute of Chemistry Building 2 (Teaching Wing)		3		building	Inventory omits year and area.
+r8092950						uncertain	No unique match found in Annex 4, pp. 126–129.
+r12333468						uncertain	No unique match found in Annex 4, pp. 126–129.
+w661333185	129	UP-Epsilon Chi Health and Fitness Center	2017	1.5	2411.04	building	Inventory reports 1.5 floors. Retain the fraction without estimating height. Inventory area is 1.39 times footprint × storeys. Check scope and geometry.
+w748643309						uncertain	No unique match found in Annex 4, pp. 126–129.
+w794266449	127	Abelardo Hall (Dance Studio)	1971	1	189.00	building	
+w794332120	126	CHK Grandstand				uncertain	1963 entry marked demolished. No dimensions inferred for the present football grandstand.
+w794678525						uncertain	No unique match found in Annex 4, pp. 126–129.
+w1149406385	129	College of Home Economics Museum	2016	4.5	2430.92	building	Inventory reports 4.5 floors. Retain the fraction without estimating height.
+w1160431731	129	Proposed Resilence Institute for DRRM (UP Resilience Institute - UPRI)				uncertain	Proposed twelve-storey project marked under construction. No as-built quantity established.
+r15879411	126	Alonso Hall (CHE)	1958	2	2232.50	building	
+w1332806907	126	Melchor Hall	1954	5	14906.00	building	
+r8092380	129	Institute of Biology Building (IB)	2012	3	10000.00	building	Distinct from the older zoology building on p. 127.
+r19435339	126	Palma Hall, Llamas Hall and Pavillon 1-4				group	One inventory row covers six mapped structures. Floor count and total area cannot be allocated separately.
+r19698710	127	School of Economics Building	1978	3	5338.00	building	Duplicated across inventory sections. Recorded once.
+w40670792	126	Natural Science Research Institute	1969			uncertain	Main and annex records have different quantities. Check the original scope of Miranda Hall.
+w46918499	128	STTC Building and Dormitory	1990			group	STTC and dormitory are combined. Do not assign their joint area to NISMED alone.
+w53371804						uncertain	No unique building quantity established in Annex 4, pp. 126–129.
+w97654131	127	CHE Library and Laboratories	1975			group	P. T. Perez Hall shares the inventory entry with the laboratories.
+w97654132	128	College of Arts and Letter Faculty Building	2008			uncertain	Generic faculty building entry is insufficient to identify Silangang Palma.
+w97654144						uncertain	No unique building quantity established in Annex 4, pp. 126–129.
+w97654146	127	Institute of Biology (Zoology Building)	1978	2	2372.00	building	Historical building before changes in use. Verify the current extent.
+w97654152	126	CHE Pilot Food Plant and ancillary buildings	1961			group	Shared entry with a boiler room, storage and carpentry shop.
+w97654159						uncertain	No unique building quantity established in Annex 4, pp. 126–129.
+w98309742						uncertain	No unique building quantity established in Annex 4, pp. 126–129.
+w98329821						uncertain	No unique building quantity established in Annex 4, pp. 126–129.
+w117041563						uncertain	No unique building quantity established in Annex 4, pp. 126–129.
+w117041569						uncertain	No unique building quantity established in Annex 4, pp. 126–129.
+w126483902						uncertain	No unique building quantity established in Annex 4, pp. 126–129.
+w126586776						uncertain	No unique building quantity established in Annex 4, pp. 126–129.
+w126762487	127	DMST prefabricated buildings and quarters	1972			group	Inventory combines the four prefabricated structures. Quarters have another entry. Exact building unresolved in this inventory.
+w126762488	127	DMST prefabricated buildings and quarters	1972			group	Inventory combines the four prefabricated structures. Quarters have another entry. Exact building unresolved in this inventory.
+w126762489	127	DMST prefabricated buildings and quarters	1972			group	Inventory combines the four prefabricated structures. Quarters have another entry. Exact building unresolved in this inventory.
+w128736664						uncertain	No unique building quantity established in Annex 4, pp. 126–129.
+w128736666						uncertain	No unique building quantity established in Annex 4, pp. 126–129.
+w133955837						uncertain	No unique building quantity established in Annex 4, pp. 126–129.
+w149993782						uncertain	No unique building quantity established in Annex 4, pp. 126–129.
+w183173313	128	CHK Covered Basketball Court	2005	1	778.00	building	Confirm coverage of the newer gym and adjacent sports buildings.
+w183246488						uncertain	No unique building quantity established in Annex 4, pp. 126–129.
+w183246489						uncertain	No unique building quantity established in Annex 4, pp. 126–129.
+w183246492						uncertain	No unique building quantity established in Annex 4, pp. 126–129.
+w209304067						uncertain	No unique building quantity established in Annex 4, pp. 126–129.
+w250481447						uncertain	No unique building quantity established in Annex 4, pp. 126–129.
+w499040277						uncertain	No unique building quantity established in Annex 4, pp. 126–129.
+w509640132						uncertain	No unique building quantity established in Annex 4, pp. 126–129.
+w678573685	129	College of Fine Arts New Building	2017	4	7991.86	building	Design Hall record and inauguration era. The OSM label references Visual Communication.
+w794266445						uncertain	No unique building quantity established in Annex 4, pp. 126–129.
+w794332117						uncertain	No unique building quantity established in Annex 4, pp. 126–129.
+w794603308						uncertain	No unique building quantity established in Annex 4, pp. 126–129.
+w798231769	127	Espiritu Hall Library Building	1982	4		building	The campus architect and inventory identify the library. UP Law counts four storeys. The Law Library describes services on a fifth floor.
+w1160431730						uncertain	No unique building quantity established in Annex 4, pp. 126–129.
+w1286497536						uncertain	No unique building quantity established in Annex 4, pp. 126–129.
+w1381117170	127	DMST prefabricated buildings and quarters	1972			group	Inventory combines the four prefabricated structures. Quarters have another entry. Exact building unresolved in this inventory.
+w1419952516	126	Chemical Engineering Laboratory Building	1962			uncertain	Historical entry. The current archives occupy the former laboratory. Check footprint and conversion.
+w1432282127						uncertain	No unique building quantity established in Annex 4, pp. 126–129.
+w567907639	129	College of Architecture Studio Laboratories Building 3	2017	8	13185.33	phase	The 2017 and 2019 phases repeat these figures. The inauguration account reports seven floors. Do not add phase totals.
+w794240137						uncertain	No unique building quantity established in Annex 4, pp. 126–129.
+w692895891						uncertain	No unique building quantity established in Annex 4, pp. 126–129.
+w794627359						uncertain	No unique building quantity established in Annex 4, pp. 126–129.
+w531365578						uncertain	No unique building quantity established in Annex 4, pp. 126–129.
+w1488069251						uncertain	No unique building quantity established in Annex 4, pp. 126–129.
+w291166602						uncertain	No unique building quantity established in Annex 4, pp. 126–129.
+w794301967						uncertain	No unique building quantity established in Annex 4, pp. 126–129.
+w629323116						uncertain	No unique building quantity established in Annex 4, pp. 126–129.
+w794603298	129	School of Labor and Industrial Relations New Wing	2018	5	1196.30	building	The 2018 inventory lists construction. The inauguration article gives 1,986.35 m², a different area.
+w794240153						uncertain	No unique building quantity established in Annex 4, pp. 126–129.
+w531623670						uncertain	No unique building quantity established in Annex 4, pp. 126–129.
+w794240132	129	School of Statistics Building, phase 1	2013			uncertain	Phase 1 figures cannot be applied to this auditorium separately.
+w794604329						uncertain	No unique building quantity established in Annex 4, pp. 126–129.
+w794266471						uncertain	No unique building quantity established in Annex 4, pp. 126–129.
+w614136087						uncertain	No unique building quantity established in Annex 4, pp. 126–129.
+w794233012						uncertain	No unique building quantity established in Annex 4, pp. 126–129.
+w258090305	129	Renovation of Veterinary Medicine Animal Surgical Laboratory	2016	1	774.50	phase	Renovation project only. The original directory record predates these works.
+w258071367						uncertain	Annex 4 p. 127 lists Solidor Hall as demolished with 720 m². The directory reports a partial demolition, so the inventory figures are not comparable with the remaining footprint.
+w1380598360						uncertain	No unique match found in Annex 4, pp. 126–129. The clubhouse opened in 2023.

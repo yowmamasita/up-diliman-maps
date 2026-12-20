@@ -1,0 +1,81 @@
+# UP Diliman campus map
+
+An open map of every building on the University of the Philippines Diliman campus that records which ones are UP facilities and what evidence says so.
+
+![Campus map with buildings coloured by use](docs/map-preview.jpg)
+
+This is a community project. It is not affiliated with or endorsed by the University of the Philippines.
+
+**[Browse the map](https://yowmamasita.github.io/up-diliman-maps/)**. From there you can open:
+- the [building explorer](https://yowmamasita.github.io/up-diliman-maps/buildings.html);
+- the [evidence review](https://yowmamasita.github.io/up-diliman-maps/review.html);
+- the [facility atlas](https://yowmamasita.github.io/up-diliman-maps/facilities.html).
+
+## Help wanted: what's left to do
+
+There are 11,644 mapped footprints. 193 are confirmed UP facilities and **4,722 are still unresolved**. You can help even if you don't write code.
+
+| # | Task | Size | Who can help |
+|---|---|---|---|
+| 1 | **Close the leads.** Each of these records has a clue but not enough evidence yet. Open [review.html](https://yowmamasita.github.io/up-diliman-maps/review.html) and pick "Conflicts or leads". | 168 | Anyone with a browser |
+| 2 | **Check the edge buildings.** These footprints sit across the campus boundary. Is each one UP, a neighbour, or neither? | 111 | Anyone |
+| 3 | **Name the big unknown buildings.** 33 unresolved footprints are 300 m² or larger, e.g. the block between Romulo Hall and the School of Economics, the block north of DOST-ASTI, and the large roofs between Pael and the BAI compound. No online source names them. | 33 | **People on campus** (a photo of a building sign is enough) |
+| 4 | **Settle two status questions.** Is the former CASAA site gone? Is the Citimall block in use? | 2 | People on campus |
+| 5 | **Review the settlement grouping.** About 4,300 unresolved footprints fall inside informal settlements ([study](source/settlements.md)). They need a reviewed ID list before they can be classed as community. | 4,300 | Researchers |
+| 6 | **Match the directory records.** 125 of the 315 entries in the [campus architect's directory](https://oca-upd-portal.netlify.app/buildings/upd) aren't linked to a footprint yet. Some are demolished or planned; others have no pin, e.g. Music Annex, Engineering Library and the CVM buildings. | 125 | Anyone |
+| 7 | **Recheck three doubtful records.** The University Arcade `w1303594736` (a Libunao pin falls inside it), the Community Affairs Building location, and Village A `w140796247`. | 3 | Anyone |
+| 8 | **Measure buildings on site.** Gonzalez and Vinzons need dated, dimensioned exterior drawings to check the footprints. No as-built BIM file has been found for any building. | 2+ | Architects, surveyors |
+| 9 | **Fix OpenStreetMap upstream.** Add names you know first-hand to [OSM](https://www.openstreetmap.org/relation/20670730), then refresh the snapshot. | ongoing | OSM mappers |
+
+The easiest start is to [open an "I know this building" issue](../../issues/new?template=identify-building.yml) with the building's ID and what it is.
+
+## How to contribute
+
+1. **Pick a building.** Use the [explorer](https://yowmamasita.github.io/up-diliman-maps/buildings.html#unknown) or [review page](https://yowmamasita.github.io/up-diliman-maps/review.html) to find its ID, e.g. `w258071367`.
+2. **Find evidence you can link to.** That can be a UP web page, the [campus architect directory](https://oca-upd-portal.netlify.app/buildings/upd), the [2023 land-use plan](https://ovcpd.upd.edu.ph/plans-maps/), or a photo you post in an issue.
+3. **Share it.**
+   - **Without code:** open an [issue](../../issues/new?template=identify-building.yml).
+   - **With code:** add a row to [`source/affiliations.tsv`](source/affiliations.tsv) and open a pull request. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+### The evidence rules
+
+- **`up`** needs a record that names *this* building, such as a directory entry, inventory line, plan label or unit page.
+- **`site`** (likely UP) covers an annex or shed inside a UP compound when no record names it.
+- Being near a UP building, inside the campus line, in a barangay, or shaped like a house **never** makes a building UP.
+- Don't trace from Google, Esri or other imagery or maps. Look, then cite. Never copy Google Maps data into OpenStreetMap.
+- If the evidence is unclear, leave the building `unknown`. A wrong answer is worse than none.
+
+## Build it yourself
+
+The build needs Python 3.12 and [uv](https://docs.astral.sh/uv/).
+
+```sh
+uv venv --python 3.12
+uv pip install -r requirements.txt
+.venv/bin/python -m playwright install chromium
+.venv/bin/python build.py          # about 30 seconds; writes the map, explorer, review and atlas
+.venv/bin/python counts.py         # shows which totals your change moved
+.venv/bin/python test_affiliation.py && .venv/bin/python test_facilities.py && .venv/bin/python test_review.py
+```
+
+Open `buildings.html` or `review.html` in a browser. [BUILD.md](BUILD.md) has the method, coordinates, sources and caveats.
+
+## What's in here
+
+| Path | What it is |
+|---|---|
+| `source/affiliations.tsv` | **The main evidence table**: one row per building with category, name, source and reasoning |
+| `source/queue-review.tsv` | Research notes on unresolved buildings, including leads not yet applied |
+| `source/oca.tsv`, `annex.tsv` | Matches to the campus architect directory and the 2023 building inventory |
+| `source/settlements.*` | Draft grouping of the settlement footprints |
+| `source/diliman.osm.pbf` | The OpenStreetMap snapshot everything is built from |
+| `*.py`, `*.template.html` | Build scripts and page templates |
+| `counts.json` | Expected totals checked by the tests |
+
+## Licence
+
+- **Code:** [MIT](LICENSE).
+- **Map data and evidence tables:** based on © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Keep that attribution when you reuse them.
+- **Font:** Source Sans 3 under the [SIL Open Font License](source/OFL.txt).
+- **Roof crops** in `source/roofs/`: UP Department of Geography and UPRI via [OpenAerialMap](https://map.openaerialmap.org/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Google Maps, Overture and [Wikimapia](https://wikimapia.org/) (CC BY-SA) were used only to identify buildings. None of their data or geometry is included.

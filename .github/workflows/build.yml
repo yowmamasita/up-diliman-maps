@@ -1,0 +1,60 @@
+name: Build and test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Install
+        run: |
+          uv venv --python 3.12
+          uv pip install -r requirements.txt
+          .venv/bin/python -m playwright install --with-deps chromium
+      - name: Build
+        run: .venv/bin/python build.py
+      - name: Check counts
+        run: .venv/bin/python counts.py
+      - name: Test
+        run: |
+          .venv/bin/python audit.py
+          .venv/bin/python test_affiliation.py
+          .venv/bin/python test_facilities.py
+          .venv/bin/python test_review.py
+      - name: Package
+        run: .venv/bin/python package.py
+      - name: Collect site
+        if: github.event_name != 'pull_request'
+        run: |
+          mkdir _site
+          cp *.html *.csv *.geojson *.svg *.dxf *.pdf *.png *.pgw *.prj *.aux.xml _site/
+          rm _site/*.template.html
+          cp map.html _site/index.html
+          cp -r source _site/source
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
+        with:
+          path: _site
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

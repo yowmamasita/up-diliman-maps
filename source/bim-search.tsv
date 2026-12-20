@@ -1,0 +1,194 @@
+osm_id	query	hits
+w27261906	"""Quezon Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	8
+w20283525	"""Gonzalez Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	6
+w20283619	"""Malcolm Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	5
+w27835896	"""Plaridel Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	5
+w28756784	"""Centennial Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	2
+w29251876	"""Vanguard Building"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	1
+w29252614	"""Vargas Museum"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	8
+w30605388	"""Bocobo Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	7
+w29252618	"""College of Arts and Letters"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	7
+w30605394	"""Benitez Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	5
+w30605393	"""Virata School of Business"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	9
+w30605391	"""Romulo Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	2
+w30605411	"""Molave Residence Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	3
+w30605408	"""Electrical and Electronics Engineering Institute"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	12
+w30605395	"""Lagmay Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	3
+w33782702	"""Benton Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	3
+r71327	"""Juinio Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	4
+w31489496	"""College of Science Library and Administration Building"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	1
+w40622884	"""Ipil Residence Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	1
+r536071	"""Kalayaan Residence Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	8
+w37022557	"""Yakal Residence Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	1
+w40671346	"""Palma Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	8
+w40670690	"""College of Architecture Building 1"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	3
+w40671090	"""Institute of Mathematics"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	8
+w40671357	"""Kamia Residence Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	1
+w40671350	"""Palma Hall Pavilion 4"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w40671349	"""Palma Hall Pavilion 3"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w40671358	"""Sampaguita Residence Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	1
+w40671359	"""Palma Hall Pavilion 1"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	2
+w46918497	"""Balay Tsanselor"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w48348599	"""Ylanan Gymnasium"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w46918500	"""NISMED Dormitory"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	1
+r536080	"""Marine Science Institute"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	8
+w69033169	"""Villamor Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	6
+w80346519	"""University Hotel"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	8
+w69033139	"""Abelardo Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	5
+w83145387	"""Centennial Dormitory Building 1"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+r1363334	"""Asian Institute of Tourism"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	5
+w89877185	"""Sanggumay Residence Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	1
+w97654139	"""GT-Toyota Asian Center"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	3
+w97654133	"""UP Integrated School Bulwagan"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	1
+w93885874	"""Balay Kalinaw"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	4
+w97654150	"""UP Child Development Center"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w98309740	"""UP Film Institute Media Center"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w97654153	"""Vinzons Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	4
+w98309748	"""Broadcast Media Center Building"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	1
+w98321977	"""NCPAG"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	10
+w98309750	"""College of Social Work and Community Development"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	2
+w98321981	"""E. Virata Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	6
+w98321978	"""National College of Public Administration and Governance"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	9
+w98329030	"""National Institute of Physics"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	8
+w98724280	"""SURP Building"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	5
+w102676442	"""Carillon"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	4
+w98724374	"""Fonacier Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	8
+w116514774	"""Kamagong Residence Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	1
+w117040961	"""Kalayaan Dining Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	4
+w117163456	"""Alonso Hall Annex"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w117163465	"""Department of Mining, Metallurgical, and Materials Engineering"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	11
+w117163471	"""Executive House"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	10
+w117163464	"""Institute of Mathematics"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	8
+w117164671	"""Office of the University Registrar"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	3
+w117164673	"""Lim Museum"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	2
+w117163472	"""Office for Initiatives in Culture and the Arts"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	3
+w118719660	"""Community Affairs Building"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w118719657	"""Bartlett Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	3
+w117164675	"""University Police And Fire Department"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	2
+w126381528	"""Veterinary Teaching Hospital"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	3
+w126374390	"""Ilang-Ilang Residence Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w126374388	"""Kapit Balay"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	5
+w126381530	"""DZUP Radio Station"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	4
+w126381531	"""Diliman Interactive Learning Center"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	5
+w126381529	"""Office of the Campus Architect"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	10
+w126381539	"""UP Computer Center"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	1
+w126483904	"""International Center"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	2
+w126381534	"""Seaweed Building"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	4
+w126749353	"""Gimenez KAL Theater"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w126751294	"""Abelardo Hall Annex"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w126762485	"""Archery Range"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	2
+w126763866	"""UP Integrated School K-2"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w126762486	"""Peralta Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	1
+w128739161	"""Law Center Administrative Office"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+r1749294	"""College of Architecture Building 2"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	2
+w129624173	"""Llamas Science Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	1
+r1748585	"""Institute of Chemistry Research Wing"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+r1749293	"""Computational Science Research Center"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	7
+r1749295	"""UP Integrated School"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	4
+w149993730	"""Albert Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	7
+w149993739	"""U.P. Press"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	5
+w149993734	"""Supply and Property Management Office"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	3
+w149993740	"""UP Film Institute"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	10
+w183168114	"""IE ME building"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w181103776	"""Institute of Environmental Science and Meteorology"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	9
+r2021715	"""National Center for Transportation Studies"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	7
+w183169386	"""Electrical and Electronics Engineering Institute Building 2"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	1
+w183171575	"""Centennial Dormitory Building 2"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w183241888	"""Acacia Residence Hall Admin Building"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w183241889	"""Acacia Residence Hall Building 3"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w183241890	"""Acacia Residence Hall Building 2"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w183241891	"""Acacia Residence Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	1
+w183241892	"""Acacia Residence Hall Building 1"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w183246487	"""Energy and Environmental Engineering Building"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	5
+w183246491	"""Institute of Civil Engineering"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	9
+w209304069	"""Sunken Garden Grandstand"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	1
+w258064215	"""UP College of Education Training Center"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	3
+w258067544	"""Bonifacio Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	4
+w258074039	"""Abelardo Hall Auditorium"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	2
+w291275378	"""Balay Atleta"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	1
+r5919077	"""UP Resilience Institute"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	13
+w370292333	"""SURP"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	10
+w300590561	"""College of Science Administration Building"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	2
+w291275421	"""Kalinga Daycare"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	2
+r6058407	"""National Institute of Geological Sciences"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	7
+r5768040	"""UP Health Service"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	1
+w393078054	"""UP Integrated School 7-12"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	2
+w499040278	"""School of Statistics"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	6
+r7319915	"""Vidal A. Tan Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w550589685	"""Computer Science Building"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	3
+r8092950	"""Department of Chemical Engineering Building"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	6
+w567795777	"""National Institute of Molecular Biology and Biotechnology"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	8
+r8092763	"""Institute of Chemistry Teaching Building"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	1
+r12333468	"""UP Diliman Varsity Training Center"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w661333185	"""Epsilon Chi Center"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w748643309	"""International Center for Urban and Regional Planning"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	6
+w794678525	"""Student Union Building"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	3
+w794332120	"""football stadium"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	3
+w794266449	"""UP College of Music Dance Studio"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	1
+w1160431731	"""UP Resilience Institute"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	13
+r15879411	"""Alonso Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	1
+w1149406385	"""CHE Museum"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	2
+r19435339	"""Palma Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	8
+w1332806907	"""Melchor Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	13
+r8092380	"""Institute of Biology"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	8
+r19698710	"""School of Economics"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	8
+w40670792	"""Miranda Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	2
+w46918499	"""Dolores Hernandez Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	2
+w53371804	"""NIGS Motorpool"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	1
+w97654131	"""Perez Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	4
+w97654132	"""Silangang Palma"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	6
+w97654144	"""UP School of Economics library and auditorium"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	4
+w97654146	"""UP School of Library and Information Studies"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	2
+w97654152	"""Pilot Food Plant"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w97654159	"""GT-Toyota Asian Center Auditorium"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	1
+w98309742	"""UP Center for Women's and Gender Studies"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	1
+w98329821	"""National Hydraulic Research Center"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	4
+w117041563	"""International Center Building A"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	4
+w117041569	"""International Center Building C"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	2
+w126483902	"""International Center Building B"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	1
+w126586776	"""NCPAG Case Room"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w126762487	"""Atienza Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	7
+w126762488	"""UP Corps of Cadets Barracks"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w126762489	"""Quiaoit Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	3
+w128736664	"""University North Gateway"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w128736666	"""University South Gateway"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w133955837	"""Gimenez Gallery"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	8
+w149993782	"""Cristy Hernandez Activity Center"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w183173313	"""UP New CHK Gymnasium"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w183246488	"""Chemical Engineering Pilot Plant"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	1
+w183246489	"""Energy Engineering Laboratory"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	1
+w183246492	"""Construction Materials and Structures Laboratory"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	5
+w209304067	"""CSSP Reading Room"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	1
+w250481447	"""UP Diliman Environmental Management Office"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	1
+w499040277	"""Philippine Genome Center"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	10
+w509640132	"""Engineering Learning Commons"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w678573685	"""Arts and Design Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w794266445	"""Rappelling Tower"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	1
+w794332117	"""Fencing Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w794603308	"""International Center for Public Administration"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	4
+w798231769	"""Espiritu Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	3
+w1160431730	"""College of Art and Letters Building"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	5
+w1286497536	"""NCPAG Dome"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w1381117170	"""Vallejo Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	11
+w1419952516	"""Old Chemical Engineering Laboratory"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w1432282127	"""Jose Maceda Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	3
+w567907639	"""Architecture Building 3 (Studio Laboratories)"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w794240137	"""Benito Sy Pow Auditorium"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	1
+w692895891	"""Coastal Engineering Laboratory Building"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w794627359	"""Food Innovation Facility"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w531365578	"""IB Laboratory (Owls Nest)"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	2
+w1488069251	"""IB Greenhouse"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	6
+w291166602	"""Lorena Barros Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	1
+w794301967	"""Marine Biodiversity Resources and Information System"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	3
+w629323116	"""Music Resource Hall (MRC)"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w794603298	"""SOLAIR West Wing"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w794240153	"""SPMO Diliman Warehouse"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	1
+w531623670	"""SPMO System Warehouse"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w794240132	"""Statistics Auditorium"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	3
+w794604329	"""University Gateway Guard House"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w794266471	"""UPD Waiting Shed 3"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w614136087	"""Procurement Office"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	3
+w794233012	"""UP NOAH Center"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	3
+w258090305	"""Veterinary Medicine Animal Surgical Laboratory (ASL)"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	0
+w258071367	"""Solidor Hall"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	17
+w1380598360	"""CHK Tennis Court and Clubhouse"" ""Diliman"" (""Revit"" OR ""BIM"" OR ""IFC"" OR ""point cloud"" OR ""3D model"" OR ""as-built plans"")"	18

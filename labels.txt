@@ -1,0 +1,133 @@
+# OSM id | concise display name (slash breaks lines) | optional size,dx,dy in m
+w82998554|UP ARBORETUM|34,-70,0
+w36931526|UP–AYALA LAND/TECHNOHUB|30,0,20
+w29252652|ACADEMIC OVAL|25,32,-55
+w29251452|SUNKEN/GARDEN|23,-5,0
+w443692467|NATIONAL SCIENCE/COMPLEX|24,-71,62
+w509638661|ENGINEERING/COMPLEX|22,-44,-100
+n251004926|KRUS NA LIGAS|31,-26,-93
+w51260262|UP TOWN/CENTER|26,0,0
+w229914416|UP BLISS|23,0,0
+w1379022552|AREA 2|22,0,-38
+w1379022553|AREA 3|22
+w1379022554|AREA 1|22,-15,-4
+w255884376|DAAN TUBO|20
+w126772346|SIKATUNA BLISS II|20
+w126772311|CAMP KARINGAL|22
+w29251440|UP Lagoon|18,0,35
+w27261906|Quezon/Hall|17,6,9
+n2672529858|Oblation|16,-49,39
+r19435339|Palma Hall|18
+w20283525|Gonzalez Hall/Main Library|16,-10,42
+w1332806907|Melchor Hall|17
+w102676442|Carillon|16,0,18
+w20283619|Malcolm/Hall|15
+w29252614|Vargas/Museum|16
+w69033169|University/Theater|15
+w27835917|Holy/Sacrifice|15
+w27835934|Bahay ng/Alumni|15
+w30605394|Benitez/Hall|15
+w97654153|Vinzons/Hall|15
+w48348599|UP Gymnasium|18
+w1388695818|Football/Pitch|17
+w27835896|Plaridel Hall|15
+w149993694|Fine Arts|18
+w81465958|PNRI|22
+w98329820|University/Amphitheater|12,24,-10
+w129531527|Chemistry|15
+w98329030|Physics|16
+w40671090|Mathematics|14
+w230117962|School of/Business|14
+w230117964|School of/Economics|14
+w69033139|Abelardo/Hall|14
+w149993740|Film/Institute|13
+w28843790|Faculty/Commons site|13
+w30605391|Romulo Hall|13
+w30605388|Bocobo Hall|13
+r71327|Juinio Hall|14
+w98329821|Engineering|13
+r536071|Kalayaan|13
+w30605411|Molave|14
+w37022557|Yakal|14
+w40622884|Ipil|14
+w371357222|Acacia|13
+r5768040|UP Health/Service|15
+w80346519|University Hotel|16
+w93885874|Balay Kalinaw|14
+w126749526|Risen Lord|13
+w1303840686|DiliMall|14
+w117041548|Arcade|13
+w126483904|International/Center|14
+w97654139|Asian/Center|13
+r5919077|Resilience/Institute|12
+w29251765|Tennis|13
+w126749353|KAL Theater|12
+w29251876|Vanguard|15
+w185022139|Military Science/& Tactics|14
+w98309750|Social Work|13
+w370292333|SURP|15
+w98724281|Labor &/Industrial Relations|14
+r16760020|ISSI|14
+r16760021|NCPAG|16
+w98724282|Commission on/Human Rights|15
+w93885862|Asian Institute/of Tourism|16
+w93885873|Social Science/Institute|16
+w258066981|Innotech|16
+w83145382|CHED|17
+w104749029|DICT|17
+w104749032|PHIVOLCS|17
+n1005404590|Philcoa|18
+w1134293064|Gyud Food|16
+w149993730|Albert Hall|15
+w149993739|UP Press|15
+w40670690|Architecture|16
+w499040278|Statistics|15
+w46918499|NISMED|15
+w1160431730|Arts & Letters|14
+w40671357|Kamia|14
+w40671358|Sampaguita|13
+r15879411|Alonso Hall|13
+w181103779|UPIS/7–12|14
+r1749295|UPIS/3–6|12,0,9
+w181103776|Environmental/Science|13
+w499040277|Genome Center|14
+r8092380|Biology|14
+r536080|Marine Science|14
+w550589685|Computer/Science|14
+w30605408|EEE Institute|14
+w31489496|Science/Library|13
+r6058407|Geological/Sciences|14
+w128723374|Amphitheater|13
+r1749293|CSRC|12
+w567795777|NIMBB|13
+r8092763|Chemistry/Teaching|12
+w183246491|Civil Engineering|14
+w183246487|Energy Engineering|14
+r8092950|Chemical/Engineering|13
+w117163465|Mining &/Materials|12,5,0
+w116514774|Kamagong|16
+w83145387|Centennial|14
+w46918497|Balay Chancellor|15
+r1620275|ASTI|15
+w38068142|Hardin ng/Bougainvillea|17
+r14786424|Hardin ng Rosas|16
+w547246287|Krus na Ligas/High School|14
+w258071796|Covered Court|14
+n6957636209|Pook Palaris|16
+n11378746681|Pook Dagohoy|15
+n8646099219|Pook Libis|17
+n10170287176|Pook Amorsolo|16
+n10168441992|Pook Malinis|15
+r14863957|UP Urban Farm|19
+w30605395|Lagmay/Hall|12
+w794678525|Student/Union|12,3,2
+w1174378606|Biology/Arboretum|13
+w309053707|PAGASA/Observatory|12
+w98724374|Fonacier/Hall|12
+w126762485|Archery Range|13
+w183173313|CHK Gym|13
+w36931525|Tech Portal|13
+w82480450|Irradiation/Facility|13
+w36931537|HSBC|14
+w82480449|Reactor|13
+r14811607|Sikatuna Bliss I|15

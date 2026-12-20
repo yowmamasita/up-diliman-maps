@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UP Diliman drone viewer</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>html,body,#map{height:100%;margin:0}#info{position:absolute;z-index:1000;bottom:8px;left:8px;background:#fff;padding:6px 10px;font:12px system-ui;border-radius:4px;max-width:60%}</style>
+</head><body><div id="map"></div><div id="info">Drone mosaics (OpenAerialMap, CC-BY 4.0) over Google satellite. Zoom to 21-23 for full detail. Use the layer control (top right) to switch.</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="layers.js"></script>
+<script>
+const map=L.map('map',{maxZoom:23}).setView([14.6537,121.0648],16);
+const google=L.tileLayer('https://mt{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}',{subdomains:'0123',maxNativeZoom:20,maxZoom:23,attribution:'Google'}).addTo(map);
+const esri=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,maxZoom:23,attribution:'Esri, Vantor'});
+const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxNativeZoom:19,maxZoom:23,attribution:'OpenStreetMap'});
+const overlays={};
+Promise.resolve(window.LAYERS).then(ls=>{
+  const all=L.layerGroup();
+  ls.forEach(l=>{
+    const b=L.latLngBounds([[l.b[1],l.b[0]],[l.b[3],l.b[2]]]);
+    const t=L.tileLayer(l.tms,{bounds:b,maxNativeZoom:23,maxZoom:23,attribution:"Drone mosaics: OpenAerialMap contributors, CC-BY 4.0"});
+    all.addLayer(t);
+    overlays[`${l.g} cm · ${l.d} · ${l.t}`]=t;
+  });
+  all.addTo(map);
+  L.control.layers({'Google satellite':google,'Esri World Imagery':esri,'OpenStreetMap':osm},Object.assign({'ALL drone mosaics':all},overlays),{collapsed:true}).addTo(map);
+});
+</script></body></html>

@@ -1,0 +1,40 @@
+name: I know this building
+description: Tell us what an unresolved or wrongly labelled building is.
+title: "Building: "
+labels: [evidence]
+body:
+  - type: input
+    id: osm_id
+    attributes:
+      label: Building ID
+      description: From the explorer or review page, e.g. w258071367. A map link or rough location works too.
+    validations:
+      required: true
+  - type: input
+    id: what
+    attributes:
+      label: What is it?
+      description: e.g. "Music Annex", "BAI storage shed", "private house", "sari-sari store".
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Is it a UP facility?
+      options:
+        - Yes, a UP building or office
+        - Probably part of a UP unit's compound
+        - UP employee housing
+        - Another institution (government, school, church, utility)
+        - Commercial or shared
+        - Residential or community
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: A link (UP page, directory record, plan) or a photo of a sign. Say whether you saw it yourself and when. Please don't include people's names or private details.
+    validations:
+      required: true
