@@ -137,8 +137,9 @@ def check_site():
             p.wait_for_timeout(600)
             assert p.evaluate("""() => {
                 const top = document.getElementById('panel').getBoundingClientRect().top;
-                const after = map.latLngToContainerPoint(window.tapSpot).y;
-                return after > 0 && after < top;
+                const after = map.latLngToContainerPoint(window.tapSpot);
+                const controls = document.querySelector('.leaflet-top.leaflet-right').getBoundingClientRect().bottom;
+                return after.y > controls && after.y < top;
             }""")
             p.close()
             # A failed or malformed data request says so instead of loading forever.

@@ -225,7 +225,9 @@ function select(id, zoom = true, tapped = null) {
     // The tapped spot, which is on the footprint, stays visible above the collapsed panel.
     const c = map.latLngToContainerPoint(tapped);
     const top = $("panel").getBoundingClientRect().top;
-    if (c.y > top - 20) map.panBy([0, c.y - top / 2]);
+    // Aim between the zoom and layer buttons and the panel, so neither covers the spot.
+    const controls = document.querySelector(".leaflet-top.leaflet-right").getBoundingClientRect().bottom;
+    if (c.y > top - 20) map.panBy([0, c.y - (controls + top) / 2]);
   }
   if (location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
 }
