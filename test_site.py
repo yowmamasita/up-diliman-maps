@@ -44,6 +44,17 @@ def check_site():
                 # On phones the panel collapses so the selected building is in view.
                 box = p.locator("#info h2").bounding_box()
                 assert box and box["y"] + box["height"] <= height, box
+                # The selected footprint sits in the visible map, not under the panel.
+                p.wait_for_timeout(400)
+                spot = p.evaluate("""() => {
+                    const c = map.latLngToContainerPoint(byId.get(selected).getBounds().getCenter());
+                    const panel = document.getElementById('panel').getBoundingClientRect();
+                    return { x: c.x, y: c.y, panelTop: panel.top, panelRight: panel.right };
+                }""")
+                if width < 640:
+                    assert 0 < spot["y"] < spot["panelTop"], spot
+                else:
+                    assert spot["x"] > spot["panelRight"], spot
                 assert "UP facility" in p.locator("#info").inner_text()
                 assert p.locator('#info a[href="facilities.html#w258071367"]').count() == 1
                 legend = p.locator("#legend label")
@@ -95,6 +106,17 @@ def check_site():
                 assert not errors, errors
                 p.close()
                 print("Map viewer passed at", width)
+            # On the smallest phones the expanded panel scrolls instead of clipping.
+            p = browser.new_page(viewport={"width": 320, "height": 568})
+            p.goto(url)
+            p.wait_for_selector("#legend label")
+            p.evaluate("void map.addLayer(drones)")
+            p.wait_for_function("!document.getElementById('drone').hidden")
+            p.locator("#drone summary").scroll_into_view_if_needed()
+            assert p.locator("#drone summary").is_visible()
+            box = p.locator("#drone summary").bounding_box()
+            assert box["y"] + box["height"] <= 568, box
+            p.close()
             # A failed or malformed data request says so instead of loading forever.
             for status, body in [(404, ""), (200, "{}")]:
                 p = browser.new_page()
@@ -110,6 +132,12 @@ def check_site():
             p.goto(url)
             p.wait_for_selector("#legend label")
             p.set_viewport_size({"width": 360, "height": 760})
+            # Rotating to portrait refits the overview above the panel.
+            p.wait_for_timeout(400)
+            assert p.evaluate("""() => {
+                const c = map.latLngToContainerPoint(geo.getBounds().getCenter());
+                return c.y > 0 && c.y < document.getElementById('panel').getBoundingClientRect().top;
+            }""")
             p.wait_for_function(
                 "document.querySelector('.leaflet-control-attribution').getBoundingClientRect().bottom"
                 " < document.getElementById('panel').getBoundingClientRect().top"

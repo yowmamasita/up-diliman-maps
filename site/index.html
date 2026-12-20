@@ -14,7 +14,7 @@
   #panel {
     position: absolute; z-index: 1000; top: 12px; left: 12px; width: 340px; max-height: calc(100% - 24px);
     display: flex; flex-direction: column; background: var(--bg); border-radius: 10px;
-    box-shadow: 0 2px 14px rgba(0,0,0,.18); overflow: hidden;
+    box-shadow: 0 2px 14px rgba(0,0,0,.18); overflow: hidden auto;
   }
   header { padding: 12px 14px 8px; border-bottom: 1px solid var(--line); }
   h1 { font-size: 16px; margin: 0 0 2px; }
@@ -124,6 +124,20 @@ fetch("layers.json").then((r) => r.json()).then((list) => {
 }).catch(() => layers.removeLayer(drones));
 
 let geo, byId = new Map(), groups = {}, selected = null;
+// Fit bounds in the part of the map the panel leaves free: beside it on desktop, above it on phones.
+function fit(bounds, maxZoom = 18) {
+  const panel = $("panel").getBoundingClientRect();
+  map.fitBounds(bounds, phoneQuery.matches
+    ? { maxZoom, paddingTopLeft: [10, 30], paddingBottomRight: [10, innerHeight - panel.top + 10] }
+    : { maxZoom, paddingTopLeft: [panel.right + 20, 20], paddingBottomRight: [60, 20] });
+}
+// Rotating or resizing across the breakpoint refits the overview, or the selection.
+phoneQuery.addEventListener("change", () => {
+  if (!geo) return;
+  const layer = byId.get(selected);
+  fit(layer ? layerBounds(layer) : geo.getBounds(), layer ? 19 : 18);
+});
+const layerBounds = (layer) => layer.getBounds ? layer.getBounds() : L.latLngBounds([layer.getLatLng()]);
 const style = (f) => {
   const c = f.properties.category, sel = f.id === selected;
   return {
@@ -157,11 +171,7 @@ fetch("buildings.geojson").then((r) => { if (!r.ok) throw new Error(r.status); r
   }
   for (const f of data.features) groups[f.properties.category].addData(f);
   geo = L.featureGroup(Object.values(groups)).addTo(map);
-  // Keep the campus clear of the panel: beside it on desktop, above it on phones.
-  const panel = $("panel").getBoundingClientRect();
-  map.fitBounds(geo.getBounds(), phoneQuery.matches
-    ? { paddingTopLeft: [10, 30], paddingBottomRight: [10, panel.height + 10] }
-    : { paddingTopLeft: [panel.right + 20, 20], paddingBottomRight: [60, 20] });
+  fit(geo.getBounds());
   $("loading").hidden = true;
   route();
 }).catch((err) => {
@@ -182,8 +192,6 @@ function select(id, zoom = true) {
   }
   layer.setStyle(style(layer.feature));
   layer.bringToFront();
-  if (zoom && layer.getBounds) map.fitBounds(layer.getBounds(), { maxZoom: 19, padding: [60, 60] });
-  else if (zoom) map.setView(layer.getLatLng(), 19);
   const p = layer.feature.properties, [label, colour] = CLASSES[p.category];
   const name = p.name || p.osm_name || "Unnamed building";
   const src = safeUrl(p.source), osm = safeUrl(p.osm);
@@ -211,6 +219,7 @@ function select(id, zoom = true) {
     $("toggle").setAttribute("aria-expanded", "false");
     $("panel").scrollTop = 0;
   }
+  if (zoom) fit(layerBounds(layer), 19);
   if (location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
 }
 
