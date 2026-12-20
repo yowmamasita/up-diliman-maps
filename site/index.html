@@ -38,6 +38,10 @@
   #info .links { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; margin-top: 6px; }
   #info .help { background: #fff7e0; border: 1px solid #ecd48a; padding: 6px 8px; border-radius: 6px; font-size: 13px; }
   #toggle { display: none; }
+  #loading[hidden] { display: none; }
+  #drone { border-top: 1px solid var(--line); padding: 8px 14px; font-size: 12px; overflow: auto; flex: none; max-height: 30%; }
+  #drone ul { margin: 6px 0 0; padding-left: 18px; }
+  #panel.min #drone { display: none; }
   .muted { filter: grayscale(1) contrast(.85) brightness(1.08) opacity(.6); }
   #loading { position: absolute; z-index: 999; inset: 0; display: grid; place-items: center; color: var(--muted); pointer-events: none; }
   @media (max-width: 640px) {
@@ -69,6 +73,7 @@
   </div>
   <div id="legend" aria-label="Show or hide categories"></div>
   <section id="info" aria-live="polite" hidden></section>
+  <details id="drone" hidden><summary>Drone imagery credits (CC BY 4.0)</summary><ul id="droneList"></ul></details>
 </aside>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
@@ -87,10 +92,13 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const safeUrl = (u) => (/^https:\/\//.test(u || "") ? u : null);
 
-const phone = matchMedia("(max-width: 640px)").matches;
+const phoneQuery = matchMedia("(max-width: 640px)");
 const map = L.map("map", { preferCanvas: true, zoomControl: false, attributionControl: false, maxZoom: 21 }).setView([14.6537, 121.0648], 15);
 // On phones the bottom sheet would cover the usual corner, so credits go to the top.
-L.control.attribution({ position: phone ? "topleft" : "bottomright" }).addTo(map);
+const credits = L.control.attribution().addTo(map);
+const placeCredits = () => credits.setPosition(phoneQuery.matches ? "topleft" : "bottomright");
+placeCredits();
+phoneQuery.addEventListener("change", placeCredits);
 L.control.zoom({ position: "topright" }).addTo(map);
 const osm = (className) => L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   maxZoom: 21, maxNativeZoom: 19, className,
@@ -101,14 +109,19 @@ const drones = L.layerGroup();
 const layers = L.control.layers(base, { "Drone imagery (OpenAerialMap)": drones }, { position: "topright" }).addTo(map);
 
 fetch("layers.json").then((r) => r.json()).then((list) => {
+  // One short credit on the map; the full per-image list is in the panel.
+  const rows = [];
   for (const d of list) {
     if (!d.tms) continue;
     const [w, s, e, n] = d.b;
     L.tileLayer(d.tms, {
       bounds: [[s, w], [n, e]], maxZoom: 21, maxNativeZoom: 21,
-      attribution: `Drone imagery: ${esc(d.p)} (${esc(d.d)}) via <a href="https://map.openaerialmap.org/">OpenAerialMap</a>, CC BY 4.0`,
+      attribution: rows.length ? "" : 'Drone imagery via <a href="https://map.openaerialmap.org/">OpenAerialMap</a>, CC BY 4.0 (credits in panel)',
     }).addTo(drones);
+    rows.push(`<li>${esc(d.t)}: ${esc(d.p)}, ${esc(d.d)}</li>`);
   }
+  $("droneList").innerHTML = rows.join("");
+  drones.on("add remove", (e) => { $("drone").hidden = e.type === "remove"; });
 }).catch(() => layers.removeLayer(drones));
 
 let geo, byId = new Map(), groups = {}, selected = null;
@@ -122,7 +135,7 @@ const style = (f) => {
 };
 
 fetch("buildings.geojson").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((data) => {
-  $("loading").remove();
+  if (!Array.isArray(data.features)) throw new Error("no buildings in the data");
   const counts = {};
   for (const f of data.features) counts[f.properties.category] = (counts[f.properties.category] || 0) + 1;
   for (const [k, [label, colour]] of Object.entries(CLASSES)) {
@@ -144,6 +157,7 @@ fetch("buildings.geojson").then((r) => { if (!r.ok) throw new Error(r.status); r
   for (const f of data.features) groups[f.properties.category].addData(f);
   geo = L.featureGroup(Object.values(groups)).addTo(map);
   map.fitBounds(geo.getBounds(), { padding: [20, 20] });
+  $("loading").hidden = true;
   route();
 }).catch((err) => {
   $("loading").innerHTML = `Couldn't load the buildings (${esc(err.message)}). <a href="" style="pointer-events:auto">Try again</a>`;
@@ -184,7 +198,7 @@ function select(id, zoom = true) {
     ${p.category === "unknown" || p.category === "site"
       ? `<p class="help">Know what this building is? <a href="${issue}">Tell us</a>.</p>`
       : `<p><small>Wrong? <a href="${issue}">Report it</a>.</small></p>`}`;
-  if (phone) {
+  if (phoneQuery.matches) {
     $("panel").classList.add("min");
     $("toggle").textContent = "Show";
     $("toggle").setAttribute("aria-expanded", "false");

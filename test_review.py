@@ -35,8 +35,9 @@ def check_data():
     assert all(r["previous"] == baseline[k]["category"] for k, r in review.items())
     # The two exports agree on each unresolved record.
     for k, r in remaining.items():
-        for col in ("state", "basis", "source", "category"):
+        for col in r.keys() & review[k].keys():
             assert review[k][col] == r[col], (k, col)
+    assert all(r["previous_name"] == baseline[k]["name"] for k, r in review.items())
     assert all(r["category"] == buildings[k]["category"] for k, r in review.items())
     assert Counter(
         r["category"] for r in review.values() if r["previous"] == "unknown"

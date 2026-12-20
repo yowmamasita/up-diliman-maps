@@ -172,6 +172,7 @@ files = [
             "counts.json",
             "test_site.py",
             "site/index.html",
+            "docs/map-preview.jpg",
             "README.md",
             "CONTRIBUTING.md",
             "LICENSE",
@@ -185,4 +186,5 @@ files = [
 ]
 with ZipFile("Diliman-map-kit.zip", "w", compression=ZIP_DEFLATED) as z:
     for f in sorted(files):
-        z.write(f)
+        # The viewer loads its data from beside it, so it sits at the kit root.
+        z.write(f, "map-viewer.html" if f == Path("site/index.html") else f)

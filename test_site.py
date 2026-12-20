@@ -75,6 +75,11 @@ def check_site():
                 assert legend.nth(6).locator("input").is_checked()
                 # A malformed link is ignored rather than throwing.
                 p.evaluate("location.hash = '%E0%A4%A'")
+                # Turning on drone imagery adds one short credit and the full list in the panel.
+                p.evaluate("void map.addLayer(drones)")
+                p.wait_for_function("!document.getElementById('drone').hidden")
+                assert p.locator("#droneList li").count() >= 30
+                assert len(p.locator(".leaflet-control-attribution").inner_text()) < 200
                 # Map credits stay visible above the panel.
                 credit = p.locator(".leaflet-control-attribution").bounding_box()
                 panel = p.locator("#panel").bounding_box()
@@ -90,11 +95,22 @@ def check_site():
                 assert not errors, errors
                 p.close()
                 print("Map viewer passed at", width)
-            # A failed data request says so instead of loading forever.
-            p = browser.new_page()
-            p.route("**/buildings.geojson", lambda r: r.fulfill(status=404))
+            # A failed or malformed data request says so instead of loading forever.
+            for status, body in [(404, ""), (200, "{}")]:
+                p = browser.new_page()
+                def reply(route, status=status, body=body):
+                    route.fulfill(status=status, body=body)
+
+                p.route("**/buildings.geojson", lambda route, _req: reply(route))
+                p.goto(url)
+                p.wait_for_selector("text=Couldn't load the buildings")
+                p.close()
+            # Resizing to a phone moves the credits out from under the panel.
+            p = browser.new_page(viewport={"width": 1400, "height": 900})
             p.goto(url)
-            p.wait_for_selector("text=Couldn't load the buildings")
+            p.wait_for_selector("#legend label")
+            p.set_viewport_size({"width": 360, "height": 760})
+            p.wait_for_selector(".leaflet-top.leaflet-left .leaflet-control-attribution")
             p.close()
             print("Map viewer reports a failed load")
             browser.close()
