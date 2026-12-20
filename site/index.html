@@ -166,7 +166,7 @@ fetch("buildings.geojson").then((r) => { if (!r.ok) throw new Error(r.status); r
       pointToLayer: (f, latlng) => L.circleMarker(latlng, { radius: 6 }),
       onEachFeature: (f, layer) => {
         byId.set(f.id, layer);
-        layer.on("click", () => select(f.id, false));
+        layer.on("click", (e) => select(f.id, false, e.latlng));
       },
     });
   }
@@ -180,7 +180,7 @@ fetch("buildings.geojson").then((r) => { if (!r.ok) throw new Error(r.status); r
   $("loading").innerHTML = `Couldn't load the buildings (${esc(err.message)}). <a href="" style="pointer-events:auto">Try again</a>`;
 });
 
-function select(id, zoom = true) {
+function select(id, zoom = true, tapped = null) {
   const layer = byId.get(id);
   if (!layer) return;
   const was = byId.get(selected);
@@ -221,9 +221,9 @@ function select(id, zoom = true) {
     $("panel").scrollTop = 0;
   }
   if (zoom) fit(layerBounds(layer), 19);
-  else if (phoneQuery.matches) {
-    // A tapped footprint stays visible above the collapsed panel.
-    const c = map.latLngToContainerPoint(layerBounds(layer).getCenter());
+  else if (phoneQuery.matches && tapped) {
+    // The tapped spot, which is on the footprint, stays visible above the collapsed panel.
+    const c = map.latLngToContainerPoint(tapped);
     const top = $("panel").getBoundingClientRect().top;
     if (c.y > top - 20) map.panBy([0, c.y - top / 2]);
   }

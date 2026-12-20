@@ -118,19 +118,27 @@ def check_site():
             p.wait_for_function("document.getElementById('panel').scrollTop > 0")
             box = p.locator("#drone summary").bounding_box()
             assert panel["y"] <= box["y"] and box["y"] + box["height"] <= 568, box
-            # Tapping a footprint low on the map pans it clear of the panel.
+            # Tapping a large footprint keeps the tapped spot, not its centre, in view.
             p.locator("#toggle").click()
-            p.evaluate("""() => {
-                const layer = byId.get('w258071367');
-                map.setView(layer.getBounds().getCenter(), 19, { animate: false });
+            # Let the opening fit animation finish first.
+            p.wait_for_timeout(800)
+            tapped = p.evaluate("""() => {
+                const layer = byId.get('w98329821');
+                const spot = layer.getLatLngs().flat(3)[0];
                 const top = document.getElementById('panel').getBoundingClientRect().top;
+                map.setView(spot, 21, { animate: false });
                 map.panBy([0, -(top - map.getSize().y / 2) - 40], { animate: false });
-                layer.fire('click');
+                window.tapSpot = spot;
+                const before = map.latLngToContainerPoint(spot).y;
+                layer.fire('click', { latlng: spot });
+                return before > top || JSON.stringify({ before, top });
             }""")
-            p.wait_for_timeout(500)
+            assert tapped is True, tapped
+            p.wait_for_timeout(600)
             assert p.evaluate("""() => {
-                const c = map.latLngToContainerPoint(byId.get('w258071367').getBounds().getCenter());
-                return c.y < document.getElementById('panel').getBoundingClientRect().top;
+                const top = document.getElementById('panel').getBoundingClientRect().top;
+                const after = map.latLngToContainerPoint(window.tapSpot).y;
+                return after > 0 && after < top;
             }""")
             p.close()
             # A failed or malformed data request says so instead of loading forever.
