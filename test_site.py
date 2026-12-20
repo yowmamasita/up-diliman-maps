@@ -110,7 +110,17 @@ def check_site():
             p.goto(url)
             p.wait_for_selector("#legend label")
             p.set_viewport_size({"width": 360, "height": 760})
-            p.wait_for_selector(".leaflet-top.leaflet-left .leaflet-control-attribution")
+            p.wait_for_function(
+                "document.querySelector('.leaflet-control-attribution').getBoundingClientRect().bottom"
+                " < document.getElementById('panel').getBoundingClientRect().top"
+            )
+            # Credits for drone imagery disappear with the layer, also after a resize.
+            p.evaluate("void map.addLayer(drones)")
+            p.wait_for_function("!document.getElementById('drone').hidden")
+            p.set_viewport_size({"width": 1400, "height": 900})
+            p.evaluate("void map.removeLayer(drones)")
+            assert "OpenAerialMap" not in p.locator(".leaflet-control-attribution").inner_text()
+            assert p.locator("#drone").is_hidden()
             p.close()
             print("Map viewer reports a failed load")
             browser.close()

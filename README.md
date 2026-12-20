@@ -65,7 +65,7 @@ Open `buildings.html` or `review.html` in a browser. [BUILD.md](BUILD.md) has th
 
 | Path | What it is |
 |---|---|
-| `source/affiliations.tsv` | **The main evidence table**: one row per building or area rule (about 450), with category, name, source and reasoning. Buildings without a row inherit an area rule, count as community when OSM maps them as houses, or stay unresolved |
+| `source/affiliations.tsv` | **The main evidence table**: one row per building or area rule (about 450), with category, name, source and reasoning. Buildings without a row inherit an area rule, count as community when OSM tags them house, terrace or detached and at least 90% lies inside the campus line, or stay unresolved |
 | `source/queue-review.tsv` | Research notes on unresolved buildings, including leads not yet applied |
 | `source/oca.tsv`, `annex.tsv` | Matches to the campus architect directory and the 2023 building inventory |
 | `source/settlements.*` | Draft grouping of the settlement footprints |

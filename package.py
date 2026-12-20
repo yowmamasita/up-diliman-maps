@@ -186,5 +186,6 @@ files = [
 ]
 with ZipFile("Diliman-map-kit.zip", "w", compression=ZIP_DEFLATED) as z:
     for f in sorted(files):
-        # The viewer loads its data from beside it, so it sits at the kit root.
-        z.write(f, "map-viewer.html" if f == Path("site/index.html") else f)
+        z.write(f)
+    # The viewer loads its data from beside it, so a copy also sits at the kit root.
+    z.write("site/index.html", "map-viewer.html")

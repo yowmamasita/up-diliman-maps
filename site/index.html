@@ -41,14 +41,15 @@
   #loading[hidden] { display: none; }
   #drone { border-top: 1px solid var(--line); padding: 8px 14px; font-size: 12px; overflow: auto; flex: none; max-height: 30%; }
   #drone ul { margin: 6px 0 0; padding-left: 18px; }
-  #panel.min #drone { display: none; }
   .muted { filter: grayscale(1) contrast(.85) brightness(1.08) opacity(.6); }
   #loading { position: absolute; z-index: 999; inset: 0; display: grid; place-items: center; color: var(--muted); pointer-events: none; }
   @media (max-width: 640px) {
     #panel { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 55%; border-radius: 12px 12px 0 0; padding-bottom: env(safe-area-inset-bottom); }
     #panel.min #legend, #panel.min header p, #panel.min header nav { display: none; }
     #toggle { display: block; position: absolute; right: 10px; top: 8px; font: inherit; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 3px 9px; }
-    .leaflet-bottom.leaflet-right { bottom: 0; }
+    .leaflet-bottom.leaflet-right { top: 0; left: 0; right: auto; bottom: auto; }
+    .leaflet-bottom.leaflet-right .leaflet-control { margin: 0; }
+    #panel.min #drone { display: none; }
   }
 </style>
 </head>
@@ -94,11 +95,8 @@ const safeUrl = (u) => (/^https:\/\//.test(u || "") ? u : null);
 
 const phoneQuery = matchMedia("(max-width: 640px)");
 const map = L.map("map", { preferCanvas: true, zoomControl: false, attributionControl: false, maxZoom: 21 }).setView([14.6537, 121.0648], 15);
-// On phones the bottom sheet would cover the usual corner, so credits go to the top.
-const credits = L.control.attribution().addTo(map);
-const placeCredits = () => credits.setPosition(phoneQuery.matches ? "topleft" : "bottomright");
-placeCredits();
-phoneQuery.addEventListener("change", placeCredits);
+// On phones the stylesheet moves the credits to the top, clear of the bottom sheet.
+L.control.attribution().addTo(map);
 L.control.zoom({ position: "topright" }).addTo(map);
 const osm = (className) => L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   maxZoom: 21, maxNativeZoom: 19, className,
@@ -121,6 +119,7 @@ fetch("layers.json").then((r) => r.json()).then((list) => {
     rows.push(`<li>${esc(d.t)}: ${esc(d.p)}, ${esc(d.d)}</li>`);
   }
   $("droneList").innerHTML = rows.join("");
+  $("drone").hidden = !map.hasLayer(drones);
   drones.on("add remove", (e) => { $("drone").hidden = e.type === "remove"; });
 }).catch(() => layers.removeLayer(drones));
 
@@ -148,6 +147,8 @@ fetch("buildings.geojson").then((r) => { if (!r.ok) throw new Error(r.status); r
   for (const k of Object.keys(CLASSES)) {
     groups[k] = L.geoJSON(null, {
       style,
+      // Points are drawn as circles so they can be styled like footprints.
+      pointToLayer: (f, latlng) => L.circleMarker(latlng, { radius: 6 }),
       onEachFeature: (f, layer) => {
         byId.set(f.id, layer);
         layer.on("click", () => select(f.id, false));
@@ -156,10 +157,15 @@ fetch("buildings.geojson").then((r) => { if (!r.ok) throw new Error(r.status); r
   }
   for (const f of data.features) groups[f.properties.category].addData(f);
   geo = L.featureGroup(Object.values(groups)).addTo(map);
-  map.fitBounds(geo.getBounds(), { padding: [20, 20] });
+  // Keep the campus clear of the panel: beside it on desktop, above it on phones.
+  const panel = $("panel").getBoundingClientRect();
+  map.fitBounds(geo.getBounds(), phoneQuery.matches
+    ? { paddingTopLeft: [10, 30], paddingBottomRight: [10, panel.height + 10] }
+    : { paddingTopLeft: [panel.right + 20, 20], paddingBottomRight: [60, 20] });
   $("loading").hidden = true;
   route();
 }).catch((err) => {
+  $("loading").hidden = false;
   $("loading").innerHTML = `Couldn't load the buildings (${esc(err.message)}). <a href="" style="pointer-events:auto">Try again</a>`;
 });
 
@@ -176,7 +182,8 @@ function select(id, zoom = true) {
   }
   layer.setStyle(style(layer.feature));
   layer.bringToFront();
-  if (zoom) map.fitBounds(layer.getBounds(), { maxZoom: 19, padding: [60, 60] });
+  if (zoom && layer.getBounds) map.fitBounds(layer.getBounds(), { maxZoom: 19, padding: [60, 60] });
+  else if (zoom) map.setView(layer.getLatLng(), 19);
   const p = layer.feature.properties, [label, colour] = CLASSES[p.category];
   const name = p.name || p.osm_name || "Unnamed building";
   const src = safeUrl(p.source), osm = safeUrl(p.osm);
