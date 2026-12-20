@@ -26,7 +26,7 @@ Thanks for helping. Most contributions are **evidence about a building**: what i
    .venv/bin/python build.py
    .venv/bin/python counts.py            # lists the totals your change moved
    .venv/bin/python counts.py --write    # if those moves are what you meant
-   .venv/bin/python test_affiliation.py && .venv/bin/python test_facilities.py && .venv/bin/python test_review.py
+   .venv/bin/python test_affiliation.py && .venv/bin/python test_facilities.py && .venv/bin/python test_review.py && .venv/bin/python test_site.py
    ```
 
    Commit `counts.json` with your change, so reviewers can see which totals moved. Don't commit the generated HTML, CSV or image files; CI builds them.
@@ -51,4 +51,4 @@ Building outlines come from OpenStreetMap. Fix outlines and names [in OSM](https
 
 ## Code changes
 
-Keep build scripts offline and reproducible. Add a regression test for each bug you fix. Run all three test files before opening a pull request.
+Keep build scripts offline and reproducible. Add a regression test for each bug you fix. Run all four test files before opening a pull request. Every push to `main` rebuilds the site and publishes it to GitHub Pages.

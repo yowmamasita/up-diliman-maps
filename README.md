@@ -6,10 +6,11 @@ An open map of every building on the University of the Philippines Diliman campu
 
 This is a community project. It is not affiliated with or endorsed by the University of the Philippines.
 
-**[Browse the map](https://yowmamasita.github.io/up-diliman-maps/)**. From there you can open:
+**[Open the map viewer](https://yowmamasita.github.io/up-diliman-maps/)**. You can zoom in, search, and click any building to see its evidence. From there you can also open:
 - the [building explorer](https://yowmamasita.github.io/up-diliman-maps/buildings.html);
 - the [evidence review](https://yowmamasita.github.io/up-diliman-maps/review.html);
-- the [facility atlas](https://yowmamasita.github.io/up-diliman-maps/facilities.html).
+- the [facility atlas](https://yowmamasita.github.io/up-diliman-maps/facilities.html);
+- the [print map and downloads](https://yowmamasita.github.io/up-diliman-maps/map.html) (PDF, SVG, GeoJSON, CSV, DXF).
 
 ## Help wanted: what's left to do
 
@@ -55,7 +56,7 @@ uv pip install -r requirements.txt
 .venv/bin/python -m playwright install chromium
 .venv/bin/python build.py          # about 30 seconds; writes the map, explorer, review and atlas
 .venv/bin/python counts.py         # shows which totals your change moved
-.venv/bin/python test_affiliation.py && .venv/bin/python test_facilities.py && .venv/bin/python test_review.py
+.venv/bin/python test_affiliation.py && .venv/bin/python test_facilities.py && .venv/bin/python test_review.py && .venv/bin/python test_site.py
 ```
 
 Open `buildings.html` or `review.html` in a browser. [BUILD.md](BUILD.md) has the method, coordinates, sources and caveats.
@@ -69,6 +70,7 @@ Open `buildings.html` or `review.html` in a browser. [BUILD.md](BUILD.md) has th
 | `source/oca.tsv`, `annex.tsv` | Matches to the campus architect directory and the 2023 building inventory |
 | `source/settlements.*` | Draft grouping of the settlement footprints |
 | `source/diliman.osm.pbf` | The OpenStreetMap snapshot everything is built from |
+| `site/index.html` | The map viewer published on GitHub Pages |
 | `*.py`, `*.template.html` | Build scripts and page templates |
 | `counts.json` | Expected totals checked by the tests |
 

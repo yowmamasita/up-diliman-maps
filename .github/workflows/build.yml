@@ -30,15 +30,16 @@ jobs:
           .venv/bin/python test_affiliation.py
           .venv/bin/python test_facilities.py
           .venv/bin/python test_review.py
+          .venv/bin/python test_site.py
       - name: Package
         run: .venv/bin/python package.py
       - name: Collect site
         if: github.event_name != 'pull_request'
         run: |
           mkdir _site
-          cp *.html *.csv *.geojson *.svg *.dxf *.pdf *.png *.pgw *.prj *.aux.xml _site/
+          cp *.html *.csv *.geojson *.svg *.dxf *.pdf *.png *.pgw *.prj *.aux.xml layers.json _site/
           rm _site/*.template.html
-          cp map.html _site/index.html
+          cp site/index.html _site/index.html
           cp -r source _site/source
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'

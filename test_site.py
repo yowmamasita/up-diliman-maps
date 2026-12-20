@@ -1,0 +1,80 @@
+"""Checks the GitHub Pages map viewer (site/index.html) against the built register."""
+
+import functools
+import http.server
+import shutil
+import tempfile
+import threading
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+from counts import expected
+
+N = expected()
+
+
+def serve(root):
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+    handler = functools.partial(Quiet, directory=root)
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server
+
+
+def check_site():
+    with tempfile.TemporaryDirectory() as root:
+        for name in ["buildings.geojson", "layers.json"]:
+            shutil.copy(name, root)
+        shutil.copy("site/index.html", Path(root) / "index.html")
+        server = serve(root)
+        url = f"http://127.0.0.1:{server.server_port}/"
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            for width, height in [(1400, 900), (360, 760)]:
+                p = browser.new_page(viewport={"width": width, "height": height})
+                errors = []
+                p.on("pageerror", lambda e, sink=errors: sink.append(str(e)))
+                p.goto(url + "#w258071367")
+                p.wait_for_selector("#info h2")
+                assert p.locator("#info h2").inner_text() == "Solidor Hall"
+                # On phones the panel collapses so the selected building is in view.
+                box = p.locator("#info h2").bounding_box()
+                assert box and box["y"] + box["height"] <= height, box
+                assert "UP facility" in p.locator("#info").inner_text()
+                assert p.locator('#info a[href="facilities.html#w258071367"]').count() == 1
+                legend = p.locator("#legend label")
+                assert legend.count() == 7
+                assert f"{N['unresolved']:,}" in legend.nth(6).inner_text()
+                assert f"{N['up_facilities']:,}" in legend.nth(0).inner_text()
+                # Search stays usable while the phone panel is collapsed.
+                if p.locator("#toggle").is_visible():
+                    assert p.locator("#toggle").inner_text() == "Show"
+                    assert not p.locator("#legend").is_visible()
+                p.locator("#q").fill("Quezon Hall")
+                p.locator("#hits button").first.click()
+                assert "Quezon Hall" in p.locator("#info h2").inner_text()
+                assert p.evaluate("location.hash") == "#w27261906"
+                p.locator("#q").fill("zzzz-unfindable")
+                assert "No matching" in p.locator("#hits").inner_text()
+                # Unresolved buildings invite a report with the ID prefilled.
+                p.evaluate("location.hash = 'w532155410'")
+                p.wait_for_function("location.hash === '#w532155410'")
+                p.locator("#info .help a").wait_for()
+                assert "osm_id=w532155410" in p.locator("#info .help a").get_attribute("href")
+                if p.locator("#toggle").is_visible():
+                    p.locator("#toggle").click()
+                legend.nth(6).locator("input").uncheck()
+                assert p.evaluate("document.documentElement.scrollWidth") == width
+                assert not errors, errors
+                p.close()
+                print("Map viewer passed at", width)
+            browser.close()
+        server.shutdown()
+
+
+if __name__ == "__main__":
+    check_site()
