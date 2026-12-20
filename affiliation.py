@@ -13,12 +13,12 @@ from terrain import X, Y
 # Full descriptions, map key and symbol colours are shared by all exports.
 # High-visibility hues, checked for colour-blind separation; site/index.html repeats them.
 classes = {
-    "up": ("UP facility", "UP facility", "#c8102e"),
-    "site": ("Likely UP or on a UP unit site", "Likely UP", "#ff8a00"),
+    "up": ("UP facility", "UP facility", "#9e2649"),
+    "site": ("Likely UP or on a UP unit site", "Likely UP", "#00a651"),
     "housing": ("UP housing area", "UP housing area", "#4b1b9e"),
     "external": ("Other institution", "Other institution", "#1ea7ff"),
     "mixed": ("Commercial or shared use", "Shop / shared", "#ffd400"),
-    "community": ("Community or residential context", "Community", "#009e73"),
+    "community": ("Community or residential context", "Community", "#f06400"),
     "unknown": ("Unresolved", "Unresolved", "#ff4fd8"),
 }
 
