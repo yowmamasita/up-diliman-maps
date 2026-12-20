@@ -1,6 +1,6 @@
 # Unresolved settlement clusters on the UP Diliman outline
 
-Scope: the 4,785 footprints that buildings.csv classed `unknown` before the 2026-12-20 second pass. source/settlements.tsv keeps only the records that are still unresolved; counts below refer to the original grouping. I grouped them by a 6 m buffer union, which gives 24 clusters of 15 or more footprints. Footprints in smaller groups were attached to a named cluster when one lay within 50 m. The per-footprint grouping is in
+Scope: the 4,785 footprints that buildings.csv classed `unknown` before the 2026-12-20 second pass. source/settlements.tsv lists the records still unresolved on 2026-12-20; some may have been classified since. Counts below refer to the original grouping. I grouped them by a 6 m buffer union, which gives 24 clusters of 15 or more footprints. Footprints in smaller groups were attached to a named cluster when one lay within 50 m. The per-footprint grouping is in
 `source/settlements.tsv`, with columns osm_id, community and subarea. It is an analyst grouping, not a mapped boundary. The working scripts were not kept.
 
 | Community (analyst grouping) | Footprints | at_edge | Covering area polygon in snapshot |

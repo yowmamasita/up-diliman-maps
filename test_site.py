@@ -68,10 +68,35 @@ def check_site():
                 if p.locator("#toggle").is_visible():
                     p.locator("#toggle").click()
                 legend.nth(6).locator("input").uncheck()
+                assert not p.evaluate("map.hasLayer(groups.unknown)")
+                # Selecting a hidden category's building shows that category again.
+                p.evaluate("location.hash = 'w532155410x'; location.hash = 'w532155410'")
+                p.wait_for_function("map.hasLayer(groups.unknown)")
+                assert legend.nth(6).locator("input").is_checked()
+                # A malformed link is ignored rather than throwing.
+                p.evaluate("location.hash = '%E0%A4%A'")
+                # Map credits stay visible above the panel.
+                credit = p.locator(".leaflet-control-attribution").bounding_box()
+                panel = p.locator("#panel").bounding_box()
+                assert "OpenStreetMap" in p.locator(".leaflet-control-attribution").inner_text()
+                overlap = not (
+                    credit["x"] + credit["width"] <= panel["x"]
+                    or panel["x"] + panel["width"] <= credit["x"]
+                    or credit["y"] + credit["height"] <= panel["y"]
+                    or panel["y"] + panel["height"] <= credit["y"]
+                )
+                assert not overlap, (credit, panel)
                 assert p.evaluate("document.documentElement.scrollWidth") == width
                 assert not errors, errors
                 p.close()
                 print("Map viewer passed at", width)
+            # A failed data request says so instead of loading forever.
+            p = browser.new_page()
+            p.route("**/buildings.geojson", lambda r: r.fulfill(status=404))
+            p.goto(url)
+            p.wait_for_selector("text=Couldn't load the buildings")
+            p.close()
+            print("Map viewer reports a failed load")
             browser.close()
         server.shutdown()
 

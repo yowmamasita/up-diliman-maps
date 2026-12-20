@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UP Diliman campus map</title>
+<meta name="description" content="Open map of every building on the UP Diliman campus, coloured by use, with the evidence for each.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+  :root { --fg:#1d211c; --muted:#5d6559; --line:#d9ddd4; --bg:#fff; --accent:#7b1113; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--fg); }
+  #map { position: absolute; inset: 0; background: #eef0ea; }
+  #panel {
+    position: absolute; z-index: 1000; top: 12px; left: 12px; width: 340px; max-height: calc(100% - 24px);
+    display: flex; flex-direction: column; background: var(--bg); border-radius: 10px;
+    box-shadow: 0 2px 14px rgba(0,0,0,.18); overflow: hidden;
+  }
+  header { padding: 12px 14px 8px; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 16px; margin: 0 0 2px; }
+  header p { margin: 0; color: var(--muted); font-size: 12px; }
+  header nav { margin-top: 6px; font-size: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
+  a { color: var(--accent); }
+  #search { margin: 10px 14px 4px; position: relative; }
+  #q { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+  #hits { list-style: none; margin: 4px 0 0; padding: 0; max-height: 200px; overflow: auto; }
+  #hits li button { all: unset; display: block; width: 100%; padding: 5px 4px; cursor: pointer; border-radius: 4px; }
+  #hits li button:hover, #hits li button:focus-visible { background: #f1f2ee; }
+  #hits small { color: var(--muted); }
+  #legend { padding: 6px 14px 10px; display: grid; gap: 2px; }
+  #legend label { display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 2px 0; }
+  #legend .sw { width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(0,0,0,.35); flex: none; }
+  #legend .n { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+  #info { border-top: 1px solid var(--line); padding: 10px 14px 12px; overflow: auto; }
+  #info h2 { font-size: 15px; margin: 0 0 4px; }
+  #info .tag { display: inline-block; font-size: 12px; padding: 1px 7px; border-radius: 10px; margin-bottom: 6px; }
+  #info p { margin: 4px 0; }
+  #info .links { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; margin-top: 6px; }
+  #info .help { background: #fff7e0; border: 1px solid #ecd48a; padding: 6px 8px; border-radius: 6px; font-size: 13px; }
+  #toggle { display: none; }
+  .muted { filter: grayscale(1) contrast(.85) brightness(1.08) opacity(.6); }
+  #loading { position: absolute; z-index: 999; inset: 0; display: grid; place-items: center; color: var(--muted); pointer-events: none; }
+  @media (max-width: 640px) {
+    #panel { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 55%; border-radius: 12px 12px 0 0; padding-bottom: env(safe-area-inset-bottom); }
+    #panel.min #legend, #panel.min header p, #panel.min header nav { display: none; }
+    #toggle { display: block; position: absolute; right: 10px; top: 8px; font: inherit; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 3px 9px; }
+    .leaflet-bottom.leaflet-right { bottom: 0; }
+  }
+</style>
+</head>
+<body>
+<div id="map" role="application" aria-label="Campus map"></div>
+<div id="loading">Loading 11,000+ buildings…</div>
+<aside id="panel">
+  <header>
+    <button id="toggle" aria-expanded="true">Hide</button>
+    <h1>UP Diliman campus map</h1>
+    <p>Every mapped building, coloured by use. Click one to see the evidence. A community project, not affiliated with UP.</p>
+    <nav>
+      <a href="review.html">Evidence review</a>
+      <a href="facilities.html">Facility atlas</a>
+      <a href="map.html">Print map &amp; downloads</a>
+      <a href="https://github.com/yowmamasita/up-diliman-maps#help-wanted-whats-left-to-do">Help identify buildings</a>
+    </nav>
+  </header>
+  <div id="search">
+    <input id="q" type="search" placeholder="Search a building name or ID" aria-label="Search buildings" autocomplete="off">
+    <ul id="hits"></ul>
+  </div>
+  <div id="legend" aria-label="Show or hide categories"></div>
+  <section id="info" aria-live="polite" hidden></section>
+</aside>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+// Colours and labels follow affiliation.py, except that unresolved buildings are
+// highlighted in yellow here (off-white on the print map) to invite contributions.
+const CLASSES = {
+  up: ["UP facility", "#9e2649"],
+  site: ["Likely UP", "#dc8468"],
+  housing: ["UP housing area", "#8252aa"],
+  external: ["Other institution", "#296699"],
+  mixed: ["Commercial or shared", "#c48119"],
+  community: ["Community or residential", "#adb5b4"],
+  unknown: ["Unresolved: help wanted", "#ffe066"],
+};
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const safeUrl = (u) => (/^https:\/\//.test(u || "") ? u : null);
+
+const phone = matchMedia("(max-width: 640px)").matches;
+const map = L.map("map", { preferCanvas: true, zoomControl: false, attributionControl: false, maxZoom: 21 }).setView([14.6537, 121.0648], 15);
+// On phones the bottom sheet would cover the usual corner, so credits go to the top.
+L.control.attribution({ position: phone ? "topleft" : "bottomright" }).addTo(map);
+L.control.zoom({ position: "topright" }).addTo(map);
+const osm = (className) => L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  maxZoom: 21, maxNativeZoom: 19, className,
+  attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+});
+const base = { "Muted": osm("muted").addTo(map), "OpenStreetMap": osm("") };
+const drones = L.layerGroup();
+const layers = L.control.layers(base, { "Drone imagery (OpenAerialMap)": drones }, { position: "topright" }).addTo(map);
+
+fetch("layers.json").then((r) => r.json()).then((list) => {
+  for (const d of list) {
+    if (!d.tms) continue;
+    const [w, s, e, n] = d.b;
+    L.tileLayer(d.tms, {
+      bounds: [[s, w], [n, e]], maxZoom: 21, maxNativeZoom: 21,
+      attribution: `Drone imagery: ${esc(d.p)} (${esc(d.d)}) via <a href="https://map.openaerialmap.org/">OpenAerialMap</a>, CC BY 4.0`,
+    }).addTo(drones);
+  }
+}).catch(() => layers.removeLayer(drones));
+
+let geo, byId = new Map(), groups = {}, selected = null;
+const style = (f) => {
+  const c = f.properties.category, sel = f.id === selected;
+  return {
+    color: sel ? "#000" : c === "unknown" ? "#8a6d00" : "#333",
+    weight: sel ? 3 : c === "unknown" ? 0.8 : 0.5,
+    fillColor: CLASSES[c][1], fillOpacity: 0.85, opacity: 1,
+  };
+};
+
+fetch("buildings.geojson").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((data) => {
+  $("loading").remove();
+  const counts = {};
+  for (const f of data.features) counts[f.properties.category] = (counts[f.properties.category] || 0) + 1;
+  for (const [k, [label, colour]] of Object.entries(CLASSES)) {
+    const row = document.createElement("label");
+    row.innerHTML = `<input type="checkbox" checked value="${k}"><span class="sw" style="background:${colour}"></span>${label}<span class="n">${(counts[k] || 0).toLocaleString()}</span>`;
+    // Hidden categories leave the map entirely, so they can't be clicked either.
+    row.querySelector("input").onchange = (e) => { e.target.checked ? map.addLayer(groups[k]) : map.removeLayer(groups[k]); };
+    $("legend").append(row);
+  }
+  for (const k of Object.keys(CLASSES)) {
+    groups[k] = L.geoJSON(null, {
+      style,
+      onEachFeature: (f, layer) => {
+        byId.set(f.id, layer);
+        layer.on("click", () => select(f.id, false));
+      },
+    });
+  }
+  for (const f of data.features) groups[f.properties.category].addData(f);
+  geo = L.featureGroup(Object.values(groups)).addTo(map);
+  map.fitBounds(geo.getBounds(), { padding: [20, 20] });
+  route();
+}).catch((err) => {
+  $("loading").innerHTML = `Couldn't load the buildings (${esc(err.message)}). <a href="" style="pointer-events:auto">Try again</a>`;
+});
+
+function select(id, zoom = true) {
+  const layer = byId.get(id);
+  if (!layer) return;
+  const was = byId.get(selected);
+  selected = id;
+  if (was) was.setStyle(style(was.feature));
+  const group = groups[layer.feature.properties.category];
+  if (!map.hasLayer(group)) {
+    map.addLayer(group);
+    document.querySelector(`#legend input[value="${layer.feature.properties.category}"]`).checked = true;
+  }
+  layer.setStyle(style(layer.feature));
+  layer.bringToFront();
+  if (zoom) map.fitBounds(layer.getBounds(), { maxZoom: 19, padding: [60, 60] });
+  const p = layer.feature.properties, [label, colour] = CLASSES[p.category];
+  const name = p.name || p.osm_name || "Unnamed building";
+  const src = safeUrl(p.source), osm = safeUrl(p.osm);
+  const links = [
+    `<a href="buildings.html#${esc(id)}">Explorer</a>`,
+    p.category === "up" ? `<a href="facilities.html#${esc(id)}">Facility sheet</a>` : "",
+    ["unknown", "site"].includes(p.category) ? `<a href="review.html#${esc(id)}">Review</a>` : "",
+    src ? `<a href="${esc(src)}" rel="noopener">Source</a>` : "",
+    osm ? `<a href="${esc(osm)}" rel="noopener">OpenStreetMap</a>` : "",
+  ].filter(Boolean).join("");
+  const issue = "https://github.com/yowmamasita/up-diliman-maps/issues/new?template=identify-building.yml&osm_id=" + encodeURIComponent(id) + "&title=" + encodeURIComponent("Building: " + id);
+  $("info").hidden = false;
+  $("info").innerHTML = `
+    <h2>${esc(name)}</h2>
+    <span class="tag" style="background:${colour};color:${["up", "external", "housing"].includes(p.category) ? "#fff" : "#1d211c"}">${esc(label)}</span>
+    <p>${esc(p.basis)}</p>
+    <p><small>${esc(id)} · ${Math.round(+p.area_m2).toLocaleString()} m² · ${esc(p.inside_pct)}% inside the campus line</small></p>
+    <div class="links">${links}</div>
+    ${p.category === "unknown" || p.category === "site"
+      ? `<p class="help">Know what this building is? <a href="${issue}">Tell us</a>.</p>`
+      : `<p><small>Wrong? <a href="${issue}">Report it</a>.</small></p>`}`;
+  if (phone) {
+    $("panel").classList.add("min");
+    $("toggle").textContent = "Show";
+    $("toggle").setAttribute("aria-expanded", "false");
+    $("panel").scrollTop = 0;
+  }
+  if (location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
+}
+
+function route() {
+  let id = location.hash.slice(1);
+  try { id = decodeURIComponent(id); } catch { return; }
+  if (byId.has(id)) select(id);
+}
+addEventListener("hashchange", route);
+
+$("q").addEventListener("input", () => {
+  const q = $("q").value.trim().toLowerCase();
+  $("hits").replaceChildren();
+  if (q.length < 2 || !geo) return;
+  const out = [];
+  for (const [id, layer] of byId) {
+    const p = layer.feature.properties;
+    const text = `${id} ${p.name} ${p.osm_name} ${p.site}`.toLowerCase();
+    if (text.includes(q)) out.push([id, p]);
+    if (out.length >= 30) break;
+  }
+  for (const [id, p] of out) {
+    const li = document.createElement("li"), b = document.createElement("button");
+    b.innerHTML = `${esc(p.name || p.osm_name || id)} <small>${esc(CLASSES[p.category][0])} · ${esc(id)}</small>`;
+    b.onclick = () => { select(id); $("hits").replaceChildren(); };
+    li.append(b);
+    $("hits").append(li);
+  }
+  if (!out.length) $("hits").innerHTML = "<li><small>No matching buildings</small></li>";
+});
+
+$("toggle").onclick = () => {
+  const min = $("panel").classList.toggle("min");
+  $("toggle").textContent = min ? "Show" : "Hide";
+  $("toggle").setAttribute("aria-expanded", String(!min));
+};
+</script>
+</body>
+</html>

@@ -37,7 +37,7 @@ jobs:
         if: github.event_name != 'pull_request'
         run: |
           mkdir _site
-          cp *.html *.csv *.geojson *.svg *.dxf *.pdf *.png *.pgw *.prj *.aux.xml layers.json _site/
+          cp *.html *.csv *.geojson *.svg *.dxf *.pdf *.png *.pgw *.prj *.aux.xml layers.json layers.js BUILD.md _site/
           rm _site/*.template.html
           cp site/index.html _site/index.html
           cp -r source _site/source

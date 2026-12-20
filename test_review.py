@@ -28,6 +28,15 @@ def check_data():
         k for k, r in buildings.items() if r["category"] == "unknown"
     } == remaining.keys()
     assert len(remaining) == N["unresolved"]
+    with open("source/review-baseline.tsv", newline="") as f:
+        baseline = {r["osm_id"]: r for r in csv.DictReader(f, delimiter="\t")}
+    # Every reviewed record keeps the category it had in the fixed baseline.
+    assert review.keys() == baseline.keys()
+    assert all(r["previous"] == baseline[k]["category"] for k, r in review.items())
+    # The two exports agree on each unresolved record.
+    for k, r in remaining.items():
+        for col in ("state", "basis", "source", "category"):
+            assert review[k][col] == r[col], (k, col)
     assert all(r["category"] == buildings[k]["category"] for k, r in review.items())
     assert Counter(
         r["category"] for r in review.values() if r["previous"] == "unknown"
@@ -113,7 +122,7 @@ def check_browser():
             assert p.evaluate("document.documentElement.scrollWidth") == width
             assert p.locator("#rows tr").count() == 20
             p.locator("#scope").select_option("prior")
-            assert p.locator("#rows tr").count() == 17
+            assert p.locator("#rows tr").count() == min(20, N["previous_unknown"]["up"])
             p.locator("#totals button").nth(3).click()
             assert p.locator("#count").inner_text() == f"{N['unresolved']:,} footprints"
             p.locator("#next").click()

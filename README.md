@@ -18,7 +18,7 @@ There are 11,644 mapped footprints. 193 are confirmed UP facilities and **4,722 
 
 | # | Task | Size | Who can help |
 |---|---|---|---|
-| 1 | **Close the leads.** Each of these records has a clue but not enough evidence yet. Open [review.html](https://yowmamasita.github.io/up-diliman-maps/review.html) and pick "Conflicts or leads". | 168 | Anyone with a browser |
+| 1 | **Close the leads.** Each of these records has a clue but not enough evidence yet. Open [review.html](https://yowmamasita.github.io/up-diliman-maps/review.html), choose "Unresolved", then the "Conflicts or leads" filter. That filter also lists the 2 status questions from task 4. | 168 | Anyone with a browser |
 | 2 | **Check the edge buildings.** These footprints sit across the campus boundary. Is each one UP, a neighbour, or neither? | 111 | Anyone |
 | 3 | **Name the big unknown buildings.** 33 unresolved footprints are 300 m² or larger, e.g. the block between Romulo Hall and the School of Economics, the block north of DOST-ASTI, and the large roofs between Pael and the BAI compound. No online source names them. | 33 | **People on campus** (a photo of a building sign is enough) |
 | 4 | **Settle two status questions.** Is the former CASAA site gone? Is the Citimall block in use? | 2 | People on campus |
@@ -65,7 +65,7 @@ Open `buildings.html` or `review.html` in a browser. [BUILD.md](BUILD.md) has th
 
 | Path | What it is |
 |---|---|
-| `source/affiliations.tsv` | **The main evidence table**: one row per building with category, name, source and reasoning |
+| `source/affiliations.tsv` | **The main evidence table**: one row per building or area rule (about 450), with category, name, source and reasoning. Buildings without a row stay unresolved or inherit an area rule |
 | `source/queue-review.tsv` | Research notes on unresolved buildings, including leads not yet applied |
 | `source/oca.tsv`, `annex.tsv` | Matches to the campus architect directory and the 2023 building inventory |
 | `source/settlements.*` | Draft grouping of the settlement footprints |
@@ -80,4 +80,4 @@ Open `buildings.html` or `review.html` in a browser. [BUILD.md](BUILD.md) has th
 - **Map data and evidence tables:** based on © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Keep that attribution when you reuse them.
 - **Font:** Source Sans 3 under the [SIL Open Font License](source/OFL.txt).
 - **Roof crops** in `source/roofs/`: UP Department of Geography and UPRI via [OpenAerialMap](https://map.openaerialmap.org/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-- Google Maps, Overture and [Wikimapia](https://wikimapia.org/) (CC BY-SA) were used only to identify buildings. None of their data or geometry is included.
+- Google Maps, Overture and [Wikimapia](https://wikimapia.org/) (CC BY-SA) were used only to identify buildings. Research notes cite individual listings (a name, a place ID, a distance) as evidence. No geometry or bulk data from them is included.

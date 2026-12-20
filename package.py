@@ -168,6 +168,13 @@ files = [
         Path,
         [
             "requirements.txt",
+            "counts.py",
+            "counts.json",
+            "test_site.py",
+            "site/index.html",
+            "README.md",
+            "CONTRIBUTING.md",
+            "LICENSE",
             "labels.txt",
             "map.html",
             "preview.png",

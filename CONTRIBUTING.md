@@ -47,7 +47,7 @@ These rules keep the map trustworthy. A pull request that breaks them will be as
 
 ## Fixing the map geometry
 
-Building outlines come from OpenStreetMap. Fix outlines and names [in OSM](https://www.openstreetmap.org/) itself, using your own survey or OSM-approved imagery, never Google. Then open an issue asking for a snapshot refresh. The refresh steps are in [BUILD.md](BUILD.md).
+Building outlines come from OpenStreetMap. Fix outlines and names [in OSM](https://www.openstreetmap.org/) itself, using your own survey or OSM-approved imagery, never Google. Then open an issue asking for a snapshot refresh, and a maintainer will update `source/diliman.osm.pbf`. A refresh changes IDs and outlines, so every matched record gets checked again.
 
 ## Code changes
 

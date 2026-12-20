@@ -188,6 +188,8 @@ def build():
 
     annex, search, roofs = map(index, ["annex", "bim-search", "roofs"])
     assert keys == annex.keys() == search.keys() == tags.keys()
+    bad = [k for k, r in search.items() if not r["hits"].strip().isdigit()]
+    assert not bad, f"bim-search.tsv needs a whole-number hits count: {bad}"
     layers = json.loads(Path("layers.json").read_text())
     refs = defaultdict(list)
     directories = defaultdict(list)
