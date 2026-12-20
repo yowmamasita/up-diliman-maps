@@ -142,6 +142,30 @@ def check_site():
                 return after.y > controls && after.y < top;
             }""")
             p.close()
+            # On a short landscape phone, a tap at the right edge ends up clear of the buttons too.
+            p = browser.new_page(viewport={"width": 568, "height": 280})
+            p.goto(url)
+            p.wait_for_selector("#legend label")
+            p.wait_for_timeout(800)
+            p.evaluate("""() => {
+                const layer = byId.get('w98329821');
+                const spot = layer.getLatLngs().flat(3)[0];
+                map.setView(spot, 21, { animate: false });
+                const top = document.getElementById('panel').getBoundingClientRect().top;
+                const size = map.getSize();
+                map.panBy([-(size.x / 2 - 20), -(top - size.y / 2) - 20], { animate: false });
+                window.tapSpot = spot;
+                layer.fire('click', { latlng: spot });
+            }""")
+            p.wait_for_timeout(600)
+            assert p.evaluate("""() => {
+                const c = map.latLngToContainerPoint(window.tapSpot);
+                const top = document.getElementById('panel').getBoundingClientRect().top;
+                const b = document.querySelector('.leaflet-top.leaflet-right').getBoundingClientRect();
+                const underButtons = c.x > b.left && c.y < b.bottom;
+                return c.y > 0 && c.y < top && c.x > 0 && !underButtons;
+            }""")
+            p.close()
             # A failed or malformed data request says so instead of loading forever.
             for status, body in [(404, ""), (200, "{}")]:
                 p = browser.new_page()

@@ -226,10 +226,15 @@ function select(id, zoom = true, tapped = null) {
     const c = map.latLngToContainerPoint(tapped);
     const top = $("panel").getBoundingClientRect().top;
     // Aim between the zoom and layer buttons and the panel, so neither covers the spot.
-    const controls = document.querySelector(".leaflet-top.leaflet-right").getBoundingClientRect().bottom;
-    // On short landscape screens the buttons reach the panel; then aim above the panel only.
-    const target = controls < top - 40 ? (controls + top) / 2 : top / 2;
-    if (c.y > top - 20) map.panBy([0, c.y - target]);
+    const buttons = document.querySelector(".leaflet-top.leaflet-right").getBoundingClientRect();
+    if (c.y > top - 20) {
+      // On short landscape screens the buttons reach the panel; then aim above the panel
+      // and move the spot sideways out from under the buttons.
+      const roomy = buttons.bottom < top - 40;
+      const y = roomy ? (buttons.bottom + top) / 2 : top / 2;
+      const dx = !roomy && c.x > buttons.left - 20 ? c.x - (buttons.left - 40) : 0;
+      map.panBy([dx, c.y - y]);
+    }
   }
   if (location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
 }
