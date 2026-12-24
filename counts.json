@@ -1,23 +1,23 @@
 {
   "footprints": 11637,
   "categories": {
-    "community": 9039,
+    "community": 9038,
     "external": 175,
-    "housing": 998,
+    "housing": 1000,
     "mixed": 223,
     "site": 118,
-    "unknown": 889,
+    "unknown": 888,
     "up": 195
   },
   "review_rows": 5229,
-  "unresolved": 889,
+  "unresolved": 888,
   "previous_unknown": {
-    "community": 3950,
+    "community": 3949,
     "external": 22,
-    "housing": 156,
+    "housing": 158,
     "mixed": 31,
     "site": 50,
-    "unknown": 889,
+    "unknown": 888,
     "up": 17
   },
   "site_to_up": 43,
@@ -25,7 +25,7 @@
     "Boundary check": 111,
     "Conflict or lead": 117,
     "Status unresolved": 2,
-    "Unidentified": 659
+    "Unidentified": 658
   },
   "lead_scope": 119,
   "largest_grid_cell": 47,
