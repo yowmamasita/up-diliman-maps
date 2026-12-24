@@ -40,7 +40,7 @@ w535482896	BLISS Garden (next to UP BLISS / SV BLISS)		Beside a mapped place of 
 w537577787	BLISS Garden (next to UP BLISS / SV BLISS)		
 w537577788	BLISS Garden (next to UP BLISS / SV BLISS)		Beside a mapped place of worship
 w537577794	BLISS Garden (next to UP BLISS / SV BLISS)		
-w537577795	BLISS Garden (next to UP BLISS / SV BLISS)		
+w537577795	BLISS Garden (next to UP BLISS / SV BLISS)		Overlaps the formal U.P. Bliss housing
 w537577796	BLISS Garden (next to UP BLISS / SV BLISS)		
 w537577797	BLISS Garden (next to UP BLISS / SV BLISS)		
 w804177277	BLISS Garden (next to UP BLISS / SV BLISS)		
@@ -3462,7 +3462,7 @@ w797793499	Southern sector: Libis / Malinis / Botocan / Marilag	near Pook Malini
 w797793500	Southern sector: Libis / Malinis / Botocan / Marilag	near Pook Malinis node	
 w797793501	Southern sector: Libis / Malinis / Botocan / Marilag	near Pook Malinis node	
 w797793502	Southern sector: Libis / Malinis / Botocan / Marilag	near Pook Malinis node	
-w797793505	Southern sector: Libis / Malinis / Botocan / Marilag	near Pook Malinis node	
+w797793505	Southern sector: Libis / Malinis / Botocan / Marilag	near Pook Malinis node	Overlaps the Camp Karingal compound
 w797793509	Southern sector: Libis / Malinis / Botocan / Marilag	near Pook Malinis node	
 w797793510	Southern sector: Libis / Malinis / Botocan / Marilag	near Pook Malinis node	
 w797793513	Southern sector: Libis / Malinis / Botocan / Marilag	near Pook Malinis node	
@@ -3526,12 +3526,12 @@ w797793571	Southern sector: Libis / Malinis / Botocan / Marilag	Botocan Road str
 w797793572	Southern sector: Libis / Malinis / Botocan / Marilag	Botocan Road strip	
 w797793573	Southern sector: Libis / Malinis / Botocan / Marilag	Botocan Road strip	
 w797793574	Southern sector: Libis / Malinis / Botocan / Marilag	Botocan Road strip	
-w797793575	Southern sector: Libis / Malinis / Botocan / Marilag	Botocan Road strip	
-w797793576	Southern sector: Libis / Malinis / Botocan / Marilag	Botocan Road strip	
+w797793575	Southern sector: Libis / Malinis / Botocan / Marilag	Botocan Road strip	Overlaps the Camp Karingal compound
+w797793576	Southern sector: Libis / Malinis / Botocan / Marilag	Botocan Road strip	Overlaps the Camp Karingal compound
 w797793577	Southern sector: Libis / Malinis / Botocan / Marilag	Botocan Road strip	
 w797793578	Southern sector: Libis / Malinis / Botocan / Marilag	Botocan Road strip	
 w797793579	Southern sector: Libis / Malinis / Botocan / Marilag	Botocan Road strip	
-w797793580	Southern sector: Libis / Malinis / Botocan / Marilag	Botocan Road strip	
+w797793580	Southern sector: Libis / Malinis / Botocan / Marilag	Botocan Road strip	Overlaps the Camp Karingal compound
 w797793581	Southern sector: Libis / Malinis / Botocan / Marilag	Botocan Road strip	
 w797793582	Southern sector: Libis / Malinis / Botocan / Marilag	Botocan Road strip	
 w797793583	Southern sector: Libis / Malinis / Botocan / Marilag	Botocan Road strip	
@@ -3577,7 +3577,7 @@ w797793622	Southern sector: Libis / Malinis / Botocan / Marilag	Botocan Road str
 w797793623	Southern sector: Libis / Malinis / Botocan / Marilag	Botocan Road strip	Less than 90% inside the campus outline
 w797793624	Southern sector: Libis / Malinis / Botocan / Marilag	Botocan Road strip	
 w797793631	Southern sector: Libis / Malinis / Botocan / Marilag	near Pook Malinis node	
-w797793632	Southern sector: Libis / Malinis / Botocan / Marilag	near Pook Malinis node	
+w797793632	Southern sector: Libis / Malinis / Botocan / Marilag	near Pook Malinis node	Overlaps the Camp Karingal compound
 w797793811	Southern sector: Libis / Malinis / Botocan / Marilag	Botocan Road strip	Less than 90% inside the campus outline
 w797793812	Southern sector: Libis / Malinis / Botocan / Marilag	Botocan Road strip	Less than 90% inside the campus outline
 w797793813	Southern sector: Libis / Malinis / Botocan / Marilag	Botocan Road strip	Less than 90% inside the campus outline
@@ -3700,7 +3700,7 @@ w800189333	Southern sector: Libis / Malinis / Botocan / Marilag	near Pook Malini
 w800189334	Southern sector: Libis / Malinis / Botocan / Marilag	near Pook Malinis node	
 w800189335	Southern sector: Libis / Malinis / Botocan / Marilag	near Pook Malinis node	
 w800189337	Southern sector: Libis / Malinis / Botocan / Marilag	near Pook Malinis node	
-w800189338	Southern sector: Libis / Malinis / Botocan / Marilag	near Pook Malinis node	
+w800189338	Southern sector: Libis / Malinis / Botocan / Marilag	near Pook Malinis node	Overlaps a mapped sports court
 w800189339	Southern sector: Libis / Malinis / Botocan / Marilag	near Pook Malinis node	
 w800189340	Southern sector: Libis / Malinis / Botocan / Marilag	near Pook Malinis node	
 w800189341	Southern sector: Libis / Malinis / Botocan / Marilag	near Pook Malinis node	
@@ -4117,7 +4117,7 @@ w531616997	Village A (UP Employees Village A, looban)
 w531616998	Village A (UP Employees Village A, looban)		
 w531622228	Village A (UP Employees Village A, looban)		
 w531622229	Village A (UP Employees Village A, looban)		
-w531622322	Village A (UP Employees Village A, looban)		
+w531622322	Village A (UP Employees Village A, looban)		Straddles the edge of Employees Village A
 w531622336	Village A (UP Employees Village A, looban)		
 w531622337	Village A (UP Employees Village A, looban)		
 w531622338	Village A (UP Employees Village A, looban)		
@@ -4284,8 +4284,8 @@ w798248837	Village A (UP Employees Village A, looban)
 w798248838	Village A (UP Employees Village A, looban)		
 w798248839	Village A (UP Employees Village A, looban)		
 w798248840	Village A (UP Employees Village A, looban)		
-w798248855	Village A (UP Employees Village A, looban)		
-w798248856	Village A (UP Employees Village A, looban)		
+w798248855	Village A (UP Employees Village A, looban)		Straddles the edge of Employees Village A
+w798248856	Village A (UP Employees Village A, looban)		Straddles the edge of Employees Village A
 w798250458	Village A (UP Employees Village A, looban)		
 w798250460	Village A (UP Employees Village A, looban)		
 w531615705	Village B (UP Employees Village B)		Outside the Village B house rows and court group

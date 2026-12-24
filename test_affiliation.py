@@ -9,9 +9,9 @@ from xml.etree import ElementTree as ET
 from playwright.sync_api import sync_playwright
 from shapely import Point, STRtree, from_geojson
 
-from affiliation import DUPLICATES, business, classes, read_groups
+from affiliation import DUPLICATES, business, classes, classify, read_groups
 from counts import expected
-from geography import read
+from geography import Feature, read
 
 N = expected()
 
@@ -109,9 +109,28 @@ def verify_groups(records):
     """Reviewed groups cover exactly their listed buildings and skip every hold."""
     groups, members = read_groups()
     grouped = {k: r["reference"] for k, r in records.items() if r["match"] == "group"}
-    # Direct evidence for one building wins over its group.
-    direct = {k for k in members if records[k]["match"] == "building"}
-    assert grouped == {k: g for k, g in members.items() if k not in direct}
+    with open("source/affiliations.tsv", newline="") as f:
+        rules = {r["osm_id"]: r for r in csv.DictReader(f, delimiter="\t")}
+    # A building with its own row must follow that row, not its group.
+    own = members.keys() & rules.keys()
+    assert all(records[k]["category"] == rules[k]["category"] for k in own)
+    areas = {k for k in members if records[k]["match"] == "area"}
+    assert grouped == {k: g for k, g in members.items() if k not in own | areas}
+    features = [f for f in read() if f.geom.area > 0]
+    # No member may overlap a mapped site of another class, even partly.
+    keys = [f for f in features if f.id in grouped]
+    tree = STRtree([f.geom for f in keys])
+    for site in features:
+        rule = rules.get(site.id)
+        if site.tags.get("building") or not rule or rule["category"] == "community":
+            continue
+        for i in tree.query(site.geom, predicate="intersects"):
+            shared = keys[i].geom.intersection(site.geom).area / keys[i].geom.area
+            assert shared < 0.02, (keys[i].id, site.id, shared)
+    # A mapped area added later takes over from the group without an error.
+    place = next(f for f in features if f.id == "w117163458")
+    area = Feature("w999999999999", {"landuse": "residential"}, place.geom.buffer(1))
+    assert classify([*features, area])[place.id]["match"] == "area"
     for k, g in grouped.items():
         r = records[k]
         assert r["category"] == groups[g]["category"] and r["at_edge"] == "False", k
@@ -123,6 +142,8 @@ def verify_groups(records):
     # Buildings that a blanket settlement rule would get wrong.
     for k in (
         "w800189343",  # beside Camp Karingal
+        "w797793575",  # overlaps Camp Karingal
+        "w537577795",  # inside the formal U.P. Bliss housing
         "w533361196",  # beside San Vicente Elementary School
         "w529409693",  # beside the Philippine Coconut Authority
         "w796876026",  # near the hydraulic research centre

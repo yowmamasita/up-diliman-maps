@@ -199,9 +199,9 @@ def classify(fs):
                 row = byid[a.id]
                 method = "area"
                 key = a.id
-            if f.id in members:
-                # A building row wins over a group. A mapped area should replace it.
-                assert row is None and share >= 0.90, f.id
+            # A building row or a mapped area wins over a group.
+            if row is None and f.id in members:
+                assert share >= 0.90, f.id
                 method = "group"
                 row = groups[members[f.id]]
             if row is None and b in {"house", "terrace", "detached"} and share >= 0.9:
