@@ -116,6 +116,19 @@ def business(tags):
     )
 
 
+def read_groups():
+    """Reviewed areas that OSM has no polygon for, listed building by building."""
+    with Path("source/groups.tsv").open() as fp:
+        groups = {r["group"]: r for r in csv.DictReader(fp, delimiter="\t")}
+    with Path("source/group-members.tsv").open() as fp:
+        rows = list(csv.DictReader(fp, delimiter="\t"))
+    members = {r["osm_id"]: r["group"] for r in rows}
+    assert len(members) == len(rows) and set(members.values()) == groups.keys()
+    # A group describes an area, so it can never confirm a UP facility.
+    assert {g["category"] for g in groups.values()} <= {"community", "housing"}
+    return groups, members
+
+
 def classify(fs):
     polys = {f.id: f for f in fs if f.geom.area > 0}
     outline = polys["r20670730"].geom
@@ -124,6 +137,8 @@ def classify(fs):
         rules = list(csv.DictReader(fp, delimiter="\t"))
     byid = {r["osm_id"]: r for r in rules}
     assert len(byid) == len(rules) and byid.keys() <= polys.keys()
+    groups, members = read_groups()
+    assert members.keys() <= polys.keys()
     areas = []
     for key, f in polys.items():
         if f.tags.get("building") or not outline.intersects(f.geom):
@@ -184,6 +199,11 @@ def classify(fs):
                 row = byid[a.id]
                 method = "area"
                 key = a.id
+            if f.id in members:
+                # A building row wins over a group. A mapped area should replace it.
+                assert row is None and share >= 0.90, f.id
+                method = "group"
+                row = groups[members[f.id]]
             if row is None and b in {"house", "terrace", "detached"} and share >= 0.9:
                 method = "form"
                 row = {
@@ -216,7 +236,7 @@ def classify(fs):
             "category": cat,
             "classification": classes[cat][0],
             "match": method,
-            "reference": key,
+            "reference": members[f.id] if method == "group" else key,
             "linked_osm": osm_url(key),
             "site": row["site_name"],
             "basis": row["basis"],

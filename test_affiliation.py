@@ -9,7 +9,7 @@ from xml.etree import ElementTree as ET
 from playwright.sync_api import sync_playwright
 from shapely import Point, STRtree, from_geojson
 
-from affiliation import DUPLICATES, business, classes
+from affiliation import DUPLICATES, business, classes, read_groups
 from counts import expected
 from geography import read
 
@@ -91,6 +91,7 @@ def verify_files():
             g.is_valid
             and g.distance(Point(float(r["longitude"]), float(r["latitude"]))) < 1e-6
         ), f["id"]
+    verify_groups(records)
     verify_businesses(records)
     for key, name in {
         "w542682576": "Magno Hall · JoeMag’s",
@@ -102,6 +103,44 @@ def verify_files():
     }.items():
         assert records[key]["name"] == name, key
     print("Verified overlays, source coverage, categories and geometry.")
+
+
+def verify_groups(records):
+    """Reviewed groups cover exactly their listed buildings and skip every hold."""
+    groups, members = read_groups()
+    grouped = {k: r["reference"] for k, r in records.items() if r["match"] == "group"}
+    # Direct evidence for one building wins over its group.
+    direct = {k for k in members if records[k]["match"] == "building"}
+    assert grouped == {k: g for k, g in members.items() if k not in direct}
+    for k, g in grouped.items():
+        r = records[k]
+        assert r["category"] == groups[g]["category"] and r["at_edge"] == "False", k
+        assert r["name"] == r["osm_name"], f"{k}: an area name is not a building name"
+    with open("source/settlements.tsv", newline="") as f:
+        holds = {r["osm_id"]: r["hold"] for r in csv.DictReader(f, delimiter="\t")}
+    held = {k for k, reason in holds.items() if reason}
+    assert held == holds.keys() - members.keys()
+    # Buildings that a blanket settlement rule would get wrong.
+    for k in (
+        "w800189343",  # beside Camp Karingal
+        "w533361196",  # beside San Vicente Elementary School
+        "w529409693",  # beside the Philippine Coconut Authority
+        "w796876026",  # near the hydraulic research centre
+        "w524809367",  # shed by the BAI compound
+        "w531615708",  # UP Bonsai Garden shed
+        "w532155410",
+    ):
+        assert k in held and records[k]["category"] == "unknown", k
+    for k, group in {
+        "w117163458": "aguinaldo",
+        "w117163461": "aguinaldo",
+        "w794285663": "village-b",
+        "w794277595": "village-b-court",
+    }.items():
+        assert grouped[k] == group, k
+    # The plan's Village A block is housing. The settlement south of it is not.
+    village = [r for r in records.values() if r["reference"] == "w140796247"]
+    assert village and all(r["category"] == "housing" for r in village)
 
 
 def verify_businesses(records):

@@ -77,7 +77,7 @@ function choose(id,focus=false){
  path.classList.add('selected');
  if(focus){const b=path.getBBox();setView(b.x+b.width/2,b.y+b.height/2,Math.min(35,1200/Math.max(b.width,b.height)))}
  let tag=el('div',' '+types[cat][0]);tag.className='tag';tag.prepend(dot(cat));
- let title=name||(m==='area'?'Within '+site:site)||'Unnamed footprint';
+ let title=name||(m==='area'||m==='group'?'Within '+site:site)||'Unnamed footprint';
  const info=$('info');info.replaceChildren(tag,el('h2',title));
  if(cat==='unknown'||cat==='site'){
   const check=el('a','View research record ↗');check.href='review.html#'+id;info.append(check,el('p',''));
@@ -87,7 +87,7 @@ function choose(id,focus=false){
   sheet.href='facilities.html#'+id;info.append(sheet,el('p',''));
  }
  if(site&&name&&site!==name)info.append(el('p',site));
- let detail=el('p',({area:'Site match',form:'Mapped form',building:'Building match',unmatched:'No match',conflict:'Conflicting sites'})[m]+' · '+format(area)+' m² · '+pct+'% inside outline');detail.className='hint';
+ let detail=el('p',({area:'Site match',form:'Mapped form',group:'Reviewed group',building:'Building match',unmatched:'No match',conflict:'Conflicting sites'})[m]+' · '+format(area)+' m² · '+pct+'% inside outline');detail.className='hint';
  info.append(detail,el('p',basis),link(key,osm(key)));
  if(url&&url!==osm(key))info.append(' · ',link(url.startsWith('https://www.openstreetmap.org/')?'Mapped site':'Evidence',url));
  if(m==='area'&&url!==osm(ref))info.append(' · ',link('Site outline',osm(ref)));
