@@ -14,7 +14,7 @@ This is a community project. It is not affiliated with or endorsed by the Univer
 
 ## Help wanted: what's left to do
 
-There are 11,644 mapped footprints. 194 are confirmed UP facilities and **4,722 are still unresolved**. You can help even if you don't write code.
+There are 11,637 mapped footprints. 195 are confirmed UP facilities and **4,722 are still unresolved**. You can help even if you don't write code.
 
 | # | Task | Size | Who can help |
 |---|---|---|---|

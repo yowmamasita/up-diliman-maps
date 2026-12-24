@@ -64,6 +64,18 @@ REVIEWED_NAMES = {
     "w1160431731",
 }
 
+# Buildings that OSM draws twice. The key is dropped and the value kept.
+DUPLICATES = {
+    "w97654142": "r1749295",
+    "w259008464": "w1241359167",
+    "w259008468": "w1241360569",
+    "w259008470": "w1241362193",
+    "w290917923": "w1241360740",
+    "w306779676": "w1241361263",
+    "w306779696": "w1241360646",
+    "w306786054": "w1241358993",
+}
+
 # Business tags that make a footprint shared use when they lie inside it.
 # Freestanding kiosks and vacant shops do not describe the building.
 # Boarding houses tagged as hostels stay residential.
@@ -80,6 +92,7 @@ BUSINESS_AMENITIES = {
     "karaoke_box",
     "marketplace",
     "pharmacy",
+    "pub",
     "restaurant",
     "veterinary",
 }
@@ -87,12 +100,16 @@ BUSINESS_AMENITIES = {
 
 def business(tags):
     # Prefixed history such as disused:amenity says nothing about current use.
-    if tags.get("shop") in {"vacant", "kiosk"} or tags.get("disused") == "yes":
+    if tags.get("shop") in {"vacant", "closed", "kiosk"}:
+        return False
+    if "yes" in (tags.get("disused"), tags.get("abandoned")):
         return False
     return (
         tags.get("shop", "no") != "no"
         or tags.get("amenity") in BUSINESS_AMENITIES
-        or tags.get("craft", "no") != "no"
+        or tags.get("craft", "no") not in {"no", "vacant"}
+        or tags.get("healthcare") == "birthing_centre"
+        or (tags.get("amenity"), tags.get("description")) == ("recycling", "junkshop")
         or tags.get("leisure") == "fitness_centre"
         or tags.get("office") in {"company", "coworking", "insurance"}
     )
@@ -129,9 +146,9 @@ def classify(fs):
         if not b or b == "no" or not outline.intersects(g):
             continue
         share = 1 if outline.covers(g) else g.intersection(outline).area / g.area
-        if f.id == "w97654142":
-            elem = polys["r1749295"].geom
-            assert g.intersection(elem).area / max(g.area, elem.area) > 0.90
+        if f.id in DUPLICATES:
+            kept = polys[DUPLICATES[f.id]].geom
+            assert g.intersection(kept).area / max(g.area, kept.area) > 0.90, f.id
             continue
         key = f.id
         row = byid.get(key)

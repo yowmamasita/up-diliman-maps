@@ -9,7 +9,7 @@ from xml.etree import ElementTree as ET
 from playwright.sync_api import sync_playwright
 from shapely import Point, STRtree, from_geojson
 
-from affiliation import business, classes
+from affiliation import DUPLICATES, business, classes
 from counts import expected
 from geography import read
 
@@ -38,7 +38,8 @@ def verify_files():
         rows = list(csv.DictReader(fp))
     records = {r["osm_id"]: r for r in rows}
     assert len(rows) == len(records) == N["footprints"]
-    assert "w97654142" not in records
+    assert not DUPLICATES.keys() & records.keys()
+    assert set(DUPLICATES.values()) <= records.keys()
     for key, cat in {
         "r1749295": "up",
         "w27261906": "up",
@@ -58,6 +59,7 @@ def verify_files():
         "w117041548": "site",
         "r11166376": "external",
         "w306779581": "external",
+        "w258068902": "up",
         "w1304746092": "mixed",
         "w258071796": "external",
     }.items():
@@ -111,6 +113,11 @@ def verify_businesses(records):
     assert not business({"disused": "yes", "amenity": "cafe"})
     assert not business({"shop": "kiosk", "amenity": "fast_food"})
     assert not business({"shop": "vacant", "amenity": "cafe"})
+    assert business({"amenity": "pub"})
+    assert business({"amenity": "recycling", "description": "junkshop"})
+    assert not business({"amenity": "recycling"})
+    assert not business({"shop": "bakery", "abandoned": "yes"})
+    assert not business({"shop": "closed"}) and not business({"craft": "vacant"})
     assert not business({"craft": "no"}) and not business({"tourism": "hostel"})
     features = {f.id: f for f in read()}
     keys = [k for k, r in records.items() if r["category"] in ("community", "housing")]
@@ -119,6 +126,21 @@ def verify_businesses(records):
     for f in features.values():
         if f.id[0] == "n" and business(f.tags):
             missed |= {keys[i] for i in tree.query(f.geom, predicate="within")}
+    # Each citation must point at a business in, or tagged on, its own footprint.
+    for k, r in records.items():
+        if "OSM maps a business inside" in r["basis"]:
+            f = features["n" + r["source"].rsplit("/", 1)[1]]
+            assert business(f.tags) and f.geom.within(features[k].geom), k
+        elif "OSM tags this footprint or a point" in r["basis"]:
+            f = features[r["source"].split("/")[-2][0] + r["source"].rsplit("/", 1)[1]]
+            assert business(f.tags) and (f.id == k or f.geom.within(features[k].geom)), k
+    # OSM sometimes draws a building twice. Each one may count only once.
+    ids = list(records)
+    shapes = [features[k].geom for k in ids]
+    for i, j in STRtree(shapes).query(shapes, predicate="intersects").T:
+        if i < j:
+            shared = shapes[i].intersection(shapes[j]).area
+            assert shared / max(shapes[i].area, shapes[j].area) < 0.9, (ids[i], ids[j])
     assert not missed, f"Add a mixed row for {sorted(missed)}"
 
 

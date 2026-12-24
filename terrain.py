@@ -102,7 +102,7 @@ def local(fs):
 
 
 def draw(fs, records):
-    from affiliation import classes
+    from affiliation import DUPLICATES, classes
 
     layers = defaultdict(list)
     campus = next(f.geom for f in fs if f.id == "r20670730")
@@ -173,8 +173,8 @@ def draw(fs, records):
         elif g.area > 0:
             b = t.get("building")
             if b and b != "no":
-                if f.id == "w97654142":
-                    continue  # Outer outline of UPIS elementary already represented by r1749295.
+                if f.id in DUPLICATES:
+                    continue  # Already represented by the kept outline.
                 color, edge = "#d3cfc5", "none"
                 if on:
                     stats["buildings"] += 1
