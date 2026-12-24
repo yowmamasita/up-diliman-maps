@@ -14,6 +14,7 @@ uv pip install -r requirements.txt
 .venv/bin/python -m playwright install chromium
 .venv/bin/python build.py
 .venv/bin/python audit.py
+.venv/bin/python test_contribute.py
 .venv/bin/python test_affiliation.py
 .venv/bin/python test_facilities.py
 .venv/bin/python counts.py

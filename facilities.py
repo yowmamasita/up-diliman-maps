@@ -28,6 +28,27 @@ MODEL_FIELDS = {
 }
 
 
+# Used until someone compares the building with the 2023 inventory.
+UNCHECKED_ANNEX = {
+    "page": "",
+    "inventory_name": "",
+    "year": "",
+    "storeys": "",
+    "floor_area_m2": "",
+    "scope": "uncertain",
+    "note": "Not yet compared with Annex 4, pp. 126–129.",
+}
+
+
+def model_query(name):
+    """The public search for building models, in the form bim-search.tsv records."""
+    name = name.replace('"', "")
+    return (
+        f'"{name}" "Diliman" ("Revit" OR "BIM" OR "IFC" OR "point cloud"'
+        ' OR "3D model" OR "as-built plans")'
+    )
+
+
 def read_table(stem):
     with open(f"source/{stem}.tsv", newline="") as f:
         yield from csv.DictReader(f, delimiter="\t")
@@ -187,7 +208,13 @@ def build():
         return result
 
     annex, search, roofs = map(index, ["annex", "bim-search", "roofs"])
-    assert keys == annex.keys() == search.keys() == tags.keys()
+    assert keys == tags.keys()
+    # A new facility needs only its affiliations.tsv row. Say what is still unchecked.
+    names = {f["id"]: f["properties"]["name"] for f in geo["features"]}
+    searched = set(search)
+    for k in sorted(keys):
+        annex.setdefault(k, UNCHECKED_ANNEX | {"osm_id": k})
+        search.setdefault(k, {"query": model_query(names[k] or k), "hits": "0"})
     bad = [k for k, r in search.items() if not r["hits"].strip().isdigit()]
     assert not bad, f"bim-search.tsv needs a whole-number hits count: {bad}"
     layers = json.loads(Path("layers.json").read_text())
@@ -368,6 +395,7 @@ def build():
                 site=p["site"],
                 basis=p["basis"],
                 source=p["source"],
+                searched=k in searched,
             )
         )
     facility_svg(geo["features"])

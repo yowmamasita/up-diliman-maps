@@ -28,15 +28,14 @@ There are 11,637 mapped footprints. 195 are confirmed UP facilities and **4,722 
 | 8 | **Measure buildings on site.** Gonzalez and Vinzons need dated, dimensioned exterior drawings to check the footprints. No as-built BIM file has been found for any building. | 2+ | Architects, surveyors |
 | 9 | **Fix OpenStreetMap upstream.** Add names you know first-hand to [OSM](https://www.openstreetmap.org/relation/20670730), then refresh the snapshot. | ongoing | OSM mappers |
 
-The easiest start is to [open an "I know this building" issue](../../issues/new?template=identify-building.yml) with the building's ID and what it is.
-
 ## How to contribute
 
-1. **Pick a building.** Use the [explorer](https://yowmamasita.github.io/up-diliman-maps/buildings.html#unknown) or [review page](https://yowmamasita.github.io/up-diliman-maps/review.html) to find its ID, e.g. `w258071367`.
-2. **Find evidence you can link to.** That can be a UP web page, the [campus architect directory](https://oca-upd-portal.netlify.app/buildings/upd), the [2023 land-use plan](https://ovcpd.upd.edu.ph/plans-maps/), or a photo you post in an issue.
-3. **Share it.**
-   - **Without code:** open an [issue](../../issues/new?template=identify-building.yml).
-   - **With code:** add a row to [`source/affiliations.tsv`](source/affiliations.tsv) and open a pull request. See [CONTRIBUTING.md](CONTRIBUTING.md).
+1. **Click a building** in the [explorer](https://yowmamasita.github.io/up-diliman-maps/buildings.html#unknown). Pink ones are unresolved.
+2. **Choose "Tell us in a short form".** The building's ID is filled in for you. Say what it is and add a link or a photo of its sign.
+
+That's all it takes. If you'd rather edit the data, the same panel makes the table row for you to paste into GitHub, with nothing to install. One row is a complete pull request. [CONTRIBUTING.md](CONTRIBUTING.md) has the steps.
+
+Good evidence includes a UP web page, the [campus architect directory](https://oca-upd-portal.netlify.app/buildings/upd), the [2023 land-use plan](https://ovcpd.upd.edu.ph/plans-maps/), or a photo you took.
 
 ### The evidence rules
 
@@ -57,7 +56,7 @@ uv pip install -r requirements.txt
 .venv/bin/python build.py          # about 30 seconds; writes the map, explorer, review and atlas
 .venv/bin/python counts.py         # shows which totals your change moved
 .venv/bin/python audit.py
-.venv/bin/python test_affiliation.py && .venv/bin/python test_facilities.py && .venv/bin/python test_review.py && .venv/bin/python test_site.py
+.venv/bin/python test_contribute.py && .venv/bin/python test_affiliation.py && .venv/bin/python test_facilities.py && .venv/bin/python test_review.py && .venv/bin/python test_site.py
 ```
 
 Open `buildings.html` or `review.html` in a browser. [BUILD.md](BUILD.md) has the method, coordinates, sources and caveats.
@@ -73,7 +72,8 @@ Open `buildings.html` or `review.html` in a browser. [BUILD.md](BUILD.md) has th
 | `source/diliman.osm.pbf` | The OpenStreetMap snapshot everything is built from |
 | `site/index.html` | The imagery viewer, published on GitHub Pages as `map-viewer.html` |
 | `*.py`, `*.template.html` | Build scripts and page templates |
-| `counts.json` | Expected totals checked by the tests |
+| `contribute.py` | Adds a row to the evidence table, or checks the tables |
+| `counts.json` | Last recorded totals. CI reports what moved |
 
 ## Licence
 

@@ -84,15 +84,20 @@ def check_data():
         "w526073417": "external",
         "w532155410": "unknown",
     }.items():
-        assert review[k]["category"] == c, k
+        assert review[k]["category"] == c, (
+            f"{k} is {review[k]['category']}, but this test expects {c}. "
+            "If new evidence changed it, update the expected category here too."
+        )
     assert "demolished" in review["w97654154"]["pin_flags"]
     assert "Multiple" in review["w798231769"]["pin_flags"]
     assert "w118719657" in review["w126749354"]["pin_flags"]
-    assert sum(r["state"] == "Status unresolved" for r in remaining.values()) == N["states"]["Status unresolved"]
-    assert sum(r["state"] == "Conflict or lead" for r in remaining.values()) == N["states"]["Conflict or lead"]
-    assert sum(r["state"] == "Boundary check" for r in remaining.values()) == N["states"]["Boundary check"]
-    assert "Research lead" in remaining["w531615708"]["basis"]
-    assert remaining["w531615708"]["source"].startswith("https://ovcpd")
+    assert sum(r["state"] == "Status unresolved" for r in remaining.values()) == N["states"].get("Status unresolved", 0)
+    assert sum(r["state"] == "Conflict or lead" for r in remaining.values()) == N["states"].get("Conflict or lead", 0)
+    assert sum(r["state"] == "Boundary check" for r in remaining.values()) == N["states"].get("Boundary check", 0)
+    # An unapplied lead shows its evidence until someone resolves the building.
+    if lead := remaining.get("w531615708"):
+        assert "Research lead" in lead["basis"]
+        assert lead["source"].startswith("https://ovcpd")
     with open("source/oca.tsv") as f:
         links = [r["source"] for r in csv.DictReader(f, delimiter="\t")]
     assert len(links) == len(set(links))

@@ -169,6 +169,8 @@ files = [
         [
             "requirements.txt",
             "counts.py",
+            "contribute.py",
+            "test_contribute.py",
             "counts.json",
             "test_site.py",
             "site/index.html",

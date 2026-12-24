@@ -1,14 +1,21 @@
 """Record or check the snapshot counts that the regression tests compare against.
 
-Run after build.py. Any change to the evidence tables can move these numbers, so
-`python counts.py --write` updates counts.json and the diff shows reviewers what moved.
+Run after build.py. New evidence moves most of these numbers, so CI runs
+`python counts.py --ci`: it lists what moved in the job summary and lets the tests use
+the new totals. Contributors never have to edit counts.json. Totals that evidence cannot
+move still fail. `python counts.py --write` refreshes counts.json.
 """
 
 import csv
 import json
+import os
 import sys
 from collections import Counter
 from pathlib import Path
+
+
+# Evidence only relabels buildings. A move here means the map or baseline changed.
+FIXED = ("footprints", "review_rows")
 
 
 def rows(name):
@@ -47,15 +54,53 @@ def expected():
     return json.loads(Path("counts.json").read_text())
 
 
+def flat(totals):
+    for k, v in totals.items():
+        if isinstance(v, dict):
+            yield from ((f"{k}: {name}", n) for name, n in v.items())
+        else:
+            yield k, v
+
+
+def moves(old, now):
+    old, now = dict(flat(old)), dict(flat(now))
+    return [
+        (k, old.get(k, 0), now.get(k, 0))
+        for k in dict.fromkeys([*old, *now])
+        if old.get(k, 0) != now.get(k, 0)
+    ]
+
+
+def ci(old, now):
+    """Report moved totals and accept them, unless the footprints themselves changed."""
+    moved = moves(old, now)
+    lines = ["### Building totals", ""]
+    if moved:
+        lines += ["| Total | Recorded | Now |", "|---|---|---|"]
+        lines += [f"| {k} | {a:,} | {b:,} |" for k, a, b in moved]
+        lines += ["", "Recorded totals come from counts.json. You don't need to update it."]
+    else:
+        lines.append("No totals moved.")
+    report = "\n".join(lines) + "\n"
+    print(report)
+    if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(summary, "a") as f:
+            f.write(report)
+    if fixed := [k for k, _, _ in moved if k in FIXED]:
+        sys.exit(f"{', '.join(fixed)} moved. Evidence rows cannot do that, so check the map snapshot.")
+    Path("counts.json").write_text(json.dumps(now, indent=2) + "\n")
+
+
 if __name__ == "__main__":
     now = measure()
-    if "--write" in sys.argv:
+    if "--ci" in sys.argv:
+        ci(expected(), now)
+    elif "--write" in sys.argv:
         Path("counts.json").write_text(json.dumps(now, indent=2) + "\n")
         print("Wrote counts.json")
     else:
-        old = expected()
-        moved = {k: (old.get(k), v) for k, v in now.items() if old.get(k) != v}
-        for k, (a, b) in moved.items():
+        moved = moves(expected(), now)
+        for k, a, b in moved:
             print(f"{k}: {a} -> {b}")
         if moved:
             sys.exit("Counts moved. If that is intended, run: python counts.py --write")

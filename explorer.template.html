@@ -20,6 +20,7 @@ nav{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;margin:12px 0}
 #tools{position:absolute;top:12px;right:12px;display:flex;gap:5px}
 #tools button{min-width:36px;font-weight:600;box-shadow:0 1px 5px #0001}
 #credit{position:absolute;bottom:0;right:0;font-size:11px;background:#fffef9ed;padding:4px 8px}
+#help{background:#fff7e0;border:1px solid #ecd48a;border-radius:6px;padding:10px;margin:0 0 14px;font-size:14px}#help p{margin:0 0 8px}#help label{display:block;margin-top:8px}#help select,#help textarea{font:inherit;width:100%;margin:4px 0;padding:7px;border:1px solid #c8d1c9;border-radius:6px;background:#fffef9;color:inherit}#help textarea{height:76px;font-size:12px}#help label input{margin:4px 0}#help summary{cursor:pointer}
 #count{font-size:13px;display:block;margin-bottom:8px}
 @media(max-width:800px){main{display:flex;flex-direction:column;height:auto}#frame{order:-1;height:46dvh;position:sticky;top:0;z-index:2;border-bottom:1px solid #d5dad3}aside{padding:16px;overflow:visible;border:none}h1{font-size:24px}#tools{top:6px;right:6px}#tools button{font-size:13px;padding:6px}#results{max-height:140px}input{font-size:16px}}
 </style></head>
@@ -28,7 +29,19 @@ nav{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;margin:12px 0}
 <p class="hint">Select a footprint to see the evidence for its classification. The dashed line marks the OpenStreetMap campus outline.</p>
 <input id="query" type="search" aria-label="Find a building, site or OSM ID" placeholder="Find a building, site or OSM ID">
 <span id="count" aria-live="polite"></span><div id="results"></div>
-<div id="info" aria-live="polite"></div><div id="filters"></div>
+<div id="info" aria-live="polite"></div><section id="help" hidden aria-label="Contribute">
+<p><b id="ask"></b> <a id="report" target="_blank" rel="noopener">Tell us in a short form ↗</a></p>
+<details><summary>Or edit the data yourself</summary>
+<form id="editor">
+<label>Category<select id="rowCategory"></select></label>
+<label>Name or short description<input id="rowName" required></label>
+<label>Link to the evidence<input id="rowSource" required pattern="osm|https://.+" title="An https:// link, or osm" placeholder="https://"></label>
+<label>What the evidence shows<input id="rowBasis" required></label>
+<button>Make the row</button>
+</form>
+<div id="made" hidden><p id="where"></p><textarea id="row" readonly aria-label="Row to paste"></textarea><button id="copy">Copy row</button>
+<p><a href="https://github.com/yowmamasita/up-diliman-maps/edit/main/source/affiliations.tsv" target="_blank" rel="noopener">Open the table on GitHub ↗</a> · <a href="https://github.com/yowmamasita/up-diliman-maps/blob/main/CONTRIBUTING.md#evidence-rules" target="_blank" rel="noopener">Evidence rules</a></p></div>
+</details></section><div id="filters"></div>
 <nav><a href="map-viewer.html">Imagery viewer</a><a href="review.html">Building review</a><a href="facilities.html">Facility dimensions</a><a href="buildings.csv" download>CSV</a><a href="buildings.geojson" download>GeoJSON</a><a href="UP-Diliman.pdf">Atlas</a><a href="map.html">Map &amp; sources</a></nav>
 <details><summary>How to read the classifications</summary>
 <p>Residential form identifies mapped houses, terraces or detached homes. It cannot establish a current occupant or residential tenure. UP facility means a building name or use matched to a university record, including teaching, research, service and residence halls. A match does not establish whether the building is currently open. Likely UP covers mapped university uses and footprints within a UP unit compound. Housing is an estate-level identification. Community means a local facility or residential context. BLISS developments have residential context only. Unresolved covers missing or conflicting evidence and historical structures. Individual occupants and property titles are unverified.</p>
@@ -67,7 +80,31 @@ function el(tag,txt){let e=document.createElement(tag);e.textContent=txt;return 
 function dot(cat){let e=el('i','');e.style.background=types[cat][2];return e}
 function link(t,url){let a=el('a',t);a.href=url;a.target='_blank';a.rel='noopener';return a}
 function osm(id){return 'https://www.openstreetmap.org/'+(id[0]==='r'?'relation':'way')+'/'+id.slice(1)}
+const REPO='https://github.com/yowmamasita/up-diliman-maps';
+for(const k in types)$('rowCategory').append(new Option(types[k][0],k));
+function offerHelp(id){
+ const [,name,cat,m,ref]=byID.get(id),[site,basis,url]=notes[ref],own=m==='building';
+ $('ask').textContent=cat==='unknown'?'Know what this building is?':'Is something wrong here?';
+ $('report').href=REPO+'/issues/new?template=identify-building.yml&osm_id='+id+'&title='+encodeURIComponent('Building: '+id);
+ $('rowCategory').value=cat;$('rowName').value=own?site||name:name;
+ $('rowSource').value=own?(url===osm(id)?'osm':url):'';$('rowBasis').value=own?basis:'';
+ $('made').hidden=true;$('help').hidden=false;$('help').querySelector('details').open=false;
+}
+$('editor').oninput=()=>{$('made').hidden=true};
+$('editor').onsubmit=e=>{
+ e.preventDefault();
+ // Match Python's csv quoting so the row reads back exactly.
+ const cell=s=>{s=s.trim().replace(/\s+/g,' ');return s.includes('"')?'"'+s.replaceAll('"','""')+'"':s};
+ $('row').value=[selected,...['rowCategory','rowName','rowSource','rowBasis'].map(k=>cell($(k).value))].join('\t');
+ $('where').textContent=byID.get(selected)[3]==='building'?'Copy this row and replace the line that starts with '+selected+'.':'Copy this row and paste it on a new line at the end of the table.';
+ $('copy').textContent='Copy row';$('made').hidden=false;
+};
+$('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText($('row').value);$('copy').textContent='Copied'}
+ catch{$('row').select();$('copy').textContent='Press Ctrl or ⌘ + C'}
+};
 function clearInfo(){
+ $('help').hidden=true;
  if(selected)paths.get(selected).classList.remove('selected');selected='';
  $('info').replaceChildren(el('h2','Use and affiliation'),el('p','UP facilities have a university record match. A site match describes the surrounding compound. Individual tenancy and ownership remain unverified.'));
 }
@@ -91,6 +128,7 @@ function choose(id,focus=false){
  info.append(detail,el('p',basis),link(key,osm(key)));
  if(url&&url!==osm(key))info.append(' · ',link(url.startsWith('https://www.openstreetmap.org/')?'Mapped site':'Evidence',url));
  if(m==='area'&&url!==osm(ref))info.append(' · ',link('Site outline',osm(ref)));
+ offerHelp(id);
 }
 function update(){
  const term=normalize(query.value.trim());

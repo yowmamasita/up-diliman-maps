@@ -1,7 +1,9 @@
-**Buildings changed:** <!-- IDs, e.g. w258071367 -->
+**Which building, and what is it?** <!-- ID and name, e.g. w258071367, Solidor Hall -->
 
-**Evidence:** <!-- links, and what they show -->
+**How do you know?** <!-- a link, a photo of the sign, or what you saw and when -->
 
-- [ ] `build.py` runs and all four tests pass
-- [ ] `counts.json` updated with `counts.py --write` if totals moved
-- [ ] Follows the evidence rules in CONTRIBUTING.md (no tracing, no proximity-only `up`)
+<!--
+Adding evidence? One row in source/affiliations.tsv is enough. The check below will tell you if anything is wrong.
+Please don't include people's names or private details, and don't trace from Google or other maps.
+Changing code? Run audit.py and the test files first (see CONTRIBUTING.md).
+-->

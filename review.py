@@ -93,7 +93,7 @@ def build():
             state = "Provisional"
         else:
             state = "Context identified"
-        if k in {"w97654154", "w82899354"}:
+        if current == "unknown" and k in {"w97654154", "w82899354"}:
             state = "Status unresolved"
         flags = []
         if len(pins[k]) > 1:

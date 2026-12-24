@@ -20,13 +20,16 @@ jobs:
           uv venv --python 3.12
           uv pip install -r requirements.txt
           .venv/bin/python -m playwright install --with-deps chromium
+      - name: Check evidence tables
+        run: .venv/bin/python contribute.py check
       - name: Build
         run: .venv/bin/python build.py
-      - name: Check counts
-        run: .venv/bin/python counts.py
+      - name: Report moved totals
+        run: .venv/bin/python counts.py --ci
       - name: Test
         run: |
           .venv/bin/python audit.py
+          .venv/bin/python test_contribute.py
           .venv/bin/python test_affiliation.py
           .venv/bin/python test_facilities.py
           .venv/bin/python test_review.py

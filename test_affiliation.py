@@ -63,7 +63,10 @@ def verify_files():
         "w1304746092": "mixed",
         "w258071796": "external",
     }.items():
-        assert records[key]["category"] == cat, key
+        assert records[key]["category"] == cat, (
+            f"{key} is {records[key]['category']}, but this test expects {cat}. "
+            "If new evidence changed it, update the expected category here too."
+        )
     assert {r["category"] for r in rows} == classes.keys()
     assert Counter(r["category"] for r in rows) == N["categories"]
     for r in rows:
