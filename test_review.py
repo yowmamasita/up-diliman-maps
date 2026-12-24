@@ -7,6 +7,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 from counts import expected
+from facilities import read_table
 
 N = expected()
 
@@ -23,7 +24,6 @@ def check_data():
     review = read_csv("building-review")
     buildings = read_csv("buildings")
     remaining = read_csv("unresolved")
-    assert len(review) == N["review_rows"]
     assert {
         k for k, r in buildings.items() if r["category"] == "unknown"
     } == remaining.keys()
@@ -31,10 +31,20 @@ def check_data():
     with open("source/review-baseline.tsv", newline="") as f:
         baseline = {r["osm_id"]: r for r in csv.DictReader(f, delimiter="\t")}
     # Every reviewed record keeps the category it had in the fixed baseline.
-    assert review.keys() == baseline.keys()
+    assert baseline.keys() <= review.keys()
+    # Anything added to the first review was provisional or reopened by newer evidence.
+    reopened = {k: review.pop(k) for k in review.keys() - baseline.keys()}
+    assert all(
+        r["category"] in ("unknown", "site") and not r["previous"]
+        for r in reopened.values()
+    )
+    # The explorer links each of these buildings to its review record.
+    linked = {k for k, r in buildings.items() if r["category"] in ("unknown", "site")}
+    assert linked <= review.keys() | reopened.keys()
     assert all(r["previous"] == baseline[k]["category"] for k, r in review.items())
+    assert len(review) + len(reopened) == N["review_rows"]
     # The two exports agree on each unresolved record.
-    assert all(review[k] == r for k, r in remaining.items())
+    assert all((review | reopened)[k] == r for k, r in remaining.items())
     assert all(r["previous_name"] == baseline[k]["name"] for k, r in review.items())
     assert all(r["category"] == buildings[k]["category"] for k, r in review.items())
     assert Counter(
@@ -57,6 +67,7 @@ def check_data():
         or r["barangay_link"].startswith("https://www.openstreetmap.org/relation/")
         for r in review.values()
     )
+    table = {r["osm_id"]: r for r in read_table("affiliations")}
     for k, c in {
         "w97654154": "unknown",
         "w258071367": "up",
@@ -84,24 +95,40 @@ def check_data():
         "w526073417": "external",
         "w532155410": "unknown",
     }.items():
-        assert review[k]["category"] == c, k
+        # The evidence table decides for a building that has its own row.
+        if k in table:
+            c = table[k]["category"]
+        assert review[k]["category"] == c, (
+            f"{k} is {review[k]['category']}, but should be {c}. "
+            "The build no longer follows the evidence for it."
+        )
     assert "demolished" in review["w97654154"]["pin_flags"]
     assert "Multiple" in review["w798231769"]["pin_flags"]
-    assert "w118719657" in review["w126749354"]["pin_flags"]
-    assert sum(r["state"] == "Status unresolved" for r in remaining.values()) == N["states"]["Status unresolved"]
-    assert sum(r["state"] == "Conflict or lead" for r in remaining.values()) == N["states"]["Conflict or lead"]
-    assert sum(r["state"] == "Boundary check" for r in remaining.values()) == N["states"]["Boundary check"]
-    assert "Research lead" in remaining["w531615708"]["basis"]
-    assert remaining["w531615708"]["source"].startswith("https://ovcpd")
+    if buildings["w118719657"]["category"] == "up":
+        assert "w118719657" in review["w126749354"]["pin_flags"]
+    assert sum(r["state"] == "Status unresolved" for r in remaining.values()) == N["states"].get("Status unresolved", 0)
+    assert sum(r["state"] == "Conflict or lead" for r in remaining.values()) == N["states"].get("Conflict or lead", 0)
+    assert sum(r["state"] == "Boundary check" for r in remaining.values()) == N["states"].get("Boundary check", 0)
+    # An unapplied lead shows its evidence until someone resolves the building.
+    lead = remaining.get("w531615708")
+    if lead and lead["match"] == "unmatched":
+        assert "Research lead" in lead["basis"]
+        assert lead["source"].startswith("https://ovcpd")
     with open("source/oca.tsv") as f:
         links = [r["source"] for r in csv.DictReader(f, delimiter="\t")]
     assert len(links) == len(set(links))
     sheets = read_csv("facilities")
-    assert sheets["w798231769"]["name"].startswith("Espiritu Hall")
+    # These hold while each building is still listed as a facility.
+    if s := sheets.get("w798231769"):
+        assert s["name"] == table["w798231769"]["site_name"]
+        assert s["storey_conflict"] == "True"
+    if s := sheets.get("w128739161"):
+        assert s["name"] == table["w128739161"]["site_name"]
     assert buildings["w128739161"]["osm_name"] == "Espiritu Hall"
-    assert sheets["w128739161"]["name"].startswith("Law Center")
-    assert sheets["w798231769"]["storey_conflict"] == "True"
-    assert sheets["w794233012"]["oca_ref"] and not sheets["r5919077"]["oca_ref"]
+    if s := sheets.get("w794233012"):
+        assert s["oca_ref"]
+    if s := sheets.get("r5919077"):
+        assert not s["oca_ref"]
     assert all(
         s["query"].startswith('"') and '"Diliman"' in s["query"]
         for s in sheets.values()

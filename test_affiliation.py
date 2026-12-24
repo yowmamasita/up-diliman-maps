@@ -11,6 +11,7 @@ from shapely import Point, STRtree, from_geojson
 
 from affiliation import DUPLICATES, business, classes, classify, read_groups
 from counts import expected
+from facilities import read_table
 from geography import Feature, read
 
 N = expected()
@@ -37,6 +38,9 @@ def verify_files():
     with Path("buildings.csv").open() as fp:
         rows = list(csv.DictReader(fp))
     records = {r["osm_id"]: r for r in rows}
+    table = {r["osm_id"]: r for r in read_table("affiliations")}
+    for k in table.keys() & records.keys():
+        assert records[k]["category"] == table[k]["category"], k
     assert len(rows) == len(records) == N["footprints"]
     assert not DUPLICATES.keys() & records.keys()
     assert set(DUPLICATES.values()) <= records.keys()
@@ -63,7 +67,13 @@ def verify_files():
         "w1304746092": "mixed",
         "w258071796": "external",
     }.items():
-        assert records[key]["category"] == cat, key
+        # The evidence table decides for a building that has its own row.
+        if key in table:
+            cat = table[key]["category"]
+        assert records[key]["category"] == cat, (
+            f"{key} is {records[key]['category']}, but should be {cat}. "
+            "The build no longer follows the evidence for it."
+        )
     assert {r["category"] for r in rows} == classes.keys()
     assert Counter(r["category"] for r in rows) == N["categories"]
     for r in rows:
@@ -101,6 +111,9 @@ def verify_files():
         # OSM still names both Libunao blocks after the demolished arcade.
         "w117041548": "Atencio-Libunao Hall complex · east block",
     }.items():
+        # The reviewed name replaces the map's, and follows later edits to the row.
+        if key in table:
+            name = table[key]["site_name"]
         assert records[key]["name"] == name, key
     print("Verified overlays, source coverage, categories and geometry.")
 
@@ -130,7 +143,7 @@ def verify_groups(records):
             shared = keys[i].geom.intersection(site.geom).area / keys[i].geom.area
             assert shared < 0.02, (keys[i].id, site.id, shared)
     # A mapped area added later takes over from the group without an error.
-    place = next(f for f in features if f.id == "w117163458")
+    place = next(f for f in features if f.id in grouped)
     area = Feature("w999999999999", {"landuse": "residential"}, place.geom.buffer(1))
     assert classify([*features, area])[place.id]["match"] == "area"
     for k, g in grouped.items():
@@ -166,7 +179,7 @@ def verify_groups(records):
         "w261670136": "amorsolo",  # south frontage, still inside the estate
         "w798194155": "amorsolo-sbu",
     }.items():
-        assert records[k]["match"] == "building" or grouped[k] == group, k
+        assert k in own | areas or grouped[k] == group, k
     # The plan's Village A block is housing. The settlement south of it is not.
     # The Pook Amorsolo blocks lie between Manansala and C.V. Francisco Streets.
     for site in ("w140796247", "w799346053", "w799346054", "w799346088",
@@ -192,7 +205,12 @@ def verify_businesses(records):
     assert not business({"shop": "closed"}) and not business({"craft": "vacant"})
     assert not business({"craft": "no"}) and not business({"tourism": "hostel"})
     features = {f.id: f for f in read()}
-    keys = [k for k, r in records.items() if r["category"] in ("community", "housing")]
+    # A building's own row is a decision about it, so only inherited classes count.
+    keys = [
+        k
+        for k, r in records.items()
+        if r["category"] in ("community", "housing") and r["match"] != "building"
+    ]
     tree = STRtree([features[k].geom for k in keys])
     missed = {k for k in keys if business(features[k].tags)}
     for f in features.values():

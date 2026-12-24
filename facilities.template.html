@@ -556,6 +556,8 @@
           .replaceAll("<", "&lt;")
           .replaceAll(">", "&gt;")
           .replaceAll('"', "&quot;");
+      const ISSUE =
+        "https://github.com/yowmamasita/up-diliman-maps/issues/new?template=identify-building.yml&osm_id=";
       const link = (url, t) =>
         '<a target="_blank" rel="noopener" href="' + esc(url) + '">' + esc(t) + "</a>";
       const fmt = (x) =>
@@ -840,7 +842,9 @@
           k +
           '</div><nav><a href="buildings.html#' +
           k +
-          '">Locate on map ↗</a><button onclick="print()">Print A4</button></nav></div><h1>' +
+          '">Locate on map ↗</a><a id="report" href="' +
+          ISSUE + k + "&title=" + encodeURIComponent("Building: " + k) +
+          '">Report a correction ↗</a><button onclick="print()">Print A4</button></nav></div><h1>' +
           esc(d.name) +
           "</h1><div>" +
           (d.revit_study ? '<span class="tag ok">Revit study</span>' : "") +
@@ -892,12 +896,14 @@
           "</section><section><h2>Models &amp; measurements</h2><p>" +
           "<b>" +
           esc(d.model_evidence) +
-          "</b></p><p>No public as-built BIM file verified.</p>" +
+          "</b></p><p>" +
+          (d.searched ? "No public as-built BIM file verified." : "Not yet searched for public models.") +
+          "</p>" +
           refs +
           '<details style="margin:10px 0 0;padding:10px"><summary>Public search terms</summary><p class="small">' +
           esc(d.query) +
           "</p>" +
-          link("https://www.google.com/search?q=" + encodeURIComponent(d.query), "Repeat search") +
+          link("https://www.google.com/search?q=" + encodeURIComponent(d.query), d.searched ? "Repeat search" : "Run this search") +
           "</details></section><section><h2>Building records</h2>" +
           d.oca
             .map(

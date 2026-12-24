@@ -442,6 +442,8 @@
           .replaceAll("<", "&lt;")
           .replaceAll(">", "&gt;")
           .replaceAll('"', "&quot;");
+      const ISSUE =
+        "https://github.com/yowmamasita/up-diliman-maps/issues/new?template=identify-building.yml&osm_id=";
       const link = (url, t) => '<a href="' + esc(url) + '">' + esc(t) + "</a>";
       const clean = (s) =>
         s
@@ -475,6 +477,7 @@
       ];
       const labels = {
         up: "UP facility",
+        "": "Not in the first review",
         unknown: "Unresolved",
         site: "Likely UP",
         housing: "UP housing",
@@ -671,6 +674,10 @@
           (r.source !== r.osm && !r.oca_links.split(" | ").includes(r.source)
             ? link(r.source, "Evidence ↗")
             : "") +
+          link(
+            ISSUE + active + "&title=" + encodeURIComponent("Building: " + active),
+            r.category === "unknown" ? "Tell us what this is ↗" : "Report a correction ↗",
+          ) +
           "</nav>";
       }
       $("prev").onclick = () => {

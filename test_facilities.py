@@ -29,36 +29,52 @@ def check_data():
     props = {f["id"]: f["properties"] for f in result}
     assert len(source) == len(rows) == len(result) == len(props) == N["up_facilities"]
     assert {r["osm_id"] for r in rows} == source.keys() == props.keys()
+    # Studies stay in their tables when a building stops being a facility.
     assert {k for k, r in props.items() if r["revit_study"]} == {
         "w40671090",
         "w117164671",
         "w28756784",
-    }
+    } & props.keys()
+    measured = [r for r in read_table("surveys") if r["osm_id"] in props]
+    lidar = {r["osm_id"] for r in measured if r["field"] == "lidar_model_height"}
     assert not any(r["bim_file_verified"] for r in props.values())
-    assert sum(bool(r["lidar_model_m"]) for r in props.values()) == 15
-    assert sum(bool(r["oca_height_m"]) for r in props.values()) == 2
-    assert props["w102676442"]["oca_height_m"] == "39.62"
-    assert props["w102676442"]["annex_floor_m2"] is None
-    assert props["w97654153"]["oca_storeys"] is None
-    assert props["w20283525"]["storey_conflict"]
+    assert sum(bool(r["lidar_model_m"]) for r in props.values()) == len(lidar) > 0
+    heights = {
+        r["osm_id"]
+        for stem in ("research", "surveys", "plans", "surfaces")
+        for r in read_table(stem)
+        if r["osm_id"] in props and r.get("field") in ("oca_height", "directory_height")
+    }
+    assert {k for k, r in props.items() if r["oca_height_m"]} == heights
+    # Known details of studied buildings, while each is still listed as a facility.
+    for k, holds in {
+        "w102676442": lambda r: r["oca_height_m"] == "39.62" and r["annex_floor_m2"] is None,
+        "w97654153": lambda r: r["oca_storeys"] is None,
+        "w20283525": lambda r: r["storey_conflict"] and "Check plan extent" in r["review"],
+        "w126381539": lambda r: r["annex_floor_m2"] is None,
+        "w1160431731": lambda r: r["oca_storeys"] is None,
+        "w27261906": lambda r: r["study_storeys"] == "5",
+        "r1749294": lambda r: r["oca_storeys"] is None,
+    }.items():
+        assert k not in props or holds(props[k]), k
     # The renovation record's pin is a placeholder inside Palma Hall.
     vinzons = [e for e in read_table("oca") if e["osm_id"] == "w97654153"]
     assert [(e["scope"], e["pin_gap_m"]) for e in vinzons] == [("candidate", "377.0")]
     for entry in read_table("oca"):
-        if entry["scope"] != "building":
+        if entry["scope"] != "building" and entry["osm_id"] in props:
             assert props[entry["osm_id"]]["oca_storeys"] is None
     for r in props.values():
         assert r["annex_scope"] == "building" or (
             not r["annex_floor_m2"] and not r["annex_storeys"]
         )
-    assert props["w126381539"]["annex_floor_m2"] is None
-    assert props["w1160431731"]["oca_storeys"] is None
-    assert "Check plan extent" in props["w20283525"]["review"]
-    assert props["w27261906"]["study_storeys"] == "5"
-    assert props["r1749294"]["oca_storeys"] is None
     svg = ET.parse("facilities.svg")
     paths = svg.findall(".//{*}a/{*}path")
     assert {x.get("id") for x in paths} == source.keys() and len(paths) == N["up_facilities"]
+    left, top, wide, high = map(float, svg.getroot().get("viewBox").split())
+    for x in paths:
+        for point in x.get("d").replace("M", " ").replace("L", " ").replace("Z", " ").split():
+            e, n = map(float, point.split(","))
+            assert left < e < left + wide and top < n < top + high, x.get("id")
     assert all(
         x.get("d").count("M")
         == props[x.get("id")]["parts"] + props[x.get("id")]["holes"]
@@ -127,13 +143,16 @@ def check_browser():
             p.locator("#edges button").first.click()
             assert "edge 1" in p.locator("#reading").inner_text()
             p.locator("#filter").select_option("1")
-            assert p.locator("#list a").count() == 3
+            assert p.locator("#list a").count() == p.evaluate(
+                "data.filter(d=>d.revit_study).length"
+            )
             p.locator("#q").fill("unfindable")
             assert "No matching" in p.locator("h1").inner_text()
             p.locator("#reset").click()
             assert p.locator("#list a").count() == N["up_facilities"]
             p.locator("#q").fill("Campanile")
-            assert "Carillon" in p.title()
+            if p.evaluate("data.some(d=>d.name.includes('Carillon'))"):
+                assert "Carillon" in p.title()
             p.locator("#reset").click()
             if width == 320:
                 p.locator("#mobile").select_option("w20283525")

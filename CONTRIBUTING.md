@@ -2,36 +2,52 @@
 
 Thanks for helping. Most contributions are **evidence about a building**: what it is and a link that shows it.
 
-## Option A: no code
+Pick the route that suits you. All three start from a building in the [explorer](https://yowmamasita.github.io/up-diliman-maps/buildings.html#unknown), and all three need a free GitHub account.
 
-[Open an "I know this building" issue](../../issues/new?template=identify-building.yml). Give the building ID from the [explorer](https://yowmamasita.github.io/up-diliman-maps/buildings.html), what it is, and a link or a photo of its sign. A maintainer will turn it into a row.
+## Option A: tell us (2 minutes, no code)
 
-## Option B: a pull request
+1. Click the building in the explorer.
+2. Choose **Tell us in a short form**. The building's ID is already filled in.
+3. Say what it is and add a link or a photo of its sign. A maintainer will turn it into a row.
 
-1. **Find the building's ID**, e.g. `w258071367`. It appears in the [explorer](https://yowmamasita.github.io/up-diliman-maps/buildings.html) and the [review](https://yowmamasita.github.io/up-diliman-maps/review.html).
-2. **Add or edit one row in [`source/affiliations.tsv`](source/affiliations.tsv).** It is tab-separated:
+The imagery viewer, review page and facility sheets have the same link.
 
-   | Column | Example |
-   |---|---|
-   | `osm_id` | `w258071367` |
-   | `category` | `up`, `site`, `housing`, `external`, `mixed`, `community` or `unknown` |
-   | `site_name` | `Solidor Hall` |
-   | `source` | One `https://` link to the best evidence |
-   | `basis` | One or two plain sentences: what the evidence shows and what it doesn't |
+## Option B: edit the table in your browser (no install)
 
-3. **For a new `up` row only**, also add a row to `source/annex.tsv` (the 2023 inventory match, or `uncertain`) and to `source/bim-search.tsv` (the search you ran and its result count). The facility atlas tests check for both.
-4. **Rebuild and test:**
+1. Click the building in the explorer and open **Or edit the data yourself**.
+2. Fill in the four boxes, choose **Make the row**, then **Copy row**.
+3. Choose **Open the table on GitHub**. GitHub offers to make your own copy (a fork) the first time.
+4. Paste the row at the end of the table, or replace the building's existing row if the page says so.
+5. Choose **Commit changes** and open the pull request. Say why you're sure.
 
-   ```sh
-   .venv/bin/python build.py
-   .venv/bin/python counts.py            # lists the totals your change moved
-   .venv/bin/python counts.py --write    # if those moves are what you meant
-   .venv/bin/python audit.py
-   .venv/bin/python test_affiliation.py && .venv/bin/python test_facilities.py && .venv/bin/python test_review.py && .venv/bin/python test_site.py
-   ```
+That one row is the whole contribution. You don't need to run anything, and you don't need to edit any other file. The automatic check tells you the line and the problem if something is wrong, and lists the totals your change moved.
 
-   Commit `counts.json` with your change, so reviewers can see which totals moved. Don't commit the generated HTML, CSV or image files; CI builds them.
-5. **Open the pull request.** Say what the building is and why you're sure.
+![The explorer with a building selected and its new table row ready to copy](docs/row-builder.png)
+
+## Option C: work on your own machine
+
+Use this for several buildings at once. The helper needs only Python 3 and handles the tabs for you:
+
+```sh
+python3 contribute.py add w123456789 up "Building name" https://example.edu.ph/record "What the link shows, and what it doesn't."
+python3 contribute.py check
+```
+
+Use your building's ID in place of `w123456789`. `add` replaces the row if the building already has one. Commit `source/affiliations.tsv` and open a pull request. To see your change on the map first, follow [Build it yourself](README.md#build-it-yourself). Don't commit the generated HTML, CSV or image files; the automatic build makes them.
+
+## The columns
+
+[`source/affiliations.tsv`](source/affiliations.tsv) is tab-separated, with one row per building:
+
+| Column | What goes in it |
+|---|---|
+| `osm_id` | The building's ID, e.g. `w258071367` |
+| `category` | `up`, `site`, `housing`, `external`, `mixed`, `community` or `unknown` |
+| `site_name` | Its name, or a short description such as `Storage shed` |
+| `source` | One `https://` link to the best evidence. `osm` means OpenStreetMap itself is the evidence, and can't support `up` |
+| `basis` | One or two plain sentences: what the evidence shows and what it doesn't |
+
+**Optional extras for `up` buildings.** You can also match the building to the 2023 inventory in `source/annex.tsv`, or record a search for building models in `source/bim-search.tsv` with the number of results you got. Without them the facility sheet says they haven't been checked yet.
 
 ## Evidence rules
 
@@ -52,4 +68,12 @@ Building outlines come from OpenStreetMap. Fix outlines and names [in OSM](https
 
 ## Code changes
 
-Keep build scripts offline and reproducible. Add a regression test for each bug you fix. Run audit.py and all four test files before opening a pull request. Every push to `main` rebuilds the site and publishes it to GitHub Pages.
+Keep build scripts offline and reproducible. Add a regression test for each bug you fix. Run `audit.py` and all five test files before opening a pull request. Every push to `main` rebuilds the site and publishes it to GitHub Pages.
+
+## For maintainers
+
+- The pull request's **Building totals** summary shows what moved. Check that it matches the claim. It is the only check on totals: CI accepts whatever the evidence produces, and warns when more than 25 buildings change category at once.
+- To apply an issue, run `contribute.py add` with the reporter's evidence and put `Closes #123` in the pull request.
+- `counts.json` can lag behind merged evidence without breaking anything. Refresh it now and then with `build.py`, then `counts.py --write`. A changed `footprints` total always fails, because evidence can't move it.
+- A name in OpenStreetMap is shown before `site_name`. To show the reviewed name instead, add the ID to `REVIEWED_NAMES` in `affiliation.py`.
+- Tests follow the evidence table, so they don't object to a new category or name. A few browser tests open landmark buildings such as Quezon Hall, Gonzalez Hall, Vinzons Hall and Solidor Hall. Reclassifying or rewording one of those may need a test update in the same pull request.

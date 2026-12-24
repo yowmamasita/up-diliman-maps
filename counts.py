@@ -1,14 +1,24 @@
 """Record or check the snapshot counts that the regression tests compare against.
 
-Run after build.py. Any change to the evidence tables can move these numbers, so
-`python counts.py --write` updates counts.json and the diff shows reviewers what moved.
+Run after build.py. New evidence moves most of these numbers, so CI runs
+`python counts.py --ci`: it lists what moved in the job summary and lets the tests use
+the new totals. Given the published counts.json as well, the list compares with the live
+site, so it shows only this change. Contributors never have to edit counts.json. Totals that evidence cannot
+move still fail. `python counts.py --write` refreshes counts.json.
 """
 
 import csv
 import json
+import os
 import sys
 from collections import Counter
 from pathlib import Path
+
+
+# Evidence only relabels buildings. A move here means the map changed.
+FIXED = ("footprints",)
+# One building moves a total by one. An area row can move hundreds at once.
+LARGE = 25
 
 
 def rows(name):
@@ -47,15 +57,66 @@ def expected():
     return json.loads(Path("counts.json").read_text())
 
 
+def flat(totals):
+    for k, v in totals.items():
+        if isinstance(v, dict):
+            yield from ((f"{k}: {name}", n) for name, n in v.items())
+        else:
+            yield k, v
+
+
+def moves(old, now):
+    old, now = dict(flat(old)), dict(flat(now))
+    return [
+        (k, old.get(k, 0), now.get(k, 0))
+        for k in dict.fromkeys([*old, *now])
+        if old.get(k, 0) != now.get(k, 0)
+    ]
+
+
+def ci(old, now, published=None):
+    """Report moved totals and accept them, unless the footprints themselves changed."""
+    moved = moves(published or old, now)
+    lines = ["### Building totals", ""]
+    if moved:
+        lines += ["| Total | Before | Now |", "|---|---|---|"]
+        lines += [f"| {k} | {a:,} | {b:,} |" for k, a, b in moved]
+        lines += ["", "This is a report, not an error. You don't need to update counts.json."]
+    else:
+        lines.append("No totals moved.")
+    if any(abs(b - a) > LARGE for k, a, b in moved if k.startswith("categories")):
+        note = "Large change: an area row may be relabelling many buildings. Review it closely."
+        lines += ["", f"**{note}**"]
+        print(f"::warning::{note}")
+    report = "\n".join(lines) + "\n"
+    print(report)
+    if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(summary, "a") as f:
+            f.write(report)
+    if fixed := [k for k, _, _ in moves(old, now) if k in FIXED]:
+        sys.exit(f"{', '.join(fixed)} moved. Evidence rows cannot do that, so check the map snapshot.")
+    Path("counts.json").write_text(json.dumps(now, indent=2) + "\n")
+
+
+def live(path):
+    """The published totals, or None when they could not be downloaded."""
+    try:
+        totals = json.loads(Path(path).read_text())
+    except (OSError, ValueError):
+        return None
+    return totals if isinstance(totals, dict) and "categories" in totals else None
+
+
 if __name__ == "__main__":
     now = measure()
-    if "--write" in sys.argv:
+    if "--ci" in sys.argv:
+        ci(expected(), now, live(sys.argv[-1]))
+    elif "--write" in sys.argv:
         Path("counts.json").write_text(json.dumps(now, indent=2) + "\n")
         print("Wrote counts.json")
     else:
-        old = expected()
-        moved = {k: (old.get(k), v) for k, v in now.items() if old.get(k) != v}
-        for k, (a, b) in moved.items():
+        moved = moves(expected(), now)
+        for k, a, b in moved:
             print(f"{k}: {a} -> {b}")
         if moved:
             sys.exit("Counts moved. If that is intended, run: python counts.py --write")

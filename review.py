@@ -41,9 +41,18 @@ def build():
         r["osm_id"]: r
         for r in csv.DictReader(Path("buildings.csv").read_text().splitlines())
     }
+    # Provisional or reopened buildings outside the first review need a record too.
+    for k, r in rows.items():
+        if r["category"] in ("unknown", "site") and k not in old:
+            old[k] = {"osm_id": k, "category": "", "name": ""}
     polys = {f.id: f for f in read() if f.id in old and f.geom.area}
     assert old.keys() == polys.keys()
-    directory = {r["source"]: r["osm_id"] for r in read_table("oca")}
+    # Only current facilities have a sheet in the atlas.
+    directory = {
+        r["source"]: r["osm_id"]
+        for r in read_table("oca")
+        if rows[r["osm_id"]]["category"] == "up"
+    }
     # Second-pass findings that were not applied stay visible as leads.
     leads = {
         r["osm_id"]: r
@@ -93,7 +102,7 @@ def build():
             state = "Provisional"
         else:
             state = "Context identified"
-        if k in {"w97654154", "w82899354"}:
+        if current == "unknown" and k in {"w97654154", "w82899354"}:
             state = "Status unresolved"
         flags = []
         if len(pins[k]) > 1:

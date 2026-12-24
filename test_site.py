@@ -1,5 +1,6 @@
 """Checks the imagery viewer (site/index.html, published as map-viewer.html) against the built register."""
 
+import csv
 import functools
 import http.server
 import shutil
@@ -12,6 +13,8 @@ from playwright.sync_api import sync_playwright
 from counts import expected
 
 N = expected()
+with open("unresolved.csv", newline="") as f:
+    OPEN = next(csv.DictReader(f))["osm_id"]
 
 
 def serve(root):
@@ -72,16 +75,16 @@ def check_site():
                 p.locator("#q").fill("zzzz-unfindable")
                 assert "No matching" in p.locator("#hits").inner_text()
                 # Unresolved buildings invite a report with the ID prefilled.
-                p.evaluate("location.hash = 'w532155410'")
-                p.wait_for_function("location.hash === '#w532155410'")
+                p.evaluate(f"location.hash = '{OPEN}'")
+                p.wait_for_function(f"location.hash === '#{OPEN}'")
                 p.locator("#info .help a").wait_for()
-                assert "osm_id=w532155410" in p.locator("#info .help a").get_attribute("href")
+                assert "osm_id=" + OPEN in p.locator("#info .help a").get_attribute("href")
                 if p.locator("#toggle").is_visible():
                     p.locator("#toggle").click()
                 legend.nth(6).locator("input").uncheck()
                 assert not p.evaluate("map.hasLayer(groups.unknown)")
                 # Selecting a hidden category's building shows that category again.
-                p.evaluate("location.hash = 'w532155410x'; location.hash = 'w532155410'")
+                p.evaluate(f"location.hash = '{OPEN}x'; location.hash = '{OPEN}'")
                 p.wait_for_function("map.hasLayer(groups.unknown)")
                 assert legend.nth(6).locator("input").is_checked()
                 # A malformed link is ignored rather than throwing.
