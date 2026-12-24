@@ -14,15 +14,15 @@ This is a community project. It is not affiliated with or endorsed by the Univer
 
 ## Help wanted: what's left to do
 
-There are 11,637 mapped footprints. 195 are confirmed UP facilities and **1,072 are still unresolved**. You can help even if you don't write code.
+There are 11,637 mapped footprints. 195 are confirmed UP facilities and **888 are still unresolved**. You can help even if you don't write code.
 
 | # | Task | Size | Who can help |
 |---|---|---|---|
-| 1 | **Close the leads.** Each of these records has a clue but not enough evidence yet. Open [review.html](https://yowmamasita.github.io/up-diliman-maps/review.html), choose "Unresolved", then the "Conflicts or leads" filter. That filter also lists the 2 status questions from task 4. | 129 | Anyone with a browser |
+| 1 | **Close the leads.** Each of these records has a clue but not enough evidence yet. Open [review.html](https://yowmamasita.github.io/up-diliman-maps/review.html), choose "Unresolved", then the "Conflicts or leads" filter. That filter also lists the 2 status questions from task 4. | 117 | Anyone with a browser |
 | 2 | **Check the edge buildings.** These footprints sit across the campus boundary. Is each one UP, a neighbour, or neither? | 111 | Anyone |
-| 3 | **Name the big unknown buildings.** 25 unresolved footprints are 300 m² or larger, e.g. the block between Romulo Hall and the School of Economics, the block north of DOST-ASTI, and the large roofs between Pael and the BAI compound. Most have no online listing at all; a few have only weak leads. | 25 | **People on campus** (a photo of a building sign is enough) |
+| 3 | **Name the big unknown buildings.** 23 unresolved footprints are 300 m² or larger, e.g. the block between Romulo Hall and the School of Economics, the block north of DOST-ASTI, and the large roofs between Pael and the BAI compound. Most have no online listing at all; a few have only weak leads. | 23 | **People on campus** (a photo of a building sign is enough) |
 | 4 | **Settle two status questions.** Is the former CASAA site gone? Is the Citimall block in use? | 2 | People on campus |
-| 5 | **Check the held-back settlement buildings.** About 3,600 settlement footprints now count as community. Others were held back because they sit beside a school, office, research compound or housing area, or because the plan and the UP CIDS study differ. The `hold` column in [settlements.tsv](source/settlements.tsv) gives the reason for each. Pook Amorsolo is the largest group, with 267. | 678 | Researchers |
+| 5 | **Check the held-back settlement buildings.** About 3,700 settlement footprints now count as community. Others were held back because they sit beside a school, office, research compound or housing area, or because the plan and the UP CIDS study differ. The `hold` column in [settlements.tsv](source/settlements.tsv) gives the reason for each. The largest groups are Pook Arboretum (132), RIPADA (100) and Pook Amorsolo (83). | 494 | Researchers |
 | 6 | **Match the directory records.** 124 of the 315 entries in the [campus architect's directory](https://oca-upd-portal.netlify.app/buildings/upd) aren't cited by any row in `oca.tsv`, `review-pins.tsv` or `affiliations.tsv` yet. Some are demolished or planned; others have no pin, e.g. Music Annex, Engineering Library and the CVM buildings. | 124 | Anyone |
 | 7 | **Recheck two doubtful records.** The east block of Atencio-Libunao Hall `w117041548` (is it Libunao Hall Bldg 2?) and the Community Affairs Building location. | 2 | Anyone |
 | 8 | **Measure buildings on site.** Gonzalez and Vinzons need dated, dimensioned exterior drawings to check the footprints. No as-built BIM file has been found for any building. | 2+ | Architects, surveyors |

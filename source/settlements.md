@@ -1,6 +1,8 @@
 # Unresolved settlement clusters on the UP Diliman outline
 
 > **Applied on 24 December 2026.** The maintainer decided that reviewed settlement buildings count as community, and that the 2023 plan labels are enough to class Employees Village A and B and Pook Aguinaldo as housing. The result is in `source/groups.tsv` and `source/group-members.tsv`. The study below is unchanged and describes the state before that decision. The `hold` column in `source/settlements.tsv` explains each building that stays unresolved. The clusters were rebuilt with the same 6 m buffer; their numbers differ by one or two from those below.
+>
+> Pook Amorsolo followed after more research the same day. BUILD.md explains the split between the UP housing estate and the self-built units.
 
 Scope: the 4,785 footprints that buildings.csv classed `unknown` before the 2026-12-20 second pass. source/settlements.tsv lists the records still unresolved on 2026-12-20; some may have been classified since. Counts below refer to the original grouping. I grouped them by a 6 m buffer union, which gives 24 clusters of 15 or more footprints. Footprints in smaller groups were attached to a named cluster when one lay within 50 m. The per-footprint grouping is in
 `source/settlements.tsv`, with columns osm_id, community and subarea. It is an analyst grouping, not a mapped boundary. The working scripts were not kept.
