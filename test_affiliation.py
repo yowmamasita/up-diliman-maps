@@ -7,10 +7,11 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 from playwright.sync_api import sync_playwright
-from shapely import Point, from_geojson
+from shapely import Point, STRtree, from_geojson
 
-from affiliation import classes
+from affiliation import business, classes
 from counts import expected
+from geography import read
 
 N = expected()
 
@@ -51,7 +52,13 @@ def verify_files():
         "w104749030": "mixed",
         "w28843790": "site",
         "w97654154": "unknown",
-        "w542682576": "mixed",
+        # Magno Hall and Libunao Hall have directory pins. The arcade is demolished.
+        "w542682576": "up",
+        "w1303594736": "up",
+        "w117041548": "site",
+        "r11166376": "external",
+        "w306779581": "external",
+        "w1304746092": "mixed",
         "w258071796": "external",
     }.items():
         assert records[key]["category"] == cat, key
@@ -82,7 +89,32 @@ def verify_files():
             g.is_valid
             and g.distance(Point(float(r["longitude"]), float(r["latitude"]))) < 1e-6
         ), f["id"]
+    verify_businesses(records)
+    for key, name in {
+        "w542682576": "DMST Magno Hall",
+        "w1303594736": "Atencio-Libunao Hall",
+        "r11166376": "PARDEC Building · Commission on Human Rights",
+        "w1160431731": "UP Resilience Institute Building",
+    }.items():
+        assert records[key]["name"] == name, key
+    # The directory marks the arcade demolished, so no building may carry its name.
+    assert not [k for k, r in records.items() if "Arcade" in r["name"]]
     print("Verified overlays, source coverage, categories and geometry.")
+
+
+def verify_businesses(records):
+    """A mapped business inside a footprint outranks an inherited area class."""
+    assert business({"shop": "bakery"}) and business({"amenity": "cafe"})
+    assert not business({"shop": "kiosk"}) and not business({"amenity": "bench"})
+    assert not business({"disused:shop": "yes", "amenity": "cafe"})
+    features = {f.id: f for f in read()}
+    keys = [k for k, r in records.items() if r["category"] in ("community", "housing")]
+    tree = STRtree([features[k].geom for k in keys])
+    missed = {k for k in keys if business(features[k].tags)}
+    for f in features.values():
+        if f.id[0] == "n" and business(f.tags):
+            missed |= {keys[i] for i in tree.query(f.geom, predicate="intersects")}
+    assert not missed, f"Add a mixed row for {sorted(missed)}"
 
 
 def verify_browser():

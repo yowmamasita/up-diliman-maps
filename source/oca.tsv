@@ -20,7 +20,7 @@ r71327	building	UP BLDG-1979-02	NEC	NEC	Usable	1979	4		https://oca-upd-portal.ne
 w31489496	building	UPD BLDG-1988-01	College of Science Library Building (CSLB)	College of Science Library and Administration Building (CSLAB)	Usable	1988	3	0.0	https://oca-upd-portal.netlify.app/buildings/upd/db12d402-2acd-45d7-9694-d9b2654a3008
 w33782702	building	UPD BLDG-1959-04	Benton Hall	Benton Hall (College of Business Administration)	Usable	1959	1	0.0	https://oca-upd-portal.netlify.app/buildings/upd/8919bee7-9a66-43c6-9edb-0ad76ea5280a
 r536071	building	UPD BLDG-1975-08	Kalayaan Residence Hall	Kalayaan Residence Hall	Usable	1975	3		https://oca-upd-portal.netlify.app/buildings/upd/bc8375c1-0fdd-49ac-8c94-0eeb27acc5b5
-w37022557	building	UPD BLDG-1962-02	Yakal Residence Hall	Yakal Residence Hall	Usable	1962	2	0.0	https://oca-upd-portal.netlify.app/buildings/upd/b809c227-5f71-447c-8f4b-80e8c2c5cb69
+w37022557	wing	UPD BLDG-1962-02	Yakal Residence Hall	Yakal Residence Hall	Usable	1962	2	0.0	https://oca-upd-portal.netlify.app/buildings/upd/b809c227-5f71-447c-8f4b-80e8c2c5cb69
 w40622884	building	UPD BLDG-1965-03	Ipil Residence Hall	Ipil Residence Hall	Usable	1965	2	0.0	https://oca-upd-portal.netlify.app/buildings/upd/fb59b62a-74c7-4d56-a445-9107256c013a
 w40670690	building	UPD BLDG-1999-01	Architecture Building 1	Architecture Building 1	Usable	1999	2	0.0	https://oca-upd-portal.netlify.app/buildings/upd/fd627a07-174e-44f0-974d-537105748f4e
 w40671090	building	UPD BLDG-1991-07	Math Main Building	Institute of Mathematics Building 1	Usable	1991	3	0.0	https://oca-upd-portal.netlify.app/buildings/upd/2f15b9c6-5df7-4cbd-ba5b-f7e82e37c0a1
@@ -61,7 +61,7 @@ w117163456	building	UPD BLDG-1995-05	CHE Gusali 2 Building	CHE Gusali 2 Building
 w117163464	building	UPD BLDG-1995-01	Math Annex Building	Institute of Mathematics Building 2	Usable	1995	2	0.0	https://oca-upd-portal.netlify.app/buildings/upd/de018316-0b2f-42f8-be8d-3058d296a33c
 w117163465	building	UPD BLDG-2017-09	DMMME Building	Department of Mining, Metallurgical, & Materials Engineering Building	Usable	2017	3	0.0	https://oca-upd-portal.netlify.app/buildings/upd/71f2a121-09d1-40fa-9981-0a4f4d1c2caf
 w117163471	building	UPS BLDG-1958-08	Executive House	President's House	Usable	1958		0.0	https://oca-upd-portal.netlify.app/buildings/ups/cfb77d8a-35a8-4e72-be4d-60d689752400
-w117164671	building	UPD BLDG-2006-01	OUR Building	OUR Building	Usable	2006	3	0.0	https://oca-upd-portal.netlify.app/buildings/upd/204258c7-7db6-4c08-a7d9-dff945211104
+w117164671	wing	UPD BLDG-2006-01	OUR Building	OUR Building	Usable	2006	3	0.0	https://oca-upd-portal.netlify.app/buildings/upd/204258c7-7db6-4c08-a7d9-dff945211104
 w117164673	building	UPD BLDG-2005-02	G. Lim Art Museum	G. Lim Art Museum	Usable	2005	2	0.0	https://oca-upd-portal.netlify.app/buildings/upd/e1f1611d-2ad0-4488-a12a-e1fadc6ac8c2
 w117164675	candidate	UPD BLDG-1974-04	UPD Police Barracks	UPD Police Barracks	Usable	1974	1	0.0	https://oca-upd-portal.netlify.app/buildings/upd/091ab5b3-878a-40dd-9f9c-1a6c6d878d1b
 w117164675	candidate	UPD BLDG-1971-02	UP Diliman Police Headquarter (UPDPHQ)	UP Diliman Police Headquarter	Usable	1971	1	26.7	https://oca-upd-portal.netlify.app/buildings/upd/506f681b-3fd4-411c-b90f-68c19ed1b5d8
@@ -189,3 +189,11 @@ w258090305	building	UPLB BLDG-02	Veterinary Medicine Animal Surgical Laboratory 
 w128739161	candidate	UPD BLDG-2005-01	Law Center Administrative Office and Motor pool Building	Law Center Administrative Office and Motor pool Building	Usable	2005	2	0.0	https://oca-upd-portal.netlify.app/buildings/upd/f1f048a0-8d33-4382-91be-ac1f9e95aa0e
 w258071367	candidate	UPD BLDG-1975-03	Solidor Hall	—	Usable	1975		0.0	https://oca-upd-portal.netlify.app/buildings/upd/3c178c07-f99a-4c1a-9898-541f60005bdf
 w1380598360	candidate	UPD BLDG-2018-08	CHK Tennis Court and Clubhouse	—	Usable	2018		9.6	https://oca-upd-portal.netlify.app/buildings/upd/bd8f43c6-3162-4a2e-a341-5c4a80937a45
+w542682576	building	UPD BLDG-2020-06	DMST Magno Hall	Joe Mag Canteen	Usable	2021	1	0.0	https://oca-upd-portal.netlify.app/buildings/upd/0ea1ed34-c15b-45a2-88de-09c24e9c77d3
+w1303594736	building	OTHER BLDG-2023-1	Libunao Hall Bldg 1	Libunao Hall	Usable	2023	1	0.0	https://oca-upd-portal.netlify.app/buildings/upd/f2ad62b0-b8de-458f-a294-0f3f2c41ccc7
+w97654153	candidate	UPD BLDG-1956-02	Vinzons Hall (Renovation)	Student Union Building	Usable	1956	1		https://oca-upd-portal.netlify.app/buildings/upd/08a99c88-c8ab-4b81-910d-8019f3f2e6dd
+w97654150	candidate	UPD BLDG-2016-01	FLCD-CDC Building 1 with Bridgeway	FLCD-CDC Building 1 with Bridgeway	Usable	2016	3		https://oca-upd-portal.netlify.app/buildings/upd/bead7568-b8e9-426f-a33f-468e42d5f440
+w97654150	candidate	UPD BLDG-2016-02	FLCD-CDC Building 2	FLCD-CDC Building 2	Usable	2016	3		https://oca-upd-portal.netlify.app/buildings/upd/6d022d25-5825-4b2a-80fc-234a8badb37a
+w393078054	wing	UPD BLDG-2013-10	UPIS High School Administration Building	UPIS High School Administration Building	Usable	2013	2	0.0	https://oca-upd-portal.netlify.app/buildings/upd/539509b0-57f3-49cb-a2b9-3c179d5b3d02
+w37022557	wing	UPD BLDG-1978-08	Yakal Residence Hall Extension Building	Yakal Residence Hall	Usable	1978	3	0.0	https://oca-upd-portal.netlify.app/buildings/upd/e82887e8-caef-4936-a674-6567a6a3fe9c
+w117164671	wing	UPD BLDG-2006-02	Office of Admission Building (UP System)	Office of Admission Building (UP System)	Usable	2006	2	0.0	https://oca-upd-portal.netlify.app/buildings/ups/cc575b38-5a4c-4f11-980d-bb32fe3d10f6

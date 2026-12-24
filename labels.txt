@@ -56,7 +56,7 @@ w80346519|University Hotel|16
 w93885874|Balay Kalinaw|14
 w126749526|Risen Lord|13
 w1303840686|DiliMall|14
-w117041548|Arcade|13
+w1303594736|Libunao/Hall|12
 w126483904|International/Center|14
 w97654139|Asian/Center|13
 r5919077|Resilience/Institute|12

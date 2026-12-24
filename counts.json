@@ -1,13 +1,13 @@
 {
   "footprints": 11644,
   "categories": {
-    "community": 5938,
-    "external": 173,
-    "housing": 370,
-    "mixed": 131,
-    "site": 117,
+    "community": 5876,
+    "external": 175,
+    "housing": 345,
+    "mixed": 213,
+    "site": 118,
     "unknown": 4722,
-    "up": 193
+    "up": 195
   },
   "review_rows": 5229,
   "unresolved": 4722,
@@ -29,6 +29,6 @@
   },
   "lead_scope": 170,
   "largest_grid_cell": 547,
-  "up_facilities": 193,
-  "facility_edges": 2318
+  "up_facilities": 195,
+  "facility_edges": 2326
 }

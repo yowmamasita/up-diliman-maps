@@ -56,7 +56,43 @@ REVIEWED_NAMES = {
     "w46918499",
     "w1419952516",
     "w183246492",
+    "w542682576",
+    "w1303594736",
+    "w117041548",
+    "w126381534",
+    "w1103969458",
+    "w1160431731",
 }
+
+# Business tags that make a footprint shared use when they lie inside it.
+# Freestanding kiosks and vacant shops do not describe the building.
+BUSINESS_AMENITIES = {
+    "bank",
+    "bar",
+    "cafe",
+    "clinic",
+    "dentist",
+    "doctors",
+    "fast_food",
+    "food_court",
+    "internet_cafe",
+    "karaoke_box",
+    "marketplace",
+    "pharmacy",
+    "restaurant",
+    "veterinary",
+}
+
+
+def business(tags):
+    if any(t.startswith(("disused", "abandoned", "demolished", "was:")) for t in tags):
+        return False
+    return (
+        tags.get("shop", "no") not in {"no", "vacant", "kiosk"}
+        or tags.get("amenity") in BUSINESS_AMENITIES
+        or "craft" in tags
+        or tags.get("office") in {"company", "coworking", "insurance"}
+    )
 
 
 def classify(fs):
