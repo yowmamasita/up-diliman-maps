@@ -122,9 +122,11 @@ def verify_groups(records):
     tree = STRtree([f.geom for f in keys])
     for site in features:
         rule = rules.get(site.id)
-        if site.tags.get("building") or not rule or rule["category"] == "community":
+        if site.tags.get("building") or not rule:
             continue
         for i in tree.query(site.geom, predicate="intersects"):
+            if records[keys[i].id]["category"] == rule["category"]:
+                continue
             shared = keys[i].geom.intersection(site.geom).area / keys[i].geom.area
             assert shared < 0.02, (keys[i].id, site.id, shared)
     # A mapped area added later takes over from the group without an error.
