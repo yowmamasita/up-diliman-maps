@@ -11,6 +11,7 @@ from shapely import Point, STRtree, from_geojson
 
 from affiliation import DUPLICATES, business, classes, classify, read_groups
 from counts import expected
+from facilities import read_table
 from geography import Feature, read
 
 N = expected()
@@ -37,6 +38,9 @@ def verify_files():
     with Path("buildings.csv").open() as fp:
         rows = list(csv.DictReader(fp))
     records = {r["osm_id"]: r for r in rows}
+    table = {r["osm_id"]: r for r in read_table("affiliations")}
+    for k in table.keys() & records.keys():
+        assert records[k]["category"] == table[k]["category"], k
     assert len(rows) == len(records) == N["footprints"]
     assert not DUPLICATES.keys() & records.keys()
     assert set(DUPLICATES.values()) <= records.keys()
@@ -63,12 +67,12 @@ def verify_files():
         "w1304746092": "mixed",
         "w258071796": "external",
     }.items():
-        # A building pinned as unresolved is open to anyone's evidence.
-        if cat == "unknown" and records[key]["match"] == "building":
-            continue
+        # The evidence table decides for a building that has its own row.
+        if key in table:
+            cat = table[key]["category"]
         assert records[key]["category"] == cat, (
-            f"{key} is {records[key]['category']}, but this test expects {cat}. "
-            "If new evidence changed it, update the expected category here too."
+            f"{key} is {records[key]['category']}, but should be {cat}. "
+            "The build no longer follows the evidence for it."
         )
     assert {r["category"] for r in rows} == classes.keys()
     assert Counter(r["category"] for r in rows) == N["categories"]
@@ -107,6 +111,9 @@ def verify_files():
         # OSM still names both Libunao blocks after the demolished arcade.
         "w117041548": "Atencio-Libunao Hall complex · east block",
     }.items():
+        # The reviewed name replaces the map's, and follows later edits to the row.
+        if key in table:
+            name = table[key]["site_name"]
         assert records[key]["name"] == name, key
     print("Verified overlays, source coverage, categories and geometry.")
 

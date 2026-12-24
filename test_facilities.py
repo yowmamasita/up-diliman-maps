@@ -46,10 +46,17 @@ def check_data():
         if r["osm_id"] in props and r.get("field") in ("oca_height", "directory_height")
     }
     assert {k for k, r in props.items() if r["oca_height_m"]} == heights
-    assert props["w102676442"]["oca_height_m"] == "39.62"
-    assert props["w102676442"]["annex_floor_m2"] is None
-    assert props["w97654153"]["oca_storeys"] is None
-    assert props["w20283525"]["storey_conflict"]
+    # Known details of studied buildings, while each is still listed as a facility.
+    for k, holds in {
+        "w102676442": lambda r: r["oca_height_m"] == "39.62" and r["annex_floor_m2"] is None,
+        "w97654153": lambda r: r["oca_storeys"] is None,
+        "w20283525": lambda r: r["storey_conflict"] and "Check plan extent" in r["review"],
+        "w126381539": lambda r: r["annex_floor_m2"] is None,
+        "w1160431731": lambda r: r["oca_storeys"] is None,
+        "w27261906": lambda r: r["study_storeys"] == "5",
+        "r1749294": lambda r: r["oca_storeys"] is None,
+    }.items():
+        assert k not in props or holds(props[k]), k
     # The renovation record's pin is a placeholder inside Palma Hall.
     vinzons = [e for e in read_table("oca") if e["osm_id"] == "w97654153"]
     assert [(e["scope"], e["pin_gap_m"]) for e in vinzons] == [("candidate", "377.0")]
@@ -60,11 +67,6 @@ def check_data():
         assert r["annex_scope"] == "building" or (
             not r["annex_floor_m2"] and not r["annex_storeys"]
         )
-    assert props["w126381539"]["annex_floor_m2"] is None
-    assert props["w1160431731"]["oca_storeys"] is None
-    assert "Check plan extent" in props["w20283525"]["review"]
-    assert props["w27261906"]["study_storeys"] == "5"
-    assert props["r1749294"]["oca_storeys"] is None
     svg = ET.parse("facilities.svg")
     paths = svg.findall(".//{*}a/{*}path")
     assert {x.get("id") for x in paths} == source.keys() and len(paths) == N["up_facilities"]

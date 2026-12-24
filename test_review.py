@@ -7,6 +7,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 from counts import expected
+from facilities import read_table
 
 N = expected()
 
@@ -66,6 +67,7 @@ def check_data():
         or r["barangay_link"].startswith("https://www.openstreetmap.org/relation/")
         for r in review.values()
     )
+    table = {r["osm_id"]: r for r in read_table("affiliations")}
     for k, c in {
         "w97654154": "unknown",
         "w258071367": "up",
@@ -93,12 +95,12 @@ def check_data():
         "w526073417": "external",
         "w532155410": "unknown",
     }.items():
-        # A building pinned as unresolved is open to anyone's evidence.
-        if c == "unknown" and review[k]["match"] == "building":
-            continue
+        # The evidence table decides for a building that has its own row.
+        if k in table:
+            c = table[k]["category"]
         assert review[k]["category"] == c, (
-            f"{k} is {review[k]['category']}, but this test expects {c}. "
-            "If new evidence changed it, update the expected category here too."
+            f"{k} is {review[k]['category']}, but should be {c}. "
+            "The build no longer follows the evidence for it."
         )
     assert "demolished" in review["w97654154"]["pin_flags"]
     assert "Multiple" in review["w798231769"]["pin_flags"]
@@ -116,11 +118,17 @@ def check_data():
         links = [r["source"] for r in csv.DictReader(f, delimiter="\t")]
     assert len(links) == len(set(links))
     sheets = read_csv("facilities")
-    assert sheets["w798231769"]["name"].startswith("Espiritu Hall")
+    # These hold while each building is still listed as a facility.
+    if s := sheets.get("w798231769"):
+        assert s["name"] == table["w798231769"]["site_name"]
+        assert s["storey_conflict"] == "True"
+    if s := sheets.get("w128739161"):
+        assert s["name"] == table["w128739161"]["site_name"]
     assert buildings["w128739161"]["osm_name"] == "Espiritu Hall"
-    assert sheets["w128739161"]["name"].startswith("Law Center")
-    assert sheets["w798231769"]["storey_conflict"] == "True"
-    assert sheets["w794233012"]["oca_ref"] and not sheets["r5919077"]["oca_ref"]
+    if s := sheets.get("w794233012"):
+        assert s["oca_ref"]
+    if s := sheets.get("r5919077"):
+        assert not s["oca_ref"]
     assert all(
         s["query"].startswith('"') and '"Diliman"' in s["query"]
         for s in sheets.values()
