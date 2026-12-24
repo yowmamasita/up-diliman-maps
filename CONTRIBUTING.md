@@ -22,6 +22,8 @@ The imagery viewer, review page and facility sheets have the same link.
 
 That one row is the whole contribution. You don't need to run anything, and you don't need to edit any other file. The automatic check tells you the line and the problem if something is wrong, and lists the totals your change moved.
 
+![The explorer with a building selected and its new table row ready to copy](docs/row-builder.png)
+
 ## Option C: work on your own machine
 
 Use this for several buildings at once. The helper needs only Python 3 and handles the tabs for you:
@@ -70,7 +72,7 @@ Keep build scripts offline and reproducible. Add a regression test for each bug 
 
 ## For maintainers
 
-- The pull request's **Building totals** summary shows what moved. Check that it matches the claim.
+- The pull request's **Building totals** summary shows what moved. Check that it matches the claim. It is the only check on totals: CI accepts whatever the evidence produces, and warns when more than 25 buildings change category at once.
 - To apply an issue, run `contribute.py add` with the reporter's evidence and put `Closes #123` in the pull request.
 - `counts.json` can lag behind merged evidence without breaking anything. Refresh it now and then with `build.py`, then `counts.py --write`. A changed `footprints` total always fails, because evidence can't move it.
 - A name in OpenStreetMap is shown before `site_name`. To show the reviewed name instead, add the ID to `REVIEWED_NAMES` in `affiliation.py`.

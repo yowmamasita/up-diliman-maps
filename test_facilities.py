@@ -29,13 +29,16 @@ def check_data():
     props = {f["id"]: f["properties"] for f in result}
     assert len(source) == len(rows) == len(result) == len(props) == N["up_facilities"]
     assert {r["osm_id"] for r in rows} == source.keys() == props.keys()
+    # Studies stay in their tables when a building stops being a facility.
     assert {k for k, r in props.items() if r["revit_study"]} == {
         "w40671090",
         "w117164671",
         "w28756784",
-    }
+    } & props.keys()
+    measured = [r for r in read_table("surveys") if r["osm_id"] in props]
+    lidar = {r["osm_id"] for r in measured if r["field"] == "lidar_model_height"}
     assert not any(r["bim_file_verified"] for r in props.values())
-    assert sum(bool(r["lidar_model_m"]) for r in props.values()) == 15
+    assert sum(bool(r["lidar_model_m"]) for r in props.values()) == len(lidar) > 0
     assert sum(bool(r["oca_height_m"]) for r in props.values()) == 2
     assert props["w102676442"]["oca_height_m"] == "39.62"
     assert props["w102676442"]["annex_floor_m2"] is None
@@ -45,7 +48,7 @@ def check_data():
     vinzons = [e for e in read_table("oca") if e["osm_id"] == "w97654153"]
     assert [(e["scope"], e["pin_gap_m"]) for e in vinzons] == [("candidate", "377.0")]
     for entry in read_table("oca"):
-        if entry["scope"] != "building":
+        if entry["scope"] != "building" and entry["osm_id"] in props:
             assert props[entry["osm_id"]]["oca_storeys"] is None
     for r in props.values():
         assert r["annex_scope"] == "building" or (

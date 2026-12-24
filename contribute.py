@@ -29,10 +29,12 @@ def parse(text, path, problems):
     start = reader.line_num + 1
     for cells in reader:
         line, start = start, reader.line_num + 1
+        if not cells:  # The build ignores blank lines too.
+            continue
         if len(cells) != len(header):
             problems.append(
                 f"{path} line {line}: found {len(cells)} columns, expected {len(header)} "
-                f"({', '.join(header)}). Separate them with tabs, not spaces, and remove blank lines."
+                f"({', '.join(header)}). Separate them with tabs, not spaces."
             )
         else:
             rows.append((line, dict(zip(header, cells))))
@@ -101,6 +103,30 @@ def check_facilities(rows, root=Path("source")):
     return problems
 
 
+def check_groups(root=Path("source")):
+    """Problems in the reviewed building groups, where the dataset has them."""
+    problems = []
+    if not (root / "groups.tsv").exists():
+        return problems
+    path = root / "groups.tsv"
+    header, rows = parse(path.read_text(), path, problems)
+    key = header[0]
+    names = {r[key] for _, r in rows}
+    for line, r in rows:
+        if r["category"] not in CATEGORIES:
+            problems.append(f"{path} line {line}: category is '{r['category']}'.")
+    path = root / "group-members.tsv"
+    _, members = parse(path.read_text(), path, problems)
+    seen = set()
+    for line, r in members:
+        if r["group"] not in names:
+            problems.append(f"{path} line {line}: there is no group '{r['group']}'.")
+        if r["osm_id"] in seen:
+            problems.append(f"{path} line {line} ({r['osm_id']}): this ID appears twice.")
+        seen.add(r["osm_id"])
+    return problems
+
+
 def snapshot():
     """Mapped shapes by ID, or None when the map libraries are not installed."""
     try:
@@ -141,6 +167,7 @@ def check(text=None):
     """Check every table. Returns the problems and whether IDs were checked."""
     problems, rows = check_table(Path(TABLE).read_text() if text is None else text)
     problems += check_facilities(rows)
+    problems += check_groups()
     found = snapshot()
     if found:
         problems += check_places(rows, *found)

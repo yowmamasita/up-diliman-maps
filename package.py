@@ -176,6 +176,7 @@ files = [
             "test_site.py",
             "site/index.html",
             "docs/map-preview.jpg",
+            "docs/row-builder.png",
             "README.md",
             "CONTRIBUTING.md",
             "LICENSE",

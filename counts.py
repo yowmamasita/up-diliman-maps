@@ -17,6 +17,8 @@ from pathlib import Path
 
 # Evidence only relabels buildings. A move here means the map changed.
 FIXED = ("footprints",)
+# One building moves a total by one. An area row can move hundreds at once.
+LARGE = 25
 
 
 def rows(name):
@@ -82,6 +84,10 @@ def ci(old, now, published=None):
         lines += ["", "This is a report, not an error. You don't need to update counts.json."]
     else:
         lines.append("No totals moved.")
+    if any(abs(b - a) > LARGE for k, a, b in moved if k.startswith("categories")):
+        note = "Large change: an area row may be relabelling many buildings. Review it closely."
+        lines += ["", f"**{note}**"]
+        print(f"::warning::{note}")
     report = "\n".join(lines) + "\n"
     print(report)
     if summary := os.environ.get("GITHUB_STEP_SUMMARY"):

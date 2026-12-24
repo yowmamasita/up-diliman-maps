@@ -54,7 +54,7 @@ uv venv --python 3.12
 uv pip install -r requirements.txt
 .venv/bin/python -m playwright install chromium
 .venv/bin/python build.py          # about 30 seconds; writes the map, explorer, review and atlas
-.venv/bin/python counts.py --ci    # lists the totals your change moved and updates counts.json
+.venv/bin/python counts.py --ci    # lists the totals your change moved; no need to commit counts.json
 .venv/bin/python audit.py
 .venv/bin/python test_contribute.py && .venv/bin/python test_affiliation.py && .venv/bin/python test_facilities.py && .venv/bin/python test_review.py && .venv/bin/python test_site.py
 ```

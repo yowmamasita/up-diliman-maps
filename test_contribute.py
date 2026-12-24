@@ -27,7 +27,6 @@ def check_messages():
     assert contribute.check_table(HEAD + GOOD)[0] == []
     for row, message in {
         "w1 site Shed https://upd.edu.ph/ Inside.\n": "Separate them with tabs",
-        "\n": "remove blank lines",
         GOOD + GOOD: "already has a row on line 2",
         GOOD.replace("w1", "n1"): "must look like",
         GOOD.replace("site", "UP"): "category is 'UP'",
@@ -39,6 +38,7 @@ def check_messages():
     }.items():
         found = contribute.check_table(HEAD + row)[0]
         assert len(found) == 1 and message in found[0] and "line" in found[0], (row, found)
+    assert contribute.check_table(HEAD + GOOD + "\n\n")[0] == []
     assert "header must be" in contribute.check_table("id\tname\n")[0][0]
     # Facility detail rows need a building in the main table.
     rows = contribute.check_table(Path(contribute.TABLE).read_text())[1]
@@ -91,7 +91,8 @@ def check_totals():
     now = counts.measure()
     old = json.loads(json.dumps(now))
     old["categories"]["unknown"] += 1
-    del old["categories"]["up"]
+    old["categories"]["up"] -= 1
+    old["states"].pop("Boundary check")
     here = os.getcwd()
     with tempfile.TemporaryDirectory() as root:
         os.chdir(root)
@@ -101,7 +102,13 @@ def check_totals():
                 counts.ci(old, now)
                 assert json.loads(Path("counts.json").read_text()) == now
                 assert "| categories: unknown |" in Path("summary.md").read_text()
+                assert "| states: Boundary check | 0 |" in Path("summary.md").read_text()
                 assert "categories: up" in Path("summary.md").read_text()
+                assert "Large change" not in Path("summary.md").read_text()
+                big = json.loads(json.dumps(now))
+                big["categories"]["unknown"] += counts.LARGE + 1
+                counts.ci(big, now)
+                assert "Large change" in Path("summary.md").read_text()
                 # With the live totals, only this change is listed.
                 Path("summary.md").unlink()
                 counts.ci(old, now, now)
@@ -143,7 +150,6 @@ def check_pages():
         browser = pw.chromium.launch()
         for width in [1400, 768, 320]:
             context = browser.new_context(viewport={"width": width, "height": 800})
-            context.grant_permissions(["clipboard-read", "clipboard-write"])
             p = context.new_page()
             errors = []
             p.on("pageerror", lambda e, sink=errors: sink.append(str(e)))
@@ -170,8 +176,9 @@ def check_pages():
             p.locator("#editor button").click()
             assert "end of the table" in p.locator("#where").inner_text()
             p.locator("#copy").click()
-            p.wait_for_function("document.querySelector('#copy').textContent==='Copied'")
-            row = p.evaluate("navigator.clipboard.readText()")
+            # Without clipboard access the row is selected for copying by hand.
+            p.wait_for_function("document.querySelector('#copy').textContent!=='Copy row'")
+            row = p.locator("#row").input_value()
             assert next(csv.reader([row], delimiter="\t")) == [
                 unknown, "site", 'The "Annex" shed', "https://upd.edu.ph/", "The sign names it.",
             ]
