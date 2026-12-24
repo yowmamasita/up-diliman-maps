@@ -106,14 +106,19 @@ def verify_businesses(records):
     """A mapped business inside a footprint outranks an inherited area class."""
     assert business({"shop": "bakery"}) and business({"amenity": "cafe"})
     assert not business({"shop": "kiosk"}) and not business({"amenity": "bench"})
-    assert not business({"disused:shop": "yes", "amenity": "cafe"})
+    assert business({"disused:amenity": "fast_food", "amenity": "restaurant"})
+    assert not business({"disused:amenity": "fast_food"})
+    assert not business({"disused": "yes", "amenity": "cafe"})
+    assert not business({"shop": "kiosk", "amenity": "fast_food"})
+    assert not business({"shop": "vacant", "amenity": "cafe"})
+    assert not business({"craft": "no"}) and not business({"tourism": "hostel"})
     features = {f.id: f for f in read()}
     keys = [k for k, r in records.items() if r["category"] in ("community", "housing")]
     tree = STRtree([features[k].geom for k in keys])
     missed = {k for k in keys if business(features[k].tags)}
     for f in features.values():
         if f.id[0] == "n" and business(f.tags):
-            missed |= {keys[i] for i in tree.query(f.geom, predicate="intersects")}
+            missed |= {keys[i] for i in tree.query(f.geom, predicate="within")}
     assert not missed, f"Add a mixed row for {sorted(missed)}"
 
 

@@ -41,6 +41,9 @@ def check_data():
     assert props["w102676442"]["annex_floor_m2"] is None
     assert props["w97654153"]["oca_storeys"] is None
     assert props["w20283525"]["storey_conflict"]
+    # The renovation record's pin is a placeholder inside Palma Hall.
+    vinzons = [e for e in read_table("oca") if e["osm_id"] == "w97654153"]
+    assert [(e["scope"], e["pin_gap_m"]) for e in vinzons] == [("candidate", "377.0")]
     for entry in read_table("oca"):
         if entry["scope"] != "building":
             assert props[entry["osm_id"]]["oca_storeys"] is None

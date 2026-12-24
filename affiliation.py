@@ -66,6 +66,7 @@ REVIEWED_NAMES = {
 
 # Business tags that make a footprint shared use when they lie inside it.
 # Freestanding kiosks and vacant shops do not describe the building.
+# Boarding houses tagged as hostels stay residential.
 BUSINESS_AMENITIES = {
     "bank",
     "bar",
@@ -85,12 +86,14 @@ BUSINESS_AMENITIES = {
 
 
 def business(tags):
-    if any(t.startswith(("disused", "abandoned", "demolished", "was:")) for t in tags):
+    # Prefixed history such as disused:amenity says nothing about current use.
+    if tags.get("shop") in {"vacant", "kiosk"} or tags.get("disused") == "yes":
         return False
     return (
-        tags.get("shop", "no") not in {"no", "vacant", "kiosk"}
+        tags.get("shop", "no") != "no"
         or tags.get("amenity") in BUSINESS_AMENITIES
-        or "craft" in tags
+        or tags.get("craft", "no") != "no"
+        or tags.get("leisure") == "fitness_centre"
         or tags.get("office") in {"company", "coworking", "insurance"}
     )
 
