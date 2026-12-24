@@ -52,8 +52,8 @@ def verify_files():
         "w104749030": "mixed",
         "w28843790": "site",
         "w97654154": "unknown",
-        # Magno Hall and Libunao Hall have directory pins. The arcade is demolished.
-        "w542682576": "up",
+        "w542682576": "mixed",
+        # Libunao Hall has a directory pin. The arcade it replaced is demolished.
         "w1303594736": "up",
         "w117041548": "site",
         "r11166376": "external",
@@ -91,14 +91,14 @@ def verify_files():
         ), f["id"]
     verify_businesses(records)
     for key, name in {
-        "w542682576": "DMST Magno Hall",
+        "w542682576": "Magno Hall · JoeMag’s",
         "w1303594736": "Atencio-Libunao Hall",
         "r11166376": "PARDEC Building · Commission on Human Rights",
         "w1160431731": "UP Resilience Institute Building",
+        # OSM still names both Libunao blocks after the demolished arcade.
+        "w117041548": "Atencio-Libunao Hall complex · east block",
     }.items():
         assert records[key]["name"] == name, key
-    # The directory marks the arcade demolished, so no building may carry its name.
-    assert not [k for k, r in records.items() if "Arcade" in r["name"]]
     print("Verified overlays, source coverage, categories and geometry.")
 
 

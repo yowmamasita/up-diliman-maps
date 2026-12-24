@@ -14,7 +14,7 @@ This is a community project. It is not affiliated with or endorsed by the Univer
 
 ## Help wanted: what's left to do
 
-There are 11,644 mapped footprints. 195 are confirmed UP facilities and **4,722 are still unresolved**. You can help even if you don't write code.
+There are 11,644 mapped footprints. 194 are confirmed UP facilities and **4,722 are still unresolved**. You can help even if you don't write code.
 
 | # | Task | Size | Who can help |
 |---|---|---|---|
@@ -23,7 +23,7 @@ There are 11,644 mapped footprints. 195 are confirmed UP facilities and **4,722 
 | 3 | **Name the big unknown buildings.** 33 unresolved footprints are 300 m² or larger, e.g. the block between Romulo Hall and the School of Economics, the block north of DOST-ASTI, and the large roofs between Pael and the BAI compound. Most have no online listing at all; a few have only weak leads. | 33 | **People on campus** (a photo of a building sign is enough) |
 | 4 | **Settle two status questions.** Is the former CASAA site gone? Is the Citimall block in use? | 2 | People on campus |
 | 5 | **Review the settlement grouping.** About 4,300 unresolved footprints fall inside informal settlements ([study](source/settlements.md)). They need a reviewed ID list before they can be classed as community. | 4,300 | Researchers |
-| 6 | **Match the directory records.** 124 of the 315 entries in the [campus architect's directory](https://oca-upd-portal.netlify.app/buildings/upd) aren't linked to a footprint yet. Some are demolished or planned; others have no pin, e.g. Music Annex, Engineering Library and the CVM buildings. | 124 | Anyone |
+| 6 | **Match the directory records.** 124 of the 315 entries in the [campus architect's directory](https://oca-upd-portal.netlify.app/buildings/upd) aren't cited by any row in `oca.tsv`, `review-pins.tsv` or `affiliations.tsv` yet. Some are demolished or planned; others have no pin, e.g. Music Annex, Engineering Library and the CVM buildings. | 124 | Anyone |
 | 7 | **Recheck three doubtful records.** The east block of Atencio-Libunao Hall `w117041548` (is it Libunao Hall Bldg 2?), the Community Affairs Building location, and Village A `w140796247`. | 3 | Anyone |
 | 8 | **Measure buildings on site.** Gonzalez and Vinzons need dated, dimensioned exterior drawings to check the footprints. No as-built BIM file has been found for any building. | 2+ | Architects, surveyors |
 | 9 | **Fix OpenStreetMap upstream.** Add names you know first-hand to [OSM](https://www.openstreetmap.org/relation/20670730), then refresh the snapshot. | ongoing | OSM mappers |
