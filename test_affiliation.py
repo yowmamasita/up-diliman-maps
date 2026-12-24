@@ -197,7 +197,12 @@ def verify_businesses(records):
     assert not business({"shop": "closed"}) and not business({"craft": "vacant"})
     assert not business({"craft": "no"}) and not business({"tourism": "hostel"})
     features = {f.id: f for f in read()}
-    keys = [k for k, r in records.items() if r["category"] in ("community", "housing")]
+    # A building's own row is a decision about it, so only inherited classes count.
+    keys = [
+        k
+        for k, r in records.items()
+        if r["category"] in ("community", "housing") and r["match"] != "building"
+    ]
     tree = STRtree([features[k].geom for k in keys])
     missed = {k for k in keys if business(features[k].tags)}
     for f in features.values():
