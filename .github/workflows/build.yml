@@ -25,7 +25,10 @@ jobs:
       - name: Build
         run: .venv/bin/python build.py
       - name: Report moved totals
-        run: .venv/bin/python counts.py --ci
+        # Compare with the live site so a pull request sees only its own changes.
+        run: |
+          curl -fsSL --max-time 20 -o live-counts.json https://yowmamasita.github.io/up-diliman-maps/counts.json || true
+          .venv/bin/python counts.py --ci live-counts.json
       - name: Test
         run: |
           .venv/bin/python audit.py
@@ -40,7 +43,7 @@ jobs:
         if: github.event_name != 'pull_request'
         run: |
           mkdir _site
-          cp *.html *.csv *.geojson *.svg *.dxf *.pdf *.png *.pgw *.prj *.aux.xml layers.json layers.js BUILD.md _site/
+          cp *.html *.csv *.geojson *.svg *.dxf *.pdf *.png *.pgw *.prj *.aux.xml layers.json layers.js counts.json BUILD.md _site/
           rm _site/*.template.html
           cp buildings.html _site/index.html
           cp -r source _site/source

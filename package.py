@@ -171,6 +171,7 @@ files = [
             "counts.py",
             "contribute.py",
             "test_contribute.py",
+            ".github/ISSUE_TEMPLATE/identify-building.yml",
             "counts.json",
             "test_site.py",
             "site/index.html",

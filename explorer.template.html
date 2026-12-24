@@ -20,7 +20,7 @@ nav{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;margin:12px 0}
 #tools{position:absolute;top:12px;right:12px;display:flex;gap:5px}
 #tools button{min-width:36px;font-weight:600;box-shadow:0 1px 5px #0001}
 #credit{position:absolute;bottom:0;right:0;font-size:11px;background:#fffef9ed;padding:4px 8px}
-#help{background:#fff7e0;border:1px solid #ecd48a;border-radius:6px;padding:10px;margin:0 0 14px;font-size:14px}#help p{margin:0 0 8px}#help label{display:block;margin-top:8px}#help select,#help textarea{font:inherit;width:100%;margin:4px 0;padding:7px;border:1px solid #c8d1c9;border-radius:6px;background:#fffef9;color:inherit}#help textarea{height:76px;font-size:12px}#help label input{margin:4px 0}#help summary{cursor:pointer}
+#help{background:#fff7e0;border:1px solid #ecd48a;border-radius:6px;padding:10px;margin:0 0 14px;font-size:14px}#help p{margin:0 0 8px}#help label{display:block;margin-top:8px}#help select,#help textarea{font:inherit;width:100%;margin:4px 0;padding:7px;border:1px solid #c8d1c9;border-radius:6px;background:#fffef9;color:inherit}#help textarea{height:76px;font-size:12px}#help label input{margin:4px 0}#help summary{cursor:pointer}#help button{margin:8px 0}
 #count{font-size:13px;display:block;margin-bottom:8px}
 @media(max-width:800px){main{display:flex;flex-direction:column;height:auto}#frame{order:-1;height:46dvh;position:sticky;top:0;z-index:2;border-bottom:1px solid #d5dad3}aside{padding:16px;overflow:visible;border:none}h1{font-size:24px}#tools{top:6px;right:6px}#tools button{font-size:13px;padding:6px}#results{max-height:140px}input{font-size:16px}}
 </style></head>
@@ -33,7 +33,7 @@ nav{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;margin:12px 0}
 <p><b id="ask"></b> <a id="report" target="_blank" rel="noopener">Tell us in a short form ↗</a></p>
 <details><summary>Or edit the data yourself</summary>
 <form id="editor">
-<label>Category<select id="rowCategory"></select></label>
+<label>Category<select id="rowCategory" required><option value="">Choose one</option></select></label>
 <label>Name or short description<input id="rowName" required></label>
 <label>Link to the evidence<input id="rowSource" required pattern="osm|https://.+" title="An https:// link, or osm" placeholder="https://"></label>
 <label>What the evidence shows<input id="rowBasis" required></label>
@@ -86,11 +86,15 @@ function offerHelp(id){
  const [,name,cat,m,ref]=byID.get(id),[site,basis,url]=notes[ref],own=m==='building';
  $('ask').textContent=cat==='unknown'?'Know what this building is?':'Is something wrong here?';
  $('report').href=REPO+'/issues/new?template=identify-building.yml&osm_id='+id+'&title='+encodeURIComponent('Building: '+id);
- $('rowCategory').value=cat;$('rowName').value=own?site||name:name;
+ $('rowCategory').value=cat==='unknown'?'':cat;$('rowName').value=own?site||name:name;
  $('rowSource').value=own?(url===osm(id)?'osm':url):'';$('rowBasis').value=own?basis:'';
- $('made').hidden=true;$('help').hidden=false;$('help').querySelector('details').open=false;
+ checkSource();$('made').hidden=true;$('help').hidden=false;$('help').querySelector('details').open=false;
 }
-$('editor').oninput=()=>{$('made').hidden=true};
+function checkSource(){
+ const mapOnly=/^osm$|openstreetmap/.test($('rowSource').value.trim());
+ $('rowSource').setCustomValidity($('rowCategory').value==='up'&&mapOnly?'A UP facility needs a link to a university record, not OpenStreetMap.':'');
+}
+$('editor').oninput=()=>{$('made').hidden=true;checkSource()};
 $('editor').onsubmit=e=>{
  e.preventDefault();
  // Match Python's csv quoting so the row reads back exactly.

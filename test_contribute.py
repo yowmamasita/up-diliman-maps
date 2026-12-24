@@ -40,11 +40,14 @@ def check_messages():
         found = contribute.check_table(HEAD + row)[0]
         assert len(found) == 1 and message in found[0] and "line" in found[0], (row, found)
     assert "header must be" in contribute.check_table("id\tname\n")[0][0]
-    # Facility detail rows need a building that is marked up.
+    # Facility detail rows need a building in the main table.
     rows = contribute.check_table(Path(contribute.TABLE).read_text())[1]
+    without = [(n, r) for n, r in rows if r["osm_id"] != "w27261906"]
+    found = contribute.check_facilities(without)
+    assert found and all("w27261906" in p and "has no row" in p for p in found)
+    # Reclassifying a facility takes one row; its detail rows may stay behind.
     changed = [(n, r | {"category": "site"} if r["osm_id"] == "w27261906" else r) for n, r in rows]
-    found = contribute.check_facilities(changed)
-    assert found and all("w27261906" in p and "not marked up" in p for p in found)
+    assert contribute.check_facilities(changed) == []
     places, duplicates = contribute.snapshot()
     for key, message in {
         "w1": "no building or area",
@@ -99,6 +102,13 @@ def check_totals():
                 assert json.loads(Path("counts.json").read_text()) == now
                 assert "| categories: unknown |" in Path("summary.md").read_text()
                 assert "categories: up" in Path("summary.md").read_text()
+                # With the live totals, only this change is listed.
+                Path("summary.md").unlink()
+                counts.ci(old, now, now)
+                assert "No totals moved" in Path("summary.md").read_text()
+                Path("bad.json").write_text("<html>")
+                assert counts.live("bad.json") is None and counts.live("missing") is None
+                assert counts.live("counts.json") == now
                 Path("counts.json").unlink()
                 try:
                     counts.ci(now | {"footprints": 1}, now)
@@ -149,7 +159,8 @@ def check_pages():
             prefilled(p.locator("#report"), unknown)
             p.locator("#help summary").click()
             fits()
-            # An incomplete form makes no row.
+            # An incomplete form makes no row, and the category is a deliberate choice.
+            assert p.locator("#rowCategory").input_value() == ""
             p.locator("#editor button").click()
             assert p.locator("#made").is_hidden()
             p.locator("#rowCategory").select_option("site")
@@ -167,6 +178,11 @@ def check_pages():
             fits()
             # Changing an answer hides the outdated row.
             p.locator("#rowBasis").fill("Another reason.")
+            assert p.locator("#made").is_hidden()
+            # The map alone cannot make a building a UP facility.
+            p.locator("#rowCategory").select_option("up")
+            p.locator("#rowSource").fill("osm")
+            p.locator("#editor button").click()
             assert p.locator("#made").is_hidden()
             # A building with its own row starts from that row.
             p.evaluate("location.hash='w27261906'")

@@ -59,6 +59,11 @@ def check_data():
     svg = ET.parse("facilities.svg")
     paths = svg.findall(".//{*}a/{*}path")
     assert {x.get("id") for x in paths} == source.keys() and len(paths) == N["up_facilities"]
+    left, top, wide, high = map(float, svg.getroot().get("viewBox").split())
+    for x in paths:
+        for point in x.get("d").replace("M", " ").replace("L", " ").replace("Z", " ").split():
+            e, n = map(float, point.split(","))
+            assert left < e < left + wide and top < n < top + high, x.get("id")
     assert all(
         x.get("d").count("M")
         == props[x.get("id")]["parts"] + props[x.get("id")]["holes"]

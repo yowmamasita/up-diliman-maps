@@ -27,11 +27,11 @@ That one row is the whole contribution. You don't need to run anything, and you 
 Use this for several buildings at once. The helper needs only Python 3 and handles the tabs for you:
 
 ```sh
-python3 contribute.py add w258071367 up "Solidor Hall" https://example.edu.ph/record "What the link shows, and what it doesn't."
+python3 contribute.py add w123456789 up "Building name" https://example.edu.ph/record "What the link shows, and what it doesn't."
 python3 contribute.py check
 ```
 
-`add` replaces the row if the building already has one. Commit `source/affiliations.tsv` and open a pull request. To see your change on the map first, follow [Build it yourself](README.md#build-it-yourself). Don't commit the generated HTML, CSV or image files; the automatic build makes them.
+Use your building's ID in place of `w123456789`. `add` replaces the row if the building already has one. Commit `source/affiliations.tsv` and open a pull request. To see your change on the map first, follow [Build it yourself](README.md#build-it-yourself). Don't commit the generated HTML, CSV or image files; the automatic build makes them.
 
 ## The columns
 
@@ -72,5 +72,6 @@ Keep build scripts offline and reproducible. Add a regression test for each bug 
 
 - The pull request's **Building totals** summary shows what moved. Check that it matches the claim.
 - To apply an issue, run `contribute.py add` with the reporter's evidence and put `Closes #123` in the pull request.
-- `counts.json` can lag behind merged evidence without breaking anything. Refresh it now and then with `build.py`, then `counts.py --write`. A changed `footprints` or `review_rows` total always fails, because evidence can't move those.
+- `counts.json` can lag behind merged evidence without breaking anything. Refresh it now and then with `build.py`, then `counts.py --write`. A changed `footprints` total always fails, because evidence can't move it.
+- A name in OpenStreetMap is shown before `site_name`. To show the reviewed name instead, add the ID to `REVIEWED_NAMES` in `affiliation.py`.
 - Some tests expect a category for well-studied buildings. If good evidence changes one, the failure names the building; update the test in the same pull request.

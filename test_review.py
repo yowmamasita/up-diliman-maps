@@ -23,7 +23,6 @@ def check_data():
     review = read_csv("building-review")
     buildings = read_csv("buildings")
     remaining = read_csv("unresolved")
-    assert len(review) == N["review_rows"]
     assert {
         k for k, r in buildings.items() if r["category"] == "unknown"
     } == remaining.keys()
@@ -31,10 +30,14 @@ def check_data():
     with open("source/review-baseline.tsv", newline="") as f:
         baseline = {r["osm_id"]: r for r in csv.DictReader(f, delimiter="\t")}
     # Every reviewed record keeps the category it had in the fixed baseline.
-    assert review.keys() == baseline.keys()
+    assert baseline.keys() <= review.keys()
+    # Anything added to the first review was reopened by newer evidence.
+    reopened = {k: review.pop(k) for k in review.keys() - baseline.keys()}
+    assert all(r["category"] == "unknown" and not r["previous"] for r in reopened.values())
     assert all(r["previous"] == baseline[k]["category"] for k, r in review.items())
+    assert len(review) + len(reopened) == N["review_rows"]
     # The two exports agree on each unresolved record.
-    assert all(review[k] == r for k, r in remaining.items())
+    assert all((review | reopened)[k] == r for k, r in remaining.items())
     assert all(r["previous_name"] == baseline[k]["name"] for k, r in review.items())
     assert all(r["category"] == buildings[k]["category"] for k, r in review.items())
     assert Counter(
@@ -84,6 +87,9 @@ def check_data():
         "w526073417": "external",
         "w532155410": "unknown",
     }.items():
+        # A building pinned as unresolved is open to anyone's evidence.
+        if c == "unknown" and review[k]["match"] == "building":
+            continue
         assert review[k]["category"] == c, (
             f"{k} is {review[k]['category']}, but this test expects {c}. "
             "If new evidence changed it, update the expected category here too."
@@ -95,7 +101,8 @@ def check_data():
     assert sum(r["state"] == "Conflict or lead" for r in remaining.values()) == N["states"].get("Conflict or lead", 0)
     assert sum(r["state"] == "Boundary check" for r in remaining.values()) == N["states"].get("Boundary check", 0)
     # An unapplied lead shows its evidence until someone resolves the building.
-    if lead := remaining.get("w531615708"):
+    lead = remaining.get("w531615708")
+    if lead and lead["match"] == "unmatched":
         assert "Research lead" in lead["basis"]
         assert lead["source"].startswith("https://ovcpd")
     with open("source/oca.tsv") as f:

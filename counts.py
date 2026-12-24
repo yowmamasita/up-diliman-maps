@@ -2,7 +2,8 @@
 
 Run after build.py. New evidence moves most of these numbers, so CI runs
 `python counts.py --ci`: it lists what moved in the job summary and lets the tests use
-the new totals. Contributors never have to edit counts.json. Totals that evidence cannot
+the new totals. Given the published counts.json as well, the list compares with the live
+site, so it shows only this change. Contributors never have to edit counts.json. Totals that evidence cannot
 move still fail. `python counts.py --write` refreshes counts.json.
 """
 
@@ -14,8 +15,8 @@ from collections import Counter
 from pathlib import Path
 
 
-# Evidence only relabels buildings. A move here means the map or baseline changed.
-FIXED = ("footprints", "review_rows")
+# Evidence only relabels buildings. A move here means the map changed.
+FIXED = ("footprints",)
 
 
 def rows(name):
@@ -71,14 +72,14 @@ def moves(old, now):
     ]
 
 
-def ci(old, now):
+def ci(old, now, published=None):
     """Report moved totals and accept them, unless the footprints themselves changed."""
-    moved = moves(old, now)
+    moved = moves(published or old, now)
     lines = ["### Building totals", ""]
     if moved:
-        lines += ["| Total | Recorded | Now |", "|---|---|---|"]
+        lines += ["| Total | Before | Now |", "|---|---|---|"]
         lines += [f"| {k} | {a:,} | {b:,} |" for k, a, b in moved]
-        lines += ["", "Recorded totals come from counts.json. You don't need to update it."]
+        lines += ["", "This is a report, not an error. You don't need to update counts.json."]
     else:
         lines.append("No totals moved.")
     report = "\n".join(lines) + "\n"
@@ -86,15 +87,24 @@ def ci(old, now):
     if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(summary, "a") as f:
             f.write(report)
-    if fixed := [k for k, _, _ in moved if k in FIXED]:
+    if fixed := [k for k, _, _ in moves(old, now) if k in FIXED]:
         sys.exit(f"{', '.join(fixed)} moved. Evidence rows cannot do that, so check the map snapshot.")
     Path("counts.json").write_text(json.dumps(now, indent=2) + "\n")
+
+
+def live(path):
+    """The published totals, or None when they could not be downloaded."""
+    try:
+        totals = json.loads(Path(path).read_text())
+    except (OSError, ValueError):
+        return None
+    return totals if isinstance(totals, dict) and "categories" in totals else None
 
 
 if __name__ == "__main__":
     now = measure()
     if "--ci" in sys.argv:
-        ci(expected(), now)
+        ci(expected(), now, live(sys.argv[-1]))
     elif "--write" in sys.argv:
         Path("counts.json").write_text(json.dumps(now, indent=2) + "\n")
         print("Wrote counts.json")

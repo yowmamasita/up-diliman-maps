@@ -41,6 +41,10 @@ def build():
         r["osm_id"]: r
         for r in csv.DictReader(Path("buildings.csv").read_text().splitlines())
     }
+    # A building outside the first review joins it when evidence reopens it.
+    for k, r in rows.items():
+        if r["category"] == "unknown" and k not in old:
+            old[k] = {"osm_id": k, "category": "", "name": ""}
     polys = {f.id: f for f in read() if f.id in old and f.geom.area}
     assert old.keys() == polys.keys()
     directory = {r["source"]: r["osm_id"] for r in read_table("oca")}

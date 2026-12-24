@@ -153,18 +153,27 @@ def aerial(geom, row, layers):
 
 def facility_svg(feats):
     """North-up SVG shares the main map's metre grid and reference origin."""
+    shapes = [
+        sh.transform(
+            sh.geometry.shape(f["geometry"]), project.transform, interleaved=False
+        )
+        for f in feats
+    ]
+    # The usual sheet, widened only when a facility lies outside it.
+    e0, n0, e1, n1 = sh.total_bounds(shapes)
+    left = min(1560, math.floor(e0 - 289300 - 20))
+    top = min(0, math.floor(1622100 - n1 - 20))
+    wide = max(3440, math.ceil(e1 - 289300 + 20)) - left
+    high = max(2230, math.ceil(1622100 - n0 + 20)) - top
     page = [
-        '<svg xmlns="http://www.w3.org/2000/svg" width="1880" height="2230" viewBox="1560 0 1880 2230" fill-rule="evenodd">',
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{wide}" height="{high}" viewBox="{left} {top} {wide} {high}" fill-rule="evenodd">',
         "<title>UP Diliman · Mapped facility footprints</title>",
         "<desc>EPSG 32651. Grid origin 289300 E, 1622100 N. Unverified OSM footprints. Select a building for source details.</desc>",
         "<style>a:hover path,a:focus path{fill:#d2812a} text{font-family:system-ui,sans-serif;fill:#143e35}</style>",
         '<g id="footprints" fill="#892940" stroke="#632237" stroke-width=".5">',
     ]
-    for f in feats:
+    for f, g in zip(feats, shapes):
         k = f["id"]
-        g = sh.transform(
-            sh.geometry.shape(f["geometry"]), project.transform, interleaved=False
-        )
         path = "".join(
             "M"
             + "L".join(
@@ -202,15 +211,19 @@ def build():
     }
 
     def index(stem):
-        data = list(read_table(stem))
+        data = [r for r in read_table(stem) if r["osm_id"] in keys]
         result = {r["osm_id"]: r for r in data}
-        assert len(result) == len(data) and result.keys() <= keys, stem
+        assert len(result) == len(data), stem
         return result
 
     annex, search, roofs = map(index, ["annex", "bim-search", "roofs"])
     assert keys == tags.keys()
     # A new facility needs only its affiliations.tsv row. Say what is still unchecked.
-    names = {f["id"]: f["properties"]["name"] for f in geo["features"]}
+    # Its reviewed name is a better search than a generic map name such as "Tambayan".
+    names = {
+        f["id"]: f["properties"]["site"] or f["properties"]["name"]
+        for f in geo["features"]
+    }
     searched = set(search)
     for k in sorted(keys):
         annex.setdefault(k, UNCHECKED_ANNEX | {"osm_id": k})
@@ -221,12 +234,12 @@ def build():
     refs = defaultdict(list)
     directories = defaultdict(list)
     for r in read_table("oca"):
-        assert r["osm_id"] in keys
-        directories[r["osm_id"]].append(r)
+        if r["osm_id"] in keys:
+            directories[r["osm_id"]].append(r)
     for stem in ["research", "surveys", "plans", "surfaces"]:
         for r in read_table(stem):
-            assert r["osm_id"] in keys, r
-            refs[r["osm_id"]].append(dict(r, kind=stem))
+            if r["osm_id"] in keys:
+                refs[r["osm_id"]].append(dict(r, kind=stem))
     doc = ezdxf.new("R2010", units=ezdxf.units.M)
     doc.header["$PROJECTNAME"] = (
         "UP Diliman | WGS84 UTM 51N | OSM contributors ODbL 1.0 | mapped extents only"

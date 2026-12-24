@@ -16,7 +16,7 @@ from pathlib import Path
 TABLE = "source/affiliations.tsv"
 COLUMNS = ["osm_id", "category", "site_name", "source", "basis"]
 CATEGORIES = ["up", "site", "housing", "external", "mixed", "community", "unknown"]
-# These tables describe UP facilities, so each ID in them needs an "up" row.
+# These tables add detail to UP facilities. Rows for a building that is no longer "up" are ignored.
 FACILITY_TABLES = "annex bim-search roofs oca research surveys plans surfaces".split()
 ONE_ROW_EACH = {"annex", "bim-search", "roofs"}
 
@@ -80,7 +80,7 @@ def check_table(text):
 def check_facilities(rows, root=Path("source")):
     """Problems in the optional tables that add detail to UP facilities."""
     problems = []
-    facilities = {r["osm_id"] for _, r in rows if r["category"] == "up"}
+    known = {r["osm_id"] for _, r in rows}
     for stem in FACILITY_TABLES:
         path = root / f"{stem}.tsv"
         _, extra = parse(path.read_text(), path, problems)
@@ -88,10 +88,10 @@ def check_facilities(rows, root=Path("source")):
         for line, r in extra:
             key = r["osm_id"]
             where = f"{path} line {line} ({key})"
-            if key not in facilities:
+            if key not in known:
                 problems.append(
-                    f"{where}: this building is not marked up in {TABLE}. "
-                    "Remove this row, or mark the building up."
+                    f"{where}: this building has no row in {TABLE}. "
+                    "Check the ID, or add the building there first."
                 )
             if stem in ONE_ROW_EACH and key in seen:
                 problems.append(f"{where}: this ID appears twice in the table.")
