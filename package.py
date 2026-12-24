@@ -134,6 +134,8 @@ files = [
             "review-pins",
             "queue-review",
             "settlements",
+            "groups",
+            "group-members",
         )
     ),
     *Path().glob("UP-Diliman*"),

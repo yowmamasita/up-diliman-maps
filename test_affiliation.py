@@ -9,9 +9,9 @@ from xml.etree import ElementTree as ET
 from playwright.sync_api import sync_playwright
 from shapely import Point, STRtree, from_geojson
 
-from affiliation import DUPLICATES, business, classes
+from affiliation import DUPLICATES, business, classes, classify, read_groups
 from counts import expected
-from geography import read
+from geography import Feature, read
 
 N = expected()
 
@@ -97,6 +97,7 @@ def verify_files():
             g.is_valid
             and g.distance(Point(float(r["longitude"]), float(r["latitude"]))) < 1e-6
         ), f["id"]
+    verify_groups(records)
     verify_businesses(records)
     for key, name in {
         "w542682576": "Magno Hall · JoeMag’s",
@@ -108,6 +109,67 @@ def verify_files():
     }.items():
         assert records[key]["name"] == name, key
     print("Verified overlays, source coverage, categories and geometry.")
+
+
+def verify_groups(records):
+    """Reviewed groups cover exactly their listed buildings and skip every hold."""
+    groups, members = read_groups()
+    grouped = {k: r["reference"] for k, r in records.items() if r["match"] == "group"}
+    with open("source/affiliations.tsv", newline="") as f:
+        rules = {r["osm_id"]: r for r in csv.DictReader(f, delimiter="\t")}
+    # A building with its own row must follow that row, not its group.
+    own = members.keys() & rules.keys()
+    assert all(records[k]["category"] == rules[k]["category"] for k in own)
+    areas = {k for k in members if records[k]["match"] == "area"}
+    assert grouped == {k: g for k, g in members.items() if k not in own | areas}
+    features = [f for f in read() if f.geom.area > 0]
+    # No member may overlap a mapped site of another class, even partly.
+    keys = [f for f in features if f.id in grouped]
+    tree = STRtree([f.geom for f in keys])
+    for site in features:
+        rule = rules.get(site.id)
+        if site.tags.get("building") or not rule:
+            continue
+        for i in tree.query(site.geom, predicate="intersects"):
+            if records[keys[i].id]["category"] == rule["category"]:
+                continue
+            shared = keys[i].geom.intersection(site.geom).area / keys[i].geom.area
+            assert shared < 0.02, (keys[i].id, site.id, shared)
+    # A mapped area added later takes over from the group without an error.
+    place = next(f for f in features if f.id == "w117163458")
+    area = Feature("w999999999999", {"landuse": "residential"}, place.geom.buffer(1))
+    assert classify([*features, area])[place.id]["match"] == "area"
+    for k, g in grouped.items():
+        r = records[k]
+        assert r["category"] == groups[g]["category"] and r["at_edge"] == "False", k
+        assert r["name"] == r["osm_name"], f"{k}: an area name is not a building name"
+    with open("source/settlements.tsv", newline="") as f:
+        holds = {r["osm_id"]: r["hold"] for r in csv.DictReader(f, delimiter="\t")}
+    held = {k for k, reason in holds.items() if reason}
+    assert held == holds.keys() - members.keys()
+    # Buildings that a blanket settlement rule would get wrong.
+    for k in (
+        "w800189343",  # beside Camp Karingal
+        "w797793575",  # overlaps Camp Karingal
+        "w537577795",  # inside the formal U.P. Bliss housing
+        "w533361196",  # beside San Vicente Elementary School
+        "w529409693",  # beside the Philippine Coconut Authority
+        "w796876026",  # near the hydraulic research centre
+        "w524809367",  # shed by the BAI compound
+        "w531615708",  # UP Bonsai Garden shed
+        "w532155410",
+    ):
+        assert k in held and records[k]["category"] == "unknown", k
+    for k, group in {
+        "w117163458": "aguinaldo",
+        "w117163461": "aguinaldo",
+        "w794285663": "village-b",
+        "w794277595": "village-b-court",
+    }.items():
+        assert grouped[k] == group, k
+    # The plan's Village A block is housing. The settlement south of it is not.
+    village = [r for r in records.values() if r["reference"] == "w140796247"]
+    assert village and all(r["category"] == "housing" for r in village)
 
 
 def verify_businesses(records):
