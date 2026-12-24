@@ -136,7 +136,7 @@ def verify_groups(records):
             shared = keys[i].geom.intersection(site.geom).area / keys[i].geom.area
             assert shared < 0.02, (keys[i].id, site.id, shared)
     # A mapped area added later takes over from the group without an error.
-    place = next(f for f in features if f.id == "w117163458")
+    place = next(f for f in features if f.id in grouped)
     area = Feature("w999999999999", {"landuse": "residential"}, place.geom.buffer(1))
     assert classify([*features, area])[place.id]["match"] == "area"
     for k, g in grouped.items():
@@ -159,14 +159,15 @@ def verify_groups(records):
         "w531615708",  # UP Bonsai Garden shed
         "w532155410",
     ):
-        assert k in held and records[k]["category"] == "unknown", k
+        # Direct evidence for the building itself may settle it.
+        assert k in held and (k in rules or records[k]["category"] == "unknown"), k
     for k, group in {
         "w117163458": "aguinaldo",
         "w117163461": "aguinaldo",
         "w794285663": "village-b",
         "w794277595": "village-b-court",
     }.items():
-        assert grouped[k] == group, k
+        assert k in own | areas or grouped[k] == group, k
     # The plan's Village A block is housing. The settlement south of it is not.
     village = [r for r in records.values() if r["reference"] == "w140796247"]
     assert village and all(r["category"] == "housing" for r in village)

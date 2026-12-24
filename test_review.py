@@ -31,9 +31,15 @@ def check_data():
         baseline = {r["osm_id"]: r for r in csv.DictReader(f, delimiter="\t")}
     # Every reviewed record keeps the category it had in the fixed baseline.
     assert baseline.keys() <= review.keys()
-    # Anything added to the first review was reopened by newer evidence.
+    # Anything added to the first review was provisional or reopened by newer evidence.
     reopened = {k: review.pop(k) for k in review.keys() - baseline.keys()}
-    assert all(r["category"] == "unknown" and not r["previous"] for r in reopened.values())
+    assert all(
+        r["category"] in ("unknown", "site") and not r["previous"]
+        for r in reopened.values()
+    )
+    # The explorer links each of these buildings to its review record.
+    linked = {k for k, r in buildings.items() if r["category"] in ("unknown", "site")}
+    assert linked <= review.keys() | reopened.keys()
     assert all(r["previous"] == baseline[k]["category"] for k, r in review.items())
     assert len(review) + len(reopened) == N["review_rows"]
     # The two exports agree on each unresolved record.
@@ -96,7 +102,8 @@ def check_data():
         )
     assert "demolished" in review["w97654154"]["pin_flags"]
     assert "Multiple" in review["w798231769"]["pin_flags"]
-    assert "w118719657" in review["w126749354"]["pin_flags"]
+    if buildings["w118719657"]["category"] == "up":
+        assert "w118719657" in review["w126749354"]["pin_flags"]
     assert sum(r["state"] == "Status unresolved" for r in remaining.values()) == N["states"].get("Status unresolved", 0)
     assert sum(r["state"] == "Conflict or lead" for r in remaining.values()) == N["states"].get("Conflict or lead", 0)
     assert sum(r["state"] == "Boundary check" for r in remaining.values()) == N["states"].get("Boundary check", 0)

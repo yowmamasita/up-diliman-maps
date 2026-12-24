@@ -39,7 +39,13 @@ def check_data():
     lidar = {r["osm_id"] for r in measured if r["field"] == "lidar_model_height"}
     assert not any(r["bim_file_verified"] for r in props.values())
     assert sum(bool(r["lidar_model_m"]) for r in props.values()) == len(lidar) > 0
-    assert sum(bool(r["oca_height_m"]) for r in props.values()) == 2
+    heights = {
+        r["osm_id"]
+        for stem in ("research", "surveys", "plans", "surfaces")
+        for r in read_table(stem)
+        if r["osm_id"] in props and r.get("field") in ("oca_height", "directory_height")
+    }
+    assert {k for k, r in props.items() if r["oca_height_m"]} == heights
     assert props["w102676442"]["oca_height_m"] == "39.62"
     assert props["w102676442"]["annex_floor_m2"] is None
     assert props["w97654153"]["oca_storeys"] is None
@@ -135,7 +141,9 @@ def check_browser():
             p.locator("#edges button").first.click()
             assert "edge 1" in p.locator("#reading").inner_text()
             p.locator("#filter").select_option("1")
-            assert p.locator("#list a").count() == 3
+            assert p.locator("#list a").count() == p.evaluate(
+                "data.filter(d=>d.revit_study).length"
+            )
             p.locator("#q").fill("unfindable")
             assert "No matching" in p.locator("h1").inner_text()
             p.locator("#reset").click()
