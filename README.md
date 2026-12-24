@@ -14,17 +14,17 @@ This is a community project. It is not affiliated with or endorsed by the Univer
 
 ## Help wanted: what's left to do
 
-There are 11,637 mapped footprints. 195 are confirmed UP facilities and **4,722 are still unresolved**. You can help even if you don't write code.
+There are 11,637 mapped footprints. 195 are confirmed UP facilities and **1,062 are still unresolved**. You can help even if you don't write code.
 
 | # | Task | Size | Who can help |
 |---|---|---|---|
-| 1 | **Close the leads.** Each of these records has a clue but not enough evidence yet. Open [review.html](https://yowmamasita.github.io/up-diliman-maps/review.html), choose "Unresolved", then the "Conflicts or leads" filter. That filter also lists the 2 status questions from task 4. | 168 | Anyone with a browser |
+| 1 | **Close the leads.** Each of these records has a clue but not enough evidence yet. Open [review.html](https://yowmamasita.github.io/up-diliman-maps/review.html), choose "Unresolved", then the "Conflicts or leads" filter. That filter also lists the 2 status questions from task 4. | 129 | Anyone with a browser |
 | 2 | **Check the edge buildings.** These footprints sit across the campus boundary. Is each one UP, a neighbour, or neither? | 111 | Anyone |
-| 3 | **Name the big unknown buildings.** 33 unresolved footprints are 300 m² or larger, e.g. the block between Romulo Hall and the School of Economics, the block north of DOST-ASTI, and the large roofs between Pael and the BAI compound. Most have no online listing at all; a few have only weak leads. | 33 | **People on campus** (a photo of a building sign is enough) |
+| 3 | **Name the big unknown buildings.** 25 unresolved footprints are 300 m² or larger, e.g. the block between Romulo Hall and the School of Economics, the block north of DOST-ASTI, and the large roofs between Pael and the BAI compound. Most have no online listing at all; a few have only weak leads. | 25 | **People on campus** (a photo of a building sign is enough) |
 | 4 | **Settle two status questions.** Is the former CASAA site gone? Is the Citimall block in use? | 2 | People on campus |
-| 5 | **Review the settlement grouping.** About 4,300 unresolved footprints fall inside informal settlements ([study](source/settlements.md)). They need a reviewed ID list before they can be classed as community. | 4,300 | Researchers |
+| 5 | **Check the held-back settlement buildings.** About 3,600 settlement footprints now count as community. Others were held back because they sit beside a school, office, research compound or housing area, or because the plan and the UP CIDS study differ. The `hold` column in [settlements.tsv](source/settlements.tsv) gives the reason for each. Pook Amorsolo is the largest group, with 267. | 668 | Researchers |
 | 6 | **Match the directory records.** 124 of the 315 entries in the [campus architect's directory](https://oca-upd-portal.netlify.app/buildings/upd) aren't cited by any row in `oca.tsv`, `review-pins.tsv` or `affiliations.tsv` yet. Some are demolished or planned; others have no pin, e.g. Music Annex, Engineering Library and the CVM buildings. | 124 | Anyone |
-| 7 | **Recheck three doubtful records.** The east block of Atencio-Libunao Hall `w117041548` (is it Libunao Hall Bldg 2?), the Community Affairs Building location, and Village A `w140796247`. | 3 | Anyone |
+| 7 | **Recheck two doubtful records.** The east block of Atencio-Libunao Hall `w117041548` (is it Libunao Hall Bldg 2?) and the Community Affairs Building location. | 2 | Anyone |
 | 8 | **Measure buildings on site.** Gonzalez and Vinzons need dated, dimensioned exterior drawings to check the footprints. No as-built BIM file has been found for any building. | 2+ | Architects, surveyors |
 | 9 | **Fix OpenStreetMap upstream.** Add names you know first-hand to [OSM](https://www.openstreetmap.org/relation/20670730), then refresh the snapshot. | ongoing | OSM mappers |
 
@@ -66,10 +66,11 @@ Open `buildings.html` or `review.html` in a browser. [BUILD.md](BUILD.md) has th
 
 | Path | What it is |
 |---|---|
-| `source/affiliations.tsv` | **The main evidence table**: one row per building or area rule (about 540), with category, name, source and reasoning. Buildings without a row inherit an area rule, count as community when OSM tags them house, terrace or detached and at least 90% lies inside the campus line, or stay unresolved |
+| `source/affiliations.tsv` | **The main evidence table**: one row per building or area rule (about 540), with category, name, source and reasoning. Buildings without a row inherit an area rule or a reviewed group, count as community when OSM tags them house, terrace or detached and at least 90% lies inside the campus line, or stay unresolved |
 | `source/queue-review.tsv` | Research notes on unresolved buildings, including leads not yet applied |
 | `source/oca.tsv`, `annex.tsv` | Matches to the campus architect directory and the 2023 building inventory |
-| `source/settlements.*` | Draft grouping of the settlement footprints |
+| `source/groups.tsv`, `group-members.tsv` | Reviewed areas that OSM has no outline for, and the buildings in each. A row in `affiliations.tsv` wins over a group |
+| `source/settlements.*` | The settlement study, with the reason each remaining building is held back |
 | `source/diliman.osm.pbf` | The OpenStreetMap snapshot everything is built from |
 | `site/index.html` | The imagery viewer, published on GitHub Pages as `map-viewer.html` |
 | `*.py`, `*.template.html` | Build scripts and page templates |
