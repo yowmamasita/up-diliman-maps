@@ -109,6 +109,7 @@ def business(tags):
         or tags.get("amenity") in BUSINESS_AMENITIES
         or tags.get("craft", "no") not in {"no", "vacant"}
         or tags.get("healthcare") == "birthing_centre"
+        or tags.get("fixme:type", "").lower() == "carinderia"
         or (tags.get("amenity"), tags.get("description")) == ("recycling", "junkshop")
         or tags.get("leisure") == "fitness_centre"
         or tags.get("office") in {"company", "coworking", "insurance"}

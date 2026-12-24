@@ -116,6 +116,7 @@ def verify_businesses(records):
     assert business({"amenity": "pub"})
     assert business({"amenity": "recycling", "description": "junkshop"})
     assert not business({"amenity": "recycling"})
+    assert business({"amenity": "fixme", "fixme:type": "Carinderia"})
     assert not business({"shop": "bakery", "abandoned": "yes"})
     assert not business({"shop": "closed"}) and not business({"craft": "vacant"})
     assert not business({"craft": "no"}) and not business({"tourism": "hostel"})
@@ -129,6 +130,7 @@ def verify_businesses(records):
     # Each citation must point at a business in, or tagged on, its own footprint.
     for k, r in records.items():
         if "OSM maps a business inside" in r["basis"]:
+            assert "openstreetmap.org/node/" in r["source"], k
             f = features["n" + r["source"].rsplit("/", 1)[1]]
             assert business(f.tags) and f.geom.within(features[k].geom), k
         elif "OSM tags this footprint or a point" in r["basis"]:
