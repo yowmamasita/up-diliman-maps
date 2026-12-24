@@ -76,4 +76,4 @@ Keep build scripts offline and reproducible. Add a regression test for each bug 
 - To apply an issue, run `contribute.py add` with the reporter's evidence and put `Closes #123` in the pull request.
 - `counts.json` can lag behind merged evidence without breaking anything. Refresh it now and then with `build.py`, then `counts.py --write`. A changed `footprints` total always fails, because evidence can't move it.
 - A name in OpenStreetMap is shown before `site_name`. To show the reviewed name instead, add the ID to `REVIEWED_NAMES` in `affiliation.py`.
-- Tests follow the evidence table, so they don't object to a new category or name. A few browser tests open landmark buildings such as Quezon Hall, Gonzalez Hall and Solidor Hall. Reclassifying or rewording one of those may need a test update in the same pull request.
+- Tests follow the evidence table, so they don't object to a new category or name. A few browser tests open landmark buildings such as Quezon Hall, Gonzalez Hall, Vinzons Hall and Solidor Hall. Reclassifying or rewording one of those may need a test update in the same pull request.
