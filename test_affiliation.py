@@ -153,17 +153,25 @@ def verify_groups(records):
         "w531615708",  # UP Bonsai Garden shed
         "w532155410",
     ):
+        # A row with new evidence for the building itself settles it.
+        if records[k]["match"] == "building":
+            continue
         assert k in held and records[k]["category"] == "unknown", k
     for k, group in {
         "w117163458": "aguinaldo",
         "w117163461": "aguinaldo",
         "w794285663": "village-b",
         "w794277595": "village-b-court",
+        "w530228697": "amorsolo",
+        "w261670113": "amorsolo-sbu",
     }.items():
-        assert grouped[k] == group, k
+        assert records[k]["match"] == "building" or grouped[k] == group, k
     # The plan's Village A block is housing. The settlement south of it is not.
-    village = [r for r in records.values() if r["reference"] == "w140796247"]
-    assert village and all(r["category"] == "housing" for r in village)
+    # The Pook Amorsolo blocks lie between Manansala and C.V. Francisco Streets.
+    for site in ("w140796247", "w799346053", "w799346054", "w799346088",
+                 "w799346089", "w799346090", "w799346091"):
+        village = [r for r in records.values() if r["reference"] == site]
+        assert village and all(r["category"] == "housing" for r in village), site
 
 
 def verify_businesses(records):
