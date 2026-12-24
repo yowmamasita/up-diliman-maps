@@ -163,7 +163,8 @@ def verify_groups(records):
         "w794285663": "village-b",
         "w794277595": "village-b-court",
         "w530228697": "amorsolo",
-        "w261670113": "amorsolo-sbu",
+        "w261670136": "amorsolo",  # south frontage, still inside the estate
+        "w798194155": "amorsolo-sbu",
     }.items():
         assert records[k]["match"] == "building" or grouped[k] == group, k
     # The plan's Village A block is housing. The settlement south of it is not.
