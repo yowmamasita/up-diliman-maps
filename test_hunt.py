@@ -8,7 +8,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-from hunt import RESIDENTIAL, caches
+from hunt import RESIDENTIAL, caches, is_solved
 from test_site import serve
 
 PAGE = Path("hunt.html").read_text()
@@ -35,8 +35,11 @@ def check_data():
         barangay = {r["osm_id"]: r["barangay"] for r in csv.DictReader(fp)}
     for r in caches():
         assert barangay.get(r["osm_id"], "U.P. Campus") == "U.P. Campus", r["code"]
+    # Likely-UP buildings are worth a visit, so only a confirmation or a credited find closes them.
+    assert not is_solved("unknown", "") and not is_solved("site", "")
+    assert is_solved("site", "2026-12-27") and is_solved("up", "") and is_solved("mixed", "")
     for c in DATA:
-        assert c["solved"] == (category[c["id"]] != "unknown"), c["code"]
+        assert c["solved"] == is_solved(category[c["id"]], c["on"]), c["code"]
         assert not c["solved"] or c["answer"], c["code"]
 
 
