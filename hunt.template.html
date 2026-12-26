@@ -58,6 +58,7 @@ summary{min-height:44px;padding:10px 0;font-weight:600;cursor:pointer}
 <section id="home">
 <header><h1>UPD Building Hunt</h1>
 <p>Nobody can identify these campus buildings online. Go there, look for a sign and log what you find.</p>
+<p id="offline" class="rules" hidden>The street map only loads on the website. <a href="https://bensarmiento.com/up-diliman-maps/hunt.html">Open the hunt online</a></p>
 <p id="score" class="soft"></p></header>
 <p class="rules">Stay on public roads and paths. Skip homes and anything that feels unsafe. Keep people out of your photos. If there's no sign, ask a guard.</p>
 <div class="row tools"><button id="near" aria-pressed="false">Near me</button><button id="todo" aria-pressed="false">Still to find</button></div>
@@ -132,7 +133,9 @@ const pins = new Map();
 if (window.L) {
   map = L.map("map", { zoomControl: false, maxZoom: 20 });
   L.control.zoom({ position: "topright" }).addTo(map);
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  // OpenStreetMap blocks pages opened as local files, because they send no site address.
+  if (location.protocol === "file:") $("offline").hidden = false;
+  else L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 20, maxNativeZoom: 19,
     attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   }).addTo(map);

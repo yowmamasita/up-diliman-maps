@@ -138,6 +138,21 @@ def check_page():
         assert p.locator("#near").get_attribute("aria-pressed") == "false"
         p.context.close()
 
+        # Opened as a local file, it asks for no tiles and points to the website.
+        p = visit()
+        tiles = []
+        p.on("request", lambda r: tiles.append(r.url) if "tile.openstreetmap" in r.url else None)
+        p.goto(Path(root, "hunt.html").resolve().as_uri())
+        assert p.locator("#offline").is_visible()
+        assert p.locator(".pin").count() == len(DATA)
+        p.wait_for_timeout(300)
+        assert not tiles and not p.errors, (tiles[:1], p.errors)
+        p.goto(url)
+        assert not p.locator("#offline").is_visible()
+        p.wait_for_timeout(300)
+        assert tiles
+        p.context.close()
+
         # A solved cache names its answer as text and takes no more logs.
         p = visit()
         p.goto(url.replace("hunt.html", "solved.html") + "#" + DATA[0]["code"])
