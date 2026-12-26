@@ -219,6 +219,21 @@ def check_page():
         p.wait_for_function("!document.getElementById('send').disabled")
         assert not p.context.sends and p.locator("#form").is_visible()
         p.wait_for_function(shown, arg=1)
+        # The same when they leave for another building before the photo turns out to be unreadable.
+        p.evaluate("window.slow = true")
+        p.locator("#photo").set_input_files([bad])
+        p.locator("#send").click()
+        assert p.evaluate("document.getElementById('logging').inert")
+        p.locator("#back").click()
+        p.locator("#list button").first.click()
+        p.evaluate("window.slow = false")
+        p.wait_for_function("!document.getElementById('send').disabled")
+        assert p.locator("#problem").inner_text() == ""
+        assert not p.context.sends
+        p.locator("#back").click()
+        p.locator("#list button").nth(1).click()
+        p.wait_for_function("document.getElementById('problem').textContent.includes('be read')")
+        p.wait_for_function(shown, arg=1)
         # A second tab's photos show up here and go out with the log.
         q = p.context.new_page()
         q.goto(url + "#" + OPEN["code"])
@@ -244,6 +259,20 @@ def check_page():
         p.wait_for_function("document.getElementById('photohelp').textContent.includes('keep this page open')")
         p.locator("#send").click()
         p.wait_for_function("lastForm.getAll('photo').length === 1 && document.getElementById('sent').textContent.startsWith('Sent.')")
+        assert not p.errors, p.errors
+        p.context.close()
+
+        # Saved photos the phone has thrown away are reported once, and the log can still go.
+        p = visit()
+        p.goto(url + "#" + OPEN["code"])
+        p.locator("[data-kind=gone]").click()
+        p.locator("#photo").set_input_files([good])
+        p.wait_for_function(shown, arg=1)
+        p.evaluate("code => store('readwrite', (s) => s.delete('draft-' + code))", OPEN["code"])
+        p.reload()
+        p.wait_for_function("document.getElementById('problem').textContent.includes('lost your saved photos')")
+        p.locator("#send").click()
+        p.wait_for_function("document.getElementById('sent').textContent.startsWith('Sent.')")
         assert not p.errors, p.errors
         p.context.close()
 

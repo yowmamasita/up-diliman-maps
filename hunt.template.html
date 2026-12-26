@@ -255,7 +255,7 @@ function open(code, push = true) {
   $("undo").hidden = !old;
   $("done").hidden = !old;
   choose(null);
-  $("problem").textContent = "";
+  $("problem").textContent = notes.get(code) || "";
   if (old) show(c, old);
   if (draft) { choose(draft.kind); $("done").hidden = true; }
   photoCount = -1; // Not known until they're read.
@@ -411,13 +411,28 @@ async function shrink(file) {
 
 const draftKey = (code) => "draft-" + code;
 // Photos that were saved but can't be read now are an error, never an empty list.
-const readDraft = (code) => readPhotos(draftKey(code)).catch((e) => {
+async function readDraft(code) {
+  const key = draftKey(code), cached = spare.has(key);
   loadDrafts();
-  if (Object.hasOwn(drafts, code) && drafts[code].photos) throw e;
-  return [];
-});
+  const expected = !cached && Object.hasOwn(drafts, code) && drafts[code].photos;
+  let blobs = [];
+  try { blobs = await readPhotos(key); } catch (e) { if (expected) throw e; }
+  if (expected && !blobs.length) {
+    // Say it once. After that the log can go without them.
+    drafts[code].photos = 0;
+    saveDrafts();
+    note(code, "This phone lost your saved photos. Add them again, or send without them.");
+  }
+  return blobs;
+}
 // Another tab may have changed them, so look again unless memory holds the only copy.
 const forget = (code) => { if (!unsaved.has(draftKey(code))) spare.delete(draftKey(code)); };
+// What went wrong with a building's photos, kept so that leaving its page doesn't hide it.
+const notes = new Map();
+function note(code, text) {
+  if (text) notes.set(code, text); else notes.delete(code);
+  if (current?.code === code) $("problem").textContent = text;
+}
 const UNREADABLE = "This phone can't open your saved photos right now. Reload the page to try again.";
 let photoCount = 0, adding = 0, thumbs = [];
 // Changes to photos run one after another, so two quick ones never overwrite each other.
@@ -445,7 +460,7 @@ async function drawPhotos() {
   if (!code) return;
   let blobs;
   try { blobs = await readDraft(code); }
-  catch { if (current?.code === code) $("problem").textContent = UNREADABLE; return; }
+  catch { note(code, UNREADABLE); return; }
   if (current?.code !== code) return;
   photoCount = blobs.length;
   thumbs.forEach((u) => URL.revokeObjectURL(u));
@@ -470,20 +485,21 @@ async function addPhotos(files) {
   const code = current?.code;
   if (!code || !files.length) return;
   adding++;
-  $("problem").textContent = "";
+  note(code, "");
   drawPhotos();
   await inTurn(async () => {
-    let bad = 0, over = 0, kept;
+    let bad = 0, over = 0, blob, kept;
     for (const file of files) {
-      try { kept = await readDraft(code); }
-      catch { if (current?.code === code) $("problem").textContent = UNREADABLE; return; }
+      try { blob = await shrink(file); } catch { bad++; continue; }
+      forget(code);
+      try { kept = await readDraft(code); } catch { note(code, UNREADABLE); return; }
       if (kept.length >= MOST) { over++; continue; }
-      try { await keepPhotos(draftKey(code), [...kept, await shrink(file)]); } catch { bad++; }
+      await keepPhotos(draftKey(code), [...kept, blob]);
     }
-    if (current?.code === code) $("problem").textContent = [
+    if (bad || over) note(code, [
       bad === 1 ? "One photo can't be read. Choose another, or send without it." : bad && `${bad} photos can't be read. Choose others, or send without them.`,
       over && `Only ${MOST} photos fit in one log, so ${over} ${over === 1 ? "was" : "were"} left out.`,
-    ].filter(Boolean).join(" ");
+    ].filter(Boolean).join(" "));
   });
   adding--;
   await drawPhotos();
@@ -564,20 +580,21 @@ $("form").onsubmit = async (e) => {
   const c = current, visible = ["found", "nosign"].includes(kind);
   const log = { id: "", kind, what: visible ? $("what").value.trim() : "", seen: $("seen").value, note: $("note").value.trim(), nick: $("nick").value.trim(), photo: 0, sent: false };
   if (kind === "found" && !log.what) { $("what").value = ""; $("what").reportValidity(); return; }
-  $("problem").textContent = "";
-  $("send").disabled = $("shots").disabled = true;
+  note(c.code, "");
+  $("send").disabled = $("shots").disabled = $("logging").inert = true;
   try {
     log.id = crypto.randomUUID();
     if (photoCount || adding) {
       await queue; // Photos still being added belong to this log.
-      if ($("problem").textContent) return; // A photo was left out, so let them look before it goes.
+      if (notes.has(c.code)) return; // A photo was left out, so let them look before it goes.
       forget(c.code);
       let photos;
-      try { photos = await readDraft(c.code); } catch { $("problem").textContent = UNREADABLE; return; }
+      try { photos = await readDraft(c.code); } catch { note(c.code, UNREADABLE); return; }
+      if (notes.has(c.code)) return;
       if (photos.length) log.loose = !(await keepPhotos(log.id, photos));
       log.photo = photos.length;
     }
-  } finally { $("send").disabled = $("shots").disabled = false; }
+  } finally { $("send").disabled = $("shots").disabled = $("logging").inert = false; }
   load(); // Another tab may have logged something since.
   if (logs[c.code]?.id && !logs[c.code].sent) {
     dropPhotos(log.id);
