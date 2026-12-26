@@ -34,7 +34,7 @@ class Discord(http.server.BaseHTTPRequestHandler):
         pass
 
 
-def send(ip, photo=None, origin="https://bensarmiento.com", **changes):
+def send(ip, *photos, origin="https://bensarmiento.com", **changes):
     log = {
         "id": str(uuid.uuid4()), "code": "UPD-01", "osm": "w1437019893", "title": "Test block",
         "kind": "found", "what": "Annex", "seen": "2026-12-26", "note": "", "nick": "sunny",
@@ -44,7 +44,7 @@ def send(ip, photo=None, origin="https://bensarmiento.com", **changes):
         f'--{edge}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
         for k, v in log.items()
     )
-    if photo:
+    for photo in photos:
         head = f'--{edge}\r\nContent-Disposition: form-data; name="photo"; filename="p.jpg"\r\nContent-Type: image/jpeg\r\n\r\n'
         body += head.encode() + photo + b"\r\n"
     body += f"--{edge}--\r\n".encode()
@@ -65,7 +65,13 @@ def check():
     embed = json.loads(posts[-1].split("\r\n\r\n", 1)[1].split("\r\n--", 1)[0])
     assert embed["allowed_mentions"] == {"parse": []}
     assert "\\*\\*Bold" in embed["embeds"][0]["fields"][0]["value"]
-    assert "photo.jpg" in posts[-1]
+    assert "photo-1.jpg" in posts[-1] and "photo-2.jpg" not in posts[-1]
+    # Six photos at the size the page allows all arrive, each with its own content.
+    assert send("1.1.1.3", *[JPEG + b"%d" % i * 1_400_000 for i in range(6)]) == (200, ok)
+    for i in range(6):
+        assert f'name="files[{i}]"; filename="photo-{i + 1}.jpg"' in posts[-1], i
+        assert str(i) * 1_400_000 in posts[-1], i
+    assert "6 sent" in posts[-1] and "attachment://photo-1.jpg" in posts[-1]
     # The same log sent four times at once, then again, posts once.
     same, before = str(uuid.uuid4()), len(posts)
     with ThreadPoolExecutor(4) as pool:
@@ -78,10 +84,13 @@ def check():
     before = len(posts)
     for i, bad in enumerate([
         {"id": "x"}, {"code": "UPD-1"}, {"osm": "1"}, {"kind": "toString"}, {"seen": "today"},
-        {"what": ""}, {"note": "n" * 501}, {"photo": b"<svg>"},
+        {"what": ""}, {"note": "n" * 501},
     ]):  # fmt: skip
         assert send(f"2.2.2.{i}", **bad)[0] == 400, bad
+    assert send("2.2.2.20", b"<svg>")[0] == send("2.2.2.21", JPEG, b"<svg>")[0] == 400
     assert send("2.2.3.1", JPEG + b"0" * 3_100_000)[0] == 413
+    assert send("2.2.3.3", *[JPEG] * 7)[0] == 413
+    assert send("2.2.3.4", *[JPEG + b"0" * 1_800_000] * 6)[0] == 413
     assert send("2.2.3.2", origin="https://example.com")[0] == 403
     assert len(posts) == before
     # If Discord is down the log is kept, the sender is told, and a repeat doesn't post again.

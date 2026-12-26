@@ -15,6 +15,9 @@ body{display:flex;flex-direction:column;height:100dvh;font:16px/1.45 system-ui,-
 #map{flex:1 1 45%;min-height:150px;background:#eef0ea;z-index:0}
 #map .leaflet-tile-pane{filter:saturate(.45) brightness(1.04)}
 #panel{flex:1 1 55%;overflow:auto;overscroll-behavior:contain;padding:0 16px calc(16px + env(safe-area-inset-bottom))}
+#map .leaflet-top{top:env(safe-area-inset-top)}
+#map .leaflet-right{right:env(safe-area-inset-right)}
+#map .leaflet-bottom{bottom:env(safe-area-inset-bottom)}
 header{padding-top:14px}
 h1{font-size:23px;line-height:1.1;margin:0;color:var(--maroon)}
 h2{font-size:21px;line-height:1.2;margin:4px 0 8px}
@@ -45,13 +48,32 @@ button,.btn{font:inherit;font-weight:600;min-height:44px;padding:9px 14px;border
 .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 label{display:block;margin:12px 0;font-weight:600}
 input,textarea{font:inherit;display:block;width:100%;margin-top:4px;padding:10px;border:1px solid #8b9385;border-radius:8px;background:#fff;color:var(--ink)}
+input[type=date]{appearance:none;-webkit-appearance:none;min-height:46px;text-align:left}
 #message{min-height:170px}
+fieldset{border:0;margin:12px 0;padding:0}
+legend{font-weight:600;padding:0}
+#photos{list-style:none;margin:8px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+#photos:empty{display:none}
+#photos li{position:relative;aspect-ratio:1}
+#photos img{width:100%;height:100%;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block}
+#photos button{position:absolute;top:0;right:0;width:44px;padding:0;border:0;background:none}
+#photos button span{width:28px;height:28px;border-radius:50%;background:#1d211c;color:#fff;font-size:18px;line-height:28px}
+#photohelp{margin:0}
 details{border-block:1px solid var(--line);margin:12px 0}
 summary{min-height:44px;padding:10px 0;font-weight:600;cursor:pointer}
 button:disabled{opacity:.6}
 #problem{color:#a30000;font-weight:600}
 .rules{background:#f3f5f0;padding:10px 12px;border-radius:8px}
-@media(min-width:760px),(orientation:landscape) and (max-height:500px){body{flex-direction:row-reverse}#panel{flex:0 0 min(400px,48%);height:100%}#map{flex:1;height:100%}}
+/* While someone writes a log on a phone, the form needs the room more than the map. */
+.writing #map{flex:0 0 max(96px,20%);min-height:0}
+/* An open keyboard can leave a portrait phone wider than it is tall. Keep it in one column. */
+@media(max-width:479px) and (max-height:420px){#map{display:none}}
+@media(min-width:760px),(min-width:480px) and (orientation:landscape) and (max-height:500px){
+body{flex-direction:row-reverse}
+#panel{flex:0 0 min(calc(400px + env(safe-area-inset-left)),52%);height:100%;padding-left:max(16px,env(safe-area-inset-left))}
+#map,.writing #map{flex:1;height:100%}}
+/* A laptop has no camera button: both would open the same file window. */
+@media(hover:hover) and (pointer:fine){#shoot{display:none}}
 </style>
 </head>
 <body>
@@ -80,11 +102,16 @@ button:disabled{opacity:.6}
 <form id="form" hidden>
 <label id="whatlabel" for="what">What is it?<input id="what" autocomplete="off" maxlength="200" placeholder="Name on the sign, or who told you"></label>
 <label for="seen">Date you went<input id="seen" type="date" required></label>
-<label for="photo">Photo of the sign or building<input id="photo" type="file" accept="image/*"></label>
+<fieldset id="shots"><legend>Photos of the sign or building</legend>
+<ul id="photos"></ul>
+<div class="row"><button type="button" id="shoot">Take a photo</button><button type="button" id="pick">Choose photos</button></div>
+<p id="photohelp" class="soft" role="status"></p>
+<input id="camera" type="file" accept="image/*" capture="environment" aria-label="Take a photo" hidden>
+<input id="photo" type="file" accept="image/*" multiple aria-label="Choose photos" hidden></fieldset>
 <label for="nick">Nickname for the credit (optional)<input id="nick" autocomplete="nickname" maxlength="40"></label>
 <label for="note">Anything else? (optional)<input id="note" autocomplete="off" maxlength="500"></label>
 <button id="send" class="main">Send it</button>
-<p class="soft">This goes privately to the map's maintainer, who checks it before it counts. Location data is removed from the photo.</p>
+<p class="soft">This goes privately to the map's maintainer, who checks it before it counts. Location data is removed from the photos.</p>
 <p id="problem" role="alert"></p>
 </form></div>
 <div id="done" hidden>
@@ -118,6 +145,11 @@ let logs = {}, unkept = false; // unkept: storage refused a save, so memory hold
 const load = () => { if (unkept) return; try { logs = JSON.parse(localStorage.getItem("upd-hunt")) || {}; } catch {} };
 load();
 const save = () => { try { localStorage.setItem("upd-hunt", JSON.stringify(logs)); unkept = false; } catch { unkept = true; } };
+// A log being written also stays here, because a phone can close the page while its camera is open.
+let drafts = {};
+const loadDrafts = () => { try { drafts = JSON.parse(localStorage.getItem("upd-hunt-draft")) || {}; } catch {} };
+const saveDrafts = () => { try { localStorage.setItem("upd-hunt-draft", JSON.stringify(drafts)); } catch {} };
+loadDrafts();
 const today = () => {
   const d = new Date();
   return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
@@ -181,6 +213,7 @@ function draw() {
     const s = status(c);
     text.append(el("b", c.title), el("small", s === "solved" ? "Solved: " + c.answer
       : s === "logged" ? (logs[c.code].sent ? "Sent: " : "Not sent yet: ") + KINDS[logs[c.code].kind]
+      : Object.hasOwn(drafts, c.code) ? "Started, not sent"
       : c.start ? "Good first stop" : c.code));
     b.append(el("div", badge(c), "dot " + s), text);
     if (here) b.append(el("i", far(metres(c))));
@@ -212,16 +245,23 @@ function open(code, push = true) {
   for (const id of ["question", "go", "logging"]) $(id).hidden = c.solved;
   if (location.protocol === "file:") $("logging").hidden = true;
   const old = Object.hasOwn(logs, code) ? logs[code] : null;
-  $("what").value = old?.what || "";
-  $("note").value = old?.note || "";
-  $("seen").value = old?.seen || today();
-  $("nick").value = old?.nick || logs.nick || "";
+  loadDrafts();
+  const draft = !c.solved && !(old?.id && !old.sent) && Object.hasOwn(drafts, code) ? drafts[code] : null;
+  const from = draft || old;
+  $("what").value = from?.what || "";
+  $("note").value = from?.note || "";
+  $("seen").value = from?.seen || today();
+  $("nick").value = from?.nick || logs.nick || "";
   $("undo").hidden = !old;
   $("done").hidden = !old;
   choose(null);
-  $("photo").value = "";
-  $("problem").textContent = "";
+  $("problem").textContent = notes.get(code) || "";
   if (old) show(c, old);
+  if (draft) { choose(draft.kind); $("done").hidden = true; }
+  photoCount = -1; // Not known until they're read.
+  forget(code);
+  $("photos").replaceChildren();
+  drawPhotos();
   drawPins();
   if (map) {
     outline?.remove();
@@ -238,6 +278,7 @@ function open(code, push = true) {
 }
 function home(push = true) {
   current = null;
+  document.body.classList.remove("writing");
   outline?.remove();
   $("cache").hidden = true;
   $("home").hidden = false;
@@ -256,13 +297,19 @@ $("choices").append(...Object.entries(KINDS).map(([k, label]) => {
   const b = el("button", label);
   b.type = "button";
   b.dataset.kind = k;
-  b.onclick = () => { choose(k); $("done").hidden = true; };
+  b.onclick = () => {
+    choose(k);
+    $("done").hidden = true;
+    if (Object.hasOwn(drafts, current.code)) keepDraft();
+    $("choices").scrollIntoView({ block: "start" });
+  };
   return b;
 }));
 function choose(k) {
   kind = k;
   for (const b of $("choices").children) b.setAttribute("aria-pressed", String(b.dataset.kind === k));
   $("form").hidden = !k;
+  document.body.classList.toggle("writing", !!k);
   $("whatlabel").hidden = !["found", "nosign"].includes(k);
   $("what").required = k === "found";
 }
@@ -274,7 +321,7 @@ function message(c, log) {
     "Visited: " + log.seen,
     log.note && "Note: " + log.note,
     log.nick && "Credit: " + log.nick,
-    log.photo && "I have a photo of it.",
+    log.photo && (log.photo > 1 ? `I have ${log.photo} photos of it.` : "I have a photo of it."),
     "Building ID: " + c.id,
     location.origin + location.pathname + "#" + c.code,
   ].filter(Boolean).join("\n");
@@ -301,10 +348,11 @@ function show(c, log) {
     what: log.what || KINDS[log.kind], evidence: message(c, log),
   });
 }
-// A photo waits here until its log is sent, so it survives a closed page and a dead signal.
-const spare = new Map();
+// Photos wait here until their log is sent, so they survive a closed page and a dead signal.
+const spare = new Map(), unsaved = new Set(); // unsaved: storage refused these, so memory holds the only copy.
 function store(mode, act) {
   return new Promise((done, fail) => {
+    setTimeout(() => fail(new Error("slow")), 10000); // Some phones never answer.
     const r = indexedDB.open("upd-hunt", 1);
     r.onupgradeneeded = () => r.result.createObjectStore("photos");
     r.onerror = () => fail(r.error);
@@ -315,10 +363,26 @@ function store(mode, act) {
     };
   });
 }
-const keepPhoto = (id, blob) => { spare.set(id, blob); return store("readwrite", (s) => s.put(blob, id)).then(() => true, () => false); };
-const readPhoto = (id) => spare.has(id) ? spare.get(id) : store("readonly", (s) => s.get(id)).catch(() => null);
-const dropPhoto = (id) => { spare.delete(id); return store("readwrite", (s) => s.delete(id)).catch(() => {}); };
+// Kept as plain bytes, because private browsing on iPhones refuses to store image files.
+const keepPhotos = async (id, blobs) => {
+  spare.set(id, blobs);
+  try {
+    const bytes = await Promise.all(blobs.map((b) => b.arrayBuffer()));
+    await store("readwrite", (s) => s.put(bytes, id));
+    unsaved.delete(id);
+    return true;
+  } catch { unsaved.add(id); return false; }
+};
+// Logs from before several photos were allowed hold one photo, not a list.
+const readPhotos = async (id) => {
+  const kept = spare.has(id) ? null : await store("readonly", (s) => s.get(id));
+  if (!spare.has(id)) spare.set(id, kept ? [].concat(kept).map((b) => new Blob([b], { type: "image/jpeg" })) : []);
+  return spare.get(id);
+};
+const dropPhotos = (id) => { spare.set(id, []); unsaved.delete(id); return store("readwrite", (s) => s.delete(id)).catch(() => {}); };
 
+// These match the receiver: 6 photos and 9 MB in one log.
+const MOST = 6, HEAVY = 1_500_000;
 // Redrawing the photo makes it small enough for mobile data and leaves its GPS data behind.
 async function shrink(file) {
   const url = URL.createObjectURL(file);
@@ -326,19 +390,140 @@ async function shrink(file) {
     const img = new Image();
     img.src = url;
     await img.decode();
-    const k = Math.min(1, 1800 / Math.max(img.naturalWidth, img.naturalHeight));
     const canvas = el("canvas");
-    canvas.width = Math.max(1, Math.round(img.naturalWidth * k));
-    canvas.height = Math.max(1, Math.round(img.naturalHeight * k));
-    const g = canvas.getContext("2d");
-    g.fillStyle = "#fff";
-    g.fillRect(0, 0, canvas.width, canvas.height);
-    g.drawImage(img, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise((ok) => canvas.toBlob(ok, "image/jpeg", 0.82));
-    if (!blob) throw new Error("empty");
+    let blob;
+    for (const [side, quality] of [[1800, .82], [1800, .6], [1200, .6]]) {
+      const k = Math.min(1, side / Math.max(img.naturalWidth, img.naturalHeight));
+      canvas.width = Math.max(1, Math.round(img.naturalWidth * k));
+      canvas.height = Math.max(1, Math.round(img.naturalHeight * k));
+      const g = canvas.getContext("2d");
+      g.fillStyle = "#fff";
+      g.fillRect(0, 0, canvas.width, canvas.height);
+      g.drawImage(img, 0, 0, canvas.width, canvas.height);
+      blob = await new Promise((ok) => canvas.toBlob(ok, "image/jpeg", quality));
+      if (blob && blob.size <= HEAVY) break;
+    }
+    canvas.width = canvas.height = 0; // iPhones run out of canvas memory otherwise.
+    if (!blob || blob.size > HEAVY) throw new Error("photo");
     return blob;
   } finally { URL.revokeObjectURL(url); }
 }
+
+const draftKey = (code) => "draft-" + code;
+// Photos that were saved but can't be read now are an error, never an empty list.
+async function readDraft(code) {
+  const key = draftKey(code), cached = spare.has(key);
+  loadDrafts();
+  const expected = !cached && Object.hasOwn(drafts, code) && drafts[code].photos;
+  let blobs = [];
+  try { blobs = await readPhotos(key); } catch (e) { if (expected) throw e; }
+  if (expected && !blobs.length) {
+    // Say it once. After that the log can go without them.
+    drafts[code].photos = 0;
+    saveDrafts();
+    note(code, "This phone lost your saved photos. Add them again, or send without them.");
+  }
+  return blobs;
+}
+// Another tab may have changed them, so look again unless memory holds the only copy.
+const forget = (code) => { if (!unsaved.has(draftKey(code))) spare.delete(draftKey(code)); };
+// What went wrong with a building's photos, kept so that leaving its page doesn't hide it.
+const notes = new Map();
+function note(code, text) {
+  if (text) notes.set(code, text); else notes.delete(code);
+  if (current?.code === code) $("problem").textContent = text;
+}
+const UNREADABLE = "This phone can't open your saved photos right now. Reload the page to try again.";
+let photoCount = 0, adding = 0, thumbs = [];
+// Changes to photos run one after another, so two quick ones never overwrite each other.
+let queue = Promise.resolve();
+const inTurn = (job) => queue = queue.then(job, job);
+// An empty log isn't worth keeping. Opening the camera keeps it anyway, in case the page is closed.
+function keepDraft(always = false) {
+  if (!current || !kind) return;
+  loadDrafts();
+  const d = { kind, what: $("what").value, seen: $("seen").value, note: $("note").value, nick: $("nick").value, photos: 0 };
+  if (photoCount < 0) d.photos = drafts[current.code]?.photos || 0;
+  else if (!unsaved.has(draftKey(current.code))) d.photos = photoCount;
+  if (always || photoCount || adding || d.what.trim() || d.note.trim()) drafts[current.code] = d;
+  else delete drafts[current.code];
+  saveDrafts();
+}
+function dropDraft(code) {
+  loadDrafts();
+  delete drafts[code];
+  saveDrafts();
+  dropPhotos(draftKey(code));
+}
+async function drawPhotos() {
+  const code = current?.code;
+  if (!code) return;
+  let blobs;
+  try { blobs = await readDraft(code); }
+  catch { note(code, UNREADABLE); return; }
+  if (current?.code !== code) return;
+  photoCount = blobs.length;
+  thumbs.forEach((u) => URL.revokeObjectURL(u));
+  thumbs = blobs.map((b) => URL.createObjectURL(b));
+  $("photos").replaceChildren(...thumbs.map((u, i) => {
+    const li = el("li"), img = el("img"), b = el("button");
+    img.src = u;
+    img.alt = `Photo ${i + 1}`;
+    b.type = "button";
+    b.setAttribute("aria-label", `Remove photo ${i + 1}`);
+    b.append(el("span", "×"));
+    b.onclick = () => removePhoto(code, blobs[i]);
+    li.append(img, b);
+    return li;
+  }));
+  const full = photoCount >= MOST;
+  $("shoot").textContent = photoCount ? "Take another photo" : "Take a photo";
+  $("shoot").disabled = $("pick").disabled = full || adding > 0;
+  $("photohelp").textContent = adding ? "Adding…" : photoCount ? `${photoCount} of ${MOST} photos added.${unsaved.has(draftKey(code)) ? " This browser can't save them, so keep this page open." : ""}` : `Up to ${MOST} photos.`;
+}
+async function addPhotos(files) {
+  const code = current?.code;
+  if (!code || !files.length) return;
+  adding++;
+  note(code, "");
+  drawPhotos();
+  await inTurn(async () => {
+    let bad = 0, over = 0, blob, kept;
+    for (const file of files) {
+      try { blob = await shrink(file); } catch { bad++; continue; }
+      forget(code);
+      try { kept = await readDraft(code); } catch { note(code, UNREADABLE); return; }
+      if (kept.length >= MOST) { over++; continue; }
+      await keepPhotos(draftKey(code), [...kept, blob]);
+    }
+    if (bad || over) note(code, [
+      bad === 1 ? "One photo can't be read. Choose another, or send without it." : bad && `${bad} photos can't be read. Choose others, or send without them.`,
+      over && `Only ${MOST} photos fit in one log, so ${over} ${over === 1 ? "was" : "were"} left out.`,
+    ].filter(Boolean).join(" "));
+  });
+  adding--;
+  await drawPhotos();
+  if (current?.code === code) keepDraft();
+}
+async function removePhoto(code, blob) {
+  await inTurn(async () => {
+    const left = (await readDraft(code)).filter((b) => b !== blob);
+    await (left.length ? keepPhotos(draftKey(code), left) : dropPhotos(draftKey(code)));
+  });
+  await drawPhotos();
+  if (current?.code === code) keepDraft();
+  ($("photos").querySelector("button") || $("pick")).focus({ preventScroll: true });
+}
+for (const [button, input] of [["shoot", "camera"], ["pick", "photo"]]) {
+  $(button).onclick = () => { keepDraft(true); $(input).click(); };
+  $(input).onchange = () => {
+    const files = [...$(input).files];
+    $(input).value = ""; // So the same photo can be chosen again after it's removed.
+    addPhotos(files);
+  };
+  $(input).addEventListener("cancel", () => keepDraft());
+}
+$("form").addEventListener("input", (e) => { if (e.target.type !== "file") keepDraft(); });
 
 const sending = new Set();
 async function deliver(code) {
@@ -348,18 +533,18 @@ async function deliver(code) {
   refresh(code);
   let result = {};
   try {
-    const photo = log.photo ? await readPhoto(log.id) : null;
+    const photos = log.photo ? await readPhotos(log.id).catch(() => []) : [];
     const body = new FormData();
-    if (log.photo && !photo) throw new Error("photo");
+    if (photos.length < Number(log.photo)) throw new Error("photo");
     for (const [k, v] of Object.entries({ id: log.id, code, osm: c.id, title: c.title, kind: log.kind, what: log.what, seen: log.seen, note: log.note, nick: log.nick })) body.append(k, v);
-    if (photo) body.append("photo", photo, "photo.jpg");
+    photos.forEach((p, i) => body.append("photo", p, `photo-${i + 1}.jpg`));
     // The receiver ignores an id it already has, so trying again is always safe.
-    const r = await fetch(SEND, { method: "POST", body, signal: AbortSignal.timeout?.(60000) });
+    const r = await fetch(SEND, { method: "POST", body, signal: AbortSignal.timeout?.(60000 + 30000 * photos.length) });
     const reply = await r.json();
     result = r.ok && reply.saved ? { sent: true, alerted: reply.alerted } : { error: reply.error || "The receiver refused it.", stuck: [400, 413].includes(r.status) };
   } catch (e) {
     result = e.message === "photo"
-      ? { error: "The browser lost the photo. Remove this log and send it again.", stuck: true }
+      ? { error: "The browser lost the photos. Remove this log and send it again.", stuck: true }
       : { error: "" };
   }
   sending.delete(log.id);
@@ -367,7 +552,7 @@ async function deliver(code) {
   if (logs[code]?.id === log.id) {
     Object.assign(logs[code], { error: "", stuck: false }, result);
     save();
-    if (result.sent) dropPhoto(log.id);
+    if (result.sent) dropPhotos(log.id);
   }
   refresh(code);
 }
@@ -393,34 +578,37 @@ const waiting = () => Object.keys(logs).filter((k) => byCode.has(k) && logs[k].i
 $("form").onsubmit = async (e) => {
   e.preventDefault();
   const c = current, visible = ["found", "nosign"].includes(kind);
-  const log = { id: "", kind, what: visible ? $("what").value.trim() : "", seen: $("seen").value, note: $("note").value.trim(), nick: $("nick").value.trim(), photo: false, sent: false };
+  const log = { id: "", kind, what: visible ? $("what").value.trim() : "", seen: $("seen").value, note: $("note").value.trim(), nick: $("nick").value.trim(), photo: 0, sent: false };
   if (kind === "found" && !log.what) { $("what").value = ""; $("what").reportValidity(); return; }
-  $("problem").textContent = "";
-  $("send").disabled = true;
+  note(c.code, "");
+  $("send").disabled = $("shots").disabled = $("logging").inert = true;
   try {
     log.id = crypto.randomUUID();
-    const file = $("photo").files[0];
-    if (file) {
-      let blob;
-      try { blob = await shrink(file); }
-      catch { $("problem").textContent = "This photo can't be read. Choose another, or send without one."; return; }
-      log.loose = !(await keepPhoto(log.id, blob));
-      log.photo = true;
+    if (photoCount || adding) {
+      await queue; // Photos still being added belong to this log.
+      if (notes.has(c.code)) return; // A photo was left out, so let them look before it goes.
+      forget(c.code);
+      let photos;
+      try { photos = await readDraft(c.code); } catch { note(c.code, UNREADABLE); return; }
+      if (notes.has(c.code)) return;
+      if (photos.length) log.loose = !(await keepPhotos(log.id, photos));
+      log.photo = photos.length;
     }
-  } finally { $("send").disabled = false; }
+  } finally { $("send").disabled = $("shots").disabled = $("logging").inert = false; }
   load(); // Another tab may have logged something since.
   if (logs[c.code]?.id && !logs[c.code].sent) {
-    dropPhoto(log.id);
+    dropPhotos(log.id);
     $("problem").textContent = "Another tab has a log for this building that hasn't been sent yet.";
     return;
   }
   logs[c.code] = log;
   logs.nick = log.nick;
   save();
+  dropDraft(c.code);
   drawPins();
   if (current === c) {
-    $("photo").value = "";
     choose(null);
+    drawPhotos();
     show(c, log);
     $("done").scrollIntoView({ block: "nearest" });
   }
@@ -432,7 +620,7 @@ addEventListener("online", sendWaiting);
 $("copy").onclick = async () => {
   try {
     await navigator.clipboard.writeText($("message").value);
-    $("copied").textContent = "Copied. Paste it in your chat and add the photo.";
+    $("copied").textContent = "Copied. Paste it in your chat and add any photos.";
   } catch {
     $("message").focus();
     $("message").select();
@@ -441,7 +629,7 @@ $("copy").onclick = async () => {
 };
 $("share").hidden = !navigator.share;
 $("share").onclick = () => navigator.share({ text: $("message").value }).catch(() => {});
-$("undo").onclick = () => { load(); if (logs[current.code]?.id) dropPhoto(logs[current.code].id); delete logs[current.code]; save(); open(current.code, false); };
+$("undo").onclick = () => { load(); if (logs[current.code]?.id) dropPhotos(logs[current.code].id); delete logs[current.code]; save(); open(current.code, false); };
 $("back").onclick = () => history.state?.list ? history.back() : home();
 $("todo").onclick = () => { todo = !todo; $("todo").setAttribute("aria-pressed", String(todo)); draw(); };
 
@@ -479,7 +667,9 @@ $("near").onclick = () => {
 };
 
 addEventListener("popstate", route);
-addEventListener("storage", () => { load(); if (!current) draw(); });
+addEventListener("storage", () => { load(); loadDrafts(); if (!current) draw(); else if (!adding) { forget(current.code); drawPhotos(); } });
+// A stop that's solved or gone takes no more logs, so nothing started for it can be sent.
+for (const code of Object.keys(drafts)) if (!byCode.has(code) || byCode.get(code).solved) dropDraft(code);
 draw();
 route();
 sendWaiting();

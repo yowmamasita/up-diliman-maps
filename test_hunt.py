@@ -80,7 +80,9 @@ def check_page():
             p.on("pageerror", lambda e: p.errors.append(str(e)))
             return p
 
-        for width, height in [(320, 568), (360, 740), (740, 360), (1400, 900)]:
+        sizes = [(280, 653), (320, 568), (360, 740), (412, 915), (480, 320), (568, 320), (740, 360),
+                 (844, 390), (600, 960), (768, 1024), (1024, 768), (1400, 900)]  # fmt: skip
+        for width, height in sizes:
             p = visit(width, height)
             p.goto(url)
             assert p.locator("#list button").count() == len(DATA)
@@ -101,11 +103,213 @@ def check_page():
             assert area["x"] <= spot["x"] <= area["x"] + area["width"], (width, spot)
             assert area["y"] <= spot["y"] <= area["y"] + area["height"], (width, spot)
             assert p.evaluate("document.getElementById('panel').scrollWidth <= document.getElementById('panel').clientWidth")
+            # The whole form fits sideways, can be scrolled to, and is big enough to tap.
+            p.locator("[data-kind=found]").click()
+            p.locator("#photo").set_input_files(["facility-preview.png"] * 2)
+            p.wait_for_function("document.querySelectorAll('#photos img').length === 2")
+            panel = p.locator("#panel").bounding_box()
+            controls = p.locator("#form button:visible, #form input:visible, #choices button")
+            assert controls.count() >= 12, (width, controls.count())
+            for control in controls.all():
+                control.scroll_into_view_if_needed()
+                box = control.bounding_box()
+                assert box["height"] >= 44 and box["width"] >= 44, (width, box)
+                assert box["x"] >= panel["x"] and box["x"] + box["width"] <= panel["x"] + panel["width"], (width, box)
+                assert box["y"] >= -1 and box["y"] + box["height"] <= height + 1, (width, box)
+            assert p.evaluate("document.documentElement.scrollWidth") == width
+            assert p.evaluate("document.getElementById('panel').scrollWidth <= document.getElementById('panel').clientWidth")
+            assert p.locator("#panel").bounding_box()["height"] >= height * .5, width
             p.go_back()
             p.wait_for_function("!document.getElementById('home').hidden")
             assert not p.errors, p.errors
             p.context.close()
             print("Hunt page passed at", width)
+
+        # An open keyboard leaves a portrait phone wider than tall. The form keeps the full width.
+        p = visit(360, 740)
+        p.goto(url + "#" + OPEN["code"])
+        p.locator("[data-kind=found]").click()
+        p.set_viewport_size({"width": 360, "height": 300})
+        assert p.locator("#panel").bounding_box()["width"] == 360
+        p.locator("#what").click()
+        assert p.locator("#what").bounding_box()["y"] < 256
+        p.context.close()
+
+        # Photos from the camera add up, survive a closed page, and all arrive with the log.
+        p = visit(has_touch=True, is_mobile=True)
+        shown = "n => document.querySelectorAll('#photos img').length === n && !document.getElementById('photohelp').textContent.startsWith('Adding')"
+        p.goto(url + "#" + OPEN["code"])
+        p.locator("[data-kind=found]").tap()
+        assert p.locator("#camera").get_attribute("capture") == "environment"
+        for n in (1, 2):
+            with p.expect_file_chooser() as chooser:
+                p.locator("#shoot").tap()
+            assert not chooser.value.is_multiple()
+            chooser.value.set_files("facility-preview.png")
+            p.wait_for_function(shown, arg=n)
+        assert p.locator("#shoot").inner_text() == "Take another photo"
+        p.locator("#what").fill("Half-typed name")
+        p.reload()
+        p.wait_for_function(shown, arg=2)
+        assert p.locator("#what").input_value() == "Half-typed name"
+        # Private browsing on iPhones stores bytes but not image files.
+        assert p.evaluate("code => store('readonly', (s) => s.get('draft-' + code)).then((k) => k.every((b) => b instanceof ArrayBuffer))", OPEN["code"])
+        # Another building doesn't show them, and the list says this one isn't finished.
+        p.locator("#back").tap()
+        assert "Started, not sent" in p.locator("#list button").nth(1).inner_text()
+        p.locator("#list button").first.tap()
+        p.locator("[data-kind=found]").tap()
+        p.wait_for_timeout(200)
+        assert p.locator("#photos img").count() == 0
+        p.locator("#back").tap()
+        assert "Started" not in p.locator("#list button").first.inner_text()
+        p.locator("#list button").nth(1).tap()
+        p.wait_for_function(shown, arg=2)
+        # Several at once from the gallery stop at six, and an unreadable one loses none of the others.
+        with p.expect_file_chooser() as chooser:
+            p.locator("#pick").tap()
+        assert chooser.value.is_multiple()
+        bad = {"name": "x.jpg", "mimeType": "image/jpeg", "buffer": b"not a photo"}
+        good = {"name": "y.png", "mimeType": "image/png", "buffer": Path("facility-preview.png").read_bytes()}
+        chooser.value.set_files([good, bad, good, good, good, good])
+        p.wait_for_function(shown, arg=6)
+        problem = p.locator("#problem").inner_text()
+        assert "One photo can't be read" in problem and "1 was left out" in problem, problem
+        assert p.locator("#shoot").is_disabled() and p.locator("#pick").is_disabled()
+        p.locator("[aria-label='Remove photo 1']").tap()
+        p.wait_for_function(shown, arg=5)
+        p.reload()
+        p.wait_for_function(shown, arg=5)
+        p.locator("[aria-label='Remove photo 5']").tap()
+        p.wait_for_function(shown, arg=4)
+        p.locator("#send").tap()
+        p.wait_for_function("document.getElementById('sent').textContent.startsWith('Sent.')")
+        assert p.evaluate("lastForm.getAll('photo').map((f) => f.name + f.type).join()") == ",".join(
+            f"photo-{i}.jpgimage/jpeg" for i in range(1, 5)
+        )
+        assert "4 photos" in p.locator("#message").input_value()
+        assert p.evaluate("localStorage.getItem('upd-hunt-draft')") == "{}"
+        # Nothing is left behind on the phone once it's sent.
+        left = p.evaluate("""() => new Promise((done) => { const r = indexedDB.open('upd-hunt', 1);
+            r.onsuccess = () => { const q = r.result.transaction('photos').objectStore('photos').getAllKeys();
+            q.onsuccess = () => done(q.result); }; })""")
+        assert left == [], left
+        # Sent while a photo is still being added, the log waits for it.
+        p.locator("[data-kind=found]").tap()
+        p.locator("#what").fill("Annex")
+        p.evaluate("""() => { const real = HTMLCanvasElement.prototype.toBlob;
+            HTMLCanvasElement.prototype.toBlob = function (...a) { setTimeout(() => real.apply(this, a), 400); }; }""")
+        p.locator("#photo").set_input_files("facility-preview.png")
+        p.locator("#send").tap()
+        p.wait_for_function("lastForm.getAll('photo').length === 1 && document.getElementById('sent').textContent.startsWith('Sent.')")
+        assert not p.errors, p.errors
+        p.context.close()
+
+        # An unreadable photo stops a send that was already under way, so nothing goes missing unseen.
+        p = visit()
+        p.goto(url + "#" + OPEN["code"])
+        p.locator("[data-kind=gone]").click()
+        p.evaluate("""() => { const real = shrink; window.slow = true;
+            shrink = async (f) => { while (window.slow) await new Promise((r) => setTimeout(r, 20)); return real(f); }; }""")
+        p.locator("#photo").set_input_files([good, bad])
+        p.locator("#send").click()
+        assert p.evaluate("document.getElementById('shots').disabled && document.getElementById('send').disabled")
+        p.evaluate("window.slow = false")
+        p.wait_for_function("document.getElementById('problem').textContent.includes('be read')")
+        p.wait_for_function("!document.getElementById('send').disabled")
+        assert not p.context.sends and p.locator("#form").is_visible()
+        p.wait_for_function(shown, arg=1)
+        # The same when they leave for another building before the photo turns out to be unreadable.
+        p.evaluate("window.slow = true")
+        p.locator("#photo").set_input_files([bad])
+        p.locator("#send").click()
+        assert p.evaluate("document.getElementById('logging').inert")
+        p.locator("#back").click()
+        p.locator("#list button").first.click()
+        p.evaluate("window.slow = false")
+        p.wait_for_function("!document.getElementById('send').disabled")
+        assert p.locator("#problem").inner_text() == ""
+        assert not p.context.sends
+        p.locator("#back").click()
+        p.locator("#list button").nth(1).click()
+        p.wait_for_function("document.getElementById('problem').textContent.includes('be read')")
+        p.wait_for_function(shown, arg=1)
+        # A second tab's photos show up here and go out with the log.
+        q = p.context.new_page()
+        q.goto(url + "#" + OPEN["code"])
+        q.wait_for_function(shown, arg=1)
+        q.locator("#photo").set_input_files([good])
+        q.wait_for_function(shown, arg=2)
+        p.wait_for_function(shown, arg=2)
+        # Saved photos that can't be read back block the send instead of vanishing.
+        p.reload()
+        p.wait_for_function(shown, arg=2)
+        p.evaluate("window.realStore = store; store = () => Promise.reject(new Error('slow')); 0")
+        p.locator("#send").click()
+        p.wait_for_function("document.getElementById('problem').textContent.includes('open your saved photos')")
+        assert not p.context.sends
+        p.evaluate("store = realStore; 0")
+        p.locator("#send").click()
+        p.wait_for_function("document.getElementById('sent').textContent.startsWith('Sent.')")
+        assert p.evaluate("lastForm.getAll('photo').length") == 2
+        # Without room to save them, the page says so and still sends them.
+        p.evaluate("store = () => Promise.reject(new Error('full')); 0")
+        p.locator("[data-kind=gone]").click()
+        p.locator("#photo").set_input_files([good])
+        p.wait_for_function("document.getElementById('photohelp').textContent.includes('keep this page open')")
+        p.locator("#send").click()
+        p.wait_for_function("lastForm.getAll('photo').length === 1 && document.getElementById('sent').textContent.startsWith('Sent.')")
+        assert not p.errors, p.errors
+        p.context.close()
+
+        # Saved photos the phone has thrown away are reported once, and the log can still go.
+        p = visit()
+        p.goto(url + "#" + OPEN["code"])
+        p.locator("[data-kind=gone]").click()
+        p.locator("#photo").set_input_files([good])
+        p.wait_for_function(shown, arg=1)
+        p.evaluate("code => store('readwrite', (s) => s.delete('draft-' + code))", OPEN["code"])
+        p.reload()
+        p.wait_for_function("document.getElementById('problem').textContent.includes('lost your saved photos')")
+        p.locator("#send").click()
+        p.wait_for_function("document.getElementById('sent').textContent.startsWith('Sent.')")
+        assert not p.errors, p.errors
+        p.context.close()
+
+        # A draft for a building that has since been solved is cleared.
+        p = visit()
+        p.goto(url + "#" + DATA[0]["code"])
+        p.locator("[data-kind=gone]").click()
+        p.locator("#photo").set_input_files([good])
+        p.wait_for_function(shown, arg=1)
+        p.goto(url.replace("hunt.html", "solved.html"))
+        assert p.evaluate("localStorage.getItem('upd-hunt-draft')") == "{}"
+        p.wait_for_function("store('readonly', (s) => s.getAllKeys()).then((k) => k.length === 0)")
+        p.context.close()
+
+        # A photo that stays heavy is squeezed under the limit for one log.
+        p = visit()
+        p.goto(url)
+        size = p.evaluate("""async () => { const c = document.createElement('canvas'); c.width = 4000; c.height = 3000;
+            const g = c.getContext('2d'), d = g.createImageData(4000, 3000), w = new Uint32Array(d.data.buffer);
+            for (let i = 0; i < w.length; i++) w[i] = Math.random() * 2 ** 32 | 0xff000000;
+            g.putImageData(d, 0, 0); const b = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', .9));
+            return (await shrink(b)).size; }""")
+        assert 0 < size <= 1_500_000, size
+        p.context.close()
+
+        # A log saved by the older page, with one photo, still sends.
+        p = visit()
+        p.goto(url)
+        p.evaluate("""async (code) => { const id = crypto.randomUUID();
+            await store('readwrite', (s) => s.put(new Blob(['x'], { type: 'image/jpeg' }), id));
+            localStorage.setItem('upd-hunt', JSON.stringify({[code]:
+                {id, kind: 'gone', what: '', seen: '2026-12-26', note: '', nick: '', photo: true}})); }""", OPEN["code"])
+        p.goto(url + "#" + OPEN["code"])
+        p.reload()
+        p.wait_for_function("document.getElementById('sent').textContent.startsWith('Sent.')")
+        assert p.evaluate("lastForm.getAll('photo').length") == 1
+        p.context.close()
 
         # Log a find, reload, and remove it.
         p = visit(permissions=["clipboard-read", "clipboard-write"])
@@ -130,9 +334,9 @@ def check_page():
         p.context.replies[:] = [None, None]
         p.locator("[data-kind=found]").click()
         p.locator("#photo").set_input_files({"name": "x.jpg", "mimeType": "image/jpeg", "buffer": b"not a photo"})
-        p.locator("#send").click()
         p.wait_for_function("document.getElementById('problem').textContent.includes('be read')")
         p.locator("#photo").set_input_files("facility-preview.png")
+        p.wait_for_function("document.querySelectorAll('#photos img').length === 1")
         p.locator("#send").click()
         p.wait_for_function("document.getElementById('sent').textContent.startsWith('Not sent yet')")
         first = p.evaluate("lastForm.get('id')")
@@ -295,7 +499,7 @@ def check_page():
             {id: crypto.randomUUID(), kind: 'gone', what: '', seen: '2026-12-26', note: '', nick: '', photo: true}}))""", OPEN["code"])
         p.goto(url + "#" + OPEN["code"])
         p.reload()
-        p.wait_for_function("document.getElementById('sent').textContent.includes('lost the photo')")
+        p.wait_for_function("document.getElementById('sent').textContent.includes('lost the photos')")
         assert not p.context.sends and not p.errors
         p.context.close()
         browser.close()
