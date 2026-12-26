@@ -1,5 +1,6 @@
 """Checks the field-visit game (hunt.html) in a browser, with the network cut off from map tiles."""
 
+import csv
 import json
 import re
 import tempfile
@@ -29,6 +30,11 @@ def check_data():
     category = {f["id"]: f["properties"]["category"] for f in buildings}
     listed = [r["code"] for r in caches() if category.get(r["osm_id"], "housing") not in RESIDENTIAL]
     assert [c["code"] for c in DATA] == listed
+    # The mapped campus line takes in parts of neighbouring barangays, which aren't campus.
+    with open("building-review.csv", newline="") as fp:
+        barangay = {r["osm_id"]: r["barangay"] for r in csv.DictReader(fp)}
+    for r in caches():
+        assert barangay.get(r["osm_id"], "U.P. Campus") == "U.P. Campus", r["code"]
     for c in DATA:
         assert c["solved"] == (category[c["id"]] != "unknown"), c["code"]
         assert not c["solved"] or c["answer"], c["code"]
