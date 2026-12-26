@@ -7,6 +7,7 @@ An open map of every building on the University of the Philippines Diliman campu
 This is a community project. It is not affiliated with or endorsed by the University of the Philippines.
 
 **[Open the building explorer](https://yowmamasita.github.io/up-diliman-maps/)**. It opens on the confirmed UP facilities. You can zoom in, search, and click any building to see its evidence. From there you can also open:
+- the [building hunt](https://yowmamasita.github.io/up-diliman-maps/hunt.html), a phone page for visiting mystery buildings and logging what you find;
 - the [imagery viewer](https://yowmamasita.github.io/up-diliman-maps/map-viewer.html), an OpenStreetMap base with drone imagery;
 - the [evidence review](https://yowmamasita.github.io/up-diliman-maps/review.html);
 - the [facility atlas](https://yowmamasita.github.io/up-diliman-maps/facilities.html);
@@ -56,7 +57,7 @@ uv pip install -r requirements.txt
 .venv/bin/python build.py          # about 30 seconds; writes the map, explorer, review and atlas
 .venv/bin/python counts.py --ci    # lists the totals your change moved; no need to commit counts.json
 .venv/bin/python audit.py
-.venv/bin/python test_contribute.py && .venv/bin/python test_affiliation.py && .venv/bin/python test_facilities.py && .venv/bin/python test_review.py && .venv/bin/python test_site.py
+.venv/bin/python test_contribute.py && .venv/bin/python test_affiliation.py && .venv/bin/python test_facilities.py && .venv/bin/python test_review.py && .venv/bin/python test_site.py && .venv/bin/python test_hunt.py
 ```
 
 Open `buildings.html` or `review.html` in a browser. [BUILD.md](BUILD.md) has the method, coordinates, sources and caveats.
@@ -69,6 +70,7 @@ Open `buildings.html` or `review.html` in a browser. [BUILD.md](BUILD.md) has th
 | `source/queue-review.tsv` | Research notes on unresolved buildings, including leads not yet applied |
 | `source/oca.tsv`, `annex.tsv` | Matches to the campus architect directory and the 2023 building inventory |
 | `source/groups.tsv`, `group-members.tsv` | Reviewed areas that OSM has no outline for, and the buildings in each. A row in `affiliations.tsv` wins over a group |
+| `source/hunt.tsv` | The building hunt: which buildings to visit, the question and hint for each, and who found it |
 | `source/settlements.*` | The settlement study, with the reason each remaining building is held back |
 | `source/diliman.osm.pbf` | The OpenStreetMap snapshot everything is built from |
 | `site/index.html` | The imagery viewer, published on GitHub Pages as `map-viewer.html` |

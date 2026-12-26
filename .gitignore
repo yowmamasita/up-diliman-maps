@@ -14,6 +14,7 @@ buildings.geojson
 building-review.csv
 unresolved.csv
 review.html
+hunt.html
 facilities.html
 facilities.csv
 facilities.geojson
@@ -38,3 +39,4 @@ ludip-1.jpg
 UPDMap.pdf
 zoning.pdf
 /preview.png
+.wrangler/
