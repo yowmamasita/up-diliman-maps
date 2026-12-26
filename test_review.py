@@ -176,8 +176,8 @@ def check_browser():
             p.wait_for_selector("#record")
             assert p.locator("#record h2").inner_text() == "Solidor Hall"
             # Provisional records keep the explorer's link back to the review.
-            p.goto(Path("buildings.html").resolve().as_uri() + "#w531365576")
-            p.locator('#info a[href="review.html#w531365576"]').click()
+            p.goto(Path("buildings.html").resolve().as_uri() + "#w794301954")
+            p.locator('#info a[href="review.html#w794301954"]').click()
             p.wait_for_selector("#record")
             assert "Crafts and Interior Design" in p.locator("#record").inner_text()
             p.locator("#totals button").nth(4).click()

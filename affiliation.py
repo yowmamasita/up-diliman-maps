@@ -62,6 +62,8 @@ REVIEWED_NAMES = {
     "w126381534",
     "w1103969458",
     "w1160431731",
+    "w183246490",
+    "w531365576",
 }
 
 # Buildings that OSM draws twice. The key is dropped and the value kept.

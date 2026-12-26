@@ -5,9 +5,9 @@
     "external": 175,
     "housing": 1000,
     "mixed": 223,
-    "site": 118,
+    "site": 104,
     "unknown": 888,
-    "up": 195
+    "up": 209
   },
   "review_rows": 5230,
   "unresolved": 888,
@@ -16,11 +16,11 @@
     "external": 22,
     "housing": 158,
     "mixed": 31,
-    "site": 50,
+    "site": 42,
     "unknown": 888,
-    "up": 17
+    "up": 25
   },
-  "site_to_up": 43,
+  "site_to_up": 49,
   "states": {
     "Boundary check": 111,
     "Conflict or lead": 117,
@@ -29,6 +29,6 @@
   },
   "lead_scope": 119,
   "largest_grid_cell": 47,
-  "up_facilities": 195,
-  "facility_edges": 2326
+  "up_facilities": 209,
+  "facility_edges": 2421
 }
