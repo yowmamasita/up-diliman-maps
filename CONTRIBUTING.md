@@ -53,7 +53,7 @@ Use your building's ID in place of `w123456789`. `add` replaces the row if the b
 
 These rules keep the map trustworthy. A pull request that breaks them will be asked to change.
 
-- **`up`** needs a record that names or locates *this* footprint: a directory entry, the 2023 inventory, a plan label or a UP unit page.
+- **`up`** needs a record that names or locates *this* footprint: a directory entry, the 2023 inventory, a plan label or a UP unit page. A sign on the building itself that names a UP unit or facility also counts. Say in `basis` what it reads, where you saw it and when. A banner, a gate sign or a sign on a neighbouring building is only a lead.
 - **`site`** is for association without such a record, e.g. a shed inside a fenced UP compound. Say what links it.
 - **Proximity, barangay, the campus boundary line, residential building form and historic land use never establish UP affiliation.** A single map pin outside the footprint is a lead, not a match.
 - **`unknown` is a valid answer.** Use it when the evidence is missing or conflicts.

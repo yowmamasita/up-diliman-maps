@@ -15,7 +15,7 @@ This is a community project. It is not affiliated with or endorsed by the Univer
 
 ## Help wanted: what's left to do
 
-There are 11,637 mapped footprints. 195 are confirmed UP facilities and **888 are still unresolved**. You can help even if you don't write code.
+There are 11,637 mapped footprints. 211 are confirmed UP facilities and **888 are still unresolved**. You can help even if you don't write code.
 
 | # | Task | Size | Who can help |
 |---|---|---|---|
@@ -24,7 +24,7 @@ There are 11,637 mapped footprints. 195 are confirmed UP facilities and **888 ar
 | 3 | **Name the big unknown buildings.** 23 unresolved footprints are 300 m² or larger, e.g. the block between Romulo Hall and the School of Economics, the block north of DOST-ASTI, and the large roofs between Pael and the BAI compound. Most have no online listing at all; a few have only weak leads. | 23 | **People on campus** (a photo of a building sign is enough) |
 | 4 | **Settle two status questions.** Is the former CASAA site gone? Is the Citimall block in use? | 2 | People on campus |
 | 5 | **Check the held-back settlement buildings.** About 3,700 settlement footprints now count as community. Others were held back because they sit beside a school, office, research compound or housing area, or because the plan and the UP CIDS study differ. The `hold` column in [settlements.tsv](source/settlements.tsv) gives the reason for each. The largest groups are Pook Arboretum (132), RIPADA (100) and Pook Amorsolo (83). | 494 | Researchers |
-| 6 | **Match the directory records.** 124 of the 315 entries in the [campus architect's directory](https://oca-upd-portal.netlify.app/buildings/upd) aren't cited by any row in `oca.tsv`, `review-pins.tsv` or `affiliations.tsv` yet. Some are demolished or planned; others have no pin, e.g. Music Annex, Engineering Library and the CVM buildings. | 124 | Anyone |
+| 6 | **Match the directory records.** 123 of the 315 entries in the [campus architect's directory](https://oca-upd-portal.netlify.app/buildings/upd) aren't linked from any row in `oca.tsv`, `review-pins.tsv` or `affiliations.tsv` yet. Some are demolished or planned; others have no pin, e.g. Music Annex, Engineering Library and the CVM buildings. | 123 | Anyone |
 | 7 | **Recheck two doubtful records.** The east block of Atencio-Libunao Hall `w117041548` (is it Libunao Hall Bldg 2?) and the Community Affairs Building location. | 2 | Anyone |
 | 8 | **Measure buildings on site.** Gonzalez and Vinzons need dated, dimensioned exterior drawings to check the footprints. No as-built BIM file has been found for any building. | 2+ | Architects, surveyors |
 | 9 | **Fix OpenStreetMap upstream.** Add names you know first-hand to [OSM](https://www.openstreetmap.org/relation/20670730), then refresh the snapshot. | ongoing | OSM mappers |
@@ -40,7 +40,7 @@ Good evidence includes a UP web page, the [campus architect directory](https://o
 
 ### The evidence rules
 
-- **`up`** needs a record that names *this* building, such as a directory entry, inventory line, plan label or unit page.
+- **`up`** needs a record that names *this* building, such as a directory entry, inventory line, plan label or unit page, or a sign on the building itself.
 - **`site`** (likely UP) covers an annex or shed inside a UP compound when no record names it.
 - Being near a UP building, inside the campus line, in a barangay, or shaped like a house **never** makes a building UP.
 - Don't trace from Google, Esri or other imagery or maps. Look, then cite. Never copy Google Maps data into OpenStreetMap.
