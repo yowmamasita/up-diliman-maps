@@ -68,10 +68,11 @@ Building outlines come from OpenStreetMap. Fix outlines and names [in OSM](https
 
 ## Code changes
 
-Keep build scripts offline and reproducible. Add a regression test for each bug you fix. Run `audit.py` and all five test files before opening a pull request. Every push to `main` rebuilds the site and publishes it to GitHub Pages.
+Keep build scripts offline and reproducible. Add a regression test for each bug you fix. Run `audit.py` and all six test files before opening a pull request. Every push to `main` rebuilds the site and publishes it to GitHub Pages.
 
 ## For maintainers
 
+- **Building hunt:** a building in `source/hunt.tsv` is marked solved once its evidence row gives it a category other than `unknown`. To credit the finder, fill in `found_by` (a nickname they agreed to) and `found_on`. Keep each `code` for good, because people share links to it. Never add a building that looks like a private home.
 - The pull request's **Building totals** summary shows what moved. Check that it matches the claim. It is the only check on totals: CI accepts whatever the evidence produces, and warns when more than 25 buildings change category at once.
 - To apply an issue, run `contribute.py add` with the reporter's evidence and put `Closes #123` in the pull request.
 - `counts.json` can lag behind merged evidence without breaking anything. Refresh it now and then with `build.py`, then `counts.py --write`. A changed `footprints` total always fails, because evidence can't move it.
