@@ -94,6 +94,7 @@ Path("map.html").write_text(
 )
 files = [
     *Path("source/roofs").glob("*.jpg"),
+    *(f for f in Path("vendor").rglob("*") if f.is_file()),
     *map(
         Path,
         [

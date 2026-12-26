@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>UP Diliman campus map</title>
 <meta name="description" content="Open map of every building on the UP Diliman campus, coloured by use, with the evidence for each.">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <style>
   :root { --fg:#1d211c; --muted:#5d6559; --line:#d9ddd4; --bg:#fff; --accent:#7b1113; }
   * { box-sizing: border-box; }
@@ -76,7 +76,7 @@
   <section id="info" aria-live="polite" hidden></section>
   <details id="drone" hidden><summary>Drone imagery credits (CC BY 4.0)</summary><ul id="droneList"></ul></details>
 </aside>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="vendor/leaflet/leaflet.js"></script>
 <script>
 // Colours and labels follow affiliation.py.
 const CLASSES = {

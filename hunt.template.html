@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>UPD Building Hunt</title>
 <meta name="description" content="Visit the UP Diliman buildings nobody can identify online, and log what you find.">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <style>
 :root{color-scheme:light;--ink:#1d211c;--soft:#565e52;--line:#d9ddd4;--maroon:#7b1113;--green:#00713a;--pink:#ff4fd8}
 *{box-sizing:border-box;min-width:0}
@@ -99,7 +99,7 @@ button:disabled{opacity:.6}
 <button id="undo" class="plain" hidden>Remove my log from this phone</button>
 </section>
 </main>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="vendor/leaflet/leaflet.js"></script>
 <script>
 const CACHES = /*CACHES*/;
 const SEND = "https://upd-hunt.bensarmiento.workers.dev/log";
