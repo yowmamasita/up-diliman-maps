@@ -66,7 +66,8 @@ def check():
     same, before = str(uuid.uuid4()), len(posts)
     with ThreadPoolExecutor(4) as pool:
         got = list(pool.map(lambda _: send("1.1.1.2", JPEG, id=same), range(4)))
-    assert all(s == 200 for s, _ in got), got
+    # Those that overlap the first are told to wait, never that the alert failed.
+    assert (200, ok) in got and all(g == (200, ok) or g[0] == 503 for g in got), got
     assert send("1.1.1.2", id=same) == (200, ok)
     assert len(posts) == before + 1
     # Bad input is refused and never posted.

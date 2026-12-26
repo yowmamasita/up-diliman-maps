@@ -114,10 +114,10 @@ const byCode = new Map(CACHES.map((c) => [c.code, c]));
 let current = null, kind = null, here = null, watch = null, todo = false;
 
 // Logs live on this phone only. Private browsing can refuse storage, so keep a copy in memory.
-let logs = {};
-const load = () => { try { logs = JSON.parse(localStorage.getItem("upd-hunt")) || {}; } catch {} };
+let logs = {}, unkept = false; // unkept: storage refused a save, so memory holds the only copy.
+const load = () => { if (unkept) return; try { logs = JSON.parse(localStorage.getItem("upd-hunt")) || {}; } catch {} };
 load();
-const save = () => { try { localStorage.setItem("upd-hunt", JSON.stringify(logs)); } catch {} };
+const save = () => { try { localStorage.setItem("upd-hunt", JSON.stringify(logs)); unkept = false; } catch { unkept = true; } };
 const today = () => {
   const d = new Date();
   return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
@@ -210,6 +210,7 @@ function open(code, push = true) {
   $("state").textContent = c.solved ? `Solved: ${c.answer}.${c.by ? ` First found by ${c.by}${c.on ? " on " + c.on : ""}.` : ""}` : "";
   // A solved stop needs no visit, but a log on this phone can still be read or removed.
   for (const id of ["question", "go", "logging"]) $(id).hidden = c.solved;
+  if (location.protocol === "file:") $("logging").hidden = true;
   const old = Object.hasOwn(logs, code) ? logs[code] : null;
   $("what").value = old?.what || "";
   $("note").value = old?.note || "";
@@ -281,12 +282,15 @@ function message(c, log) {
 function show(c, log) {
   $("message").value = message(c, log);
   const busy = sending.has(log.id);
+  // One log at a time: a new one would replace an earlier log that hasn't gone out.
+  $("logging").hidden = c.solved || location.protocol === "file:" || !!(log.id && !log.sent);
   $("copied").textContent = "";
   $("done").hidden = false;
   $("sent").textContent = busy ? "Sending…"
     : log.sent && log.alerted ? "Sent. Thank you! It counts on the map once it's checked."
     : log.sent ? "Saved, but the maintainer wasn't alerted. Please also tell them you sent it."
     : log.error ? "Not sent: " + log.error
+    : log.id && (unkept || log.loose) ? "Not sent yet. This browser can't save it, so keep this page open until it sends."
     : log.id ? "Not sent yet. It's saved on this phone and will send when you open this page with a signal."
     : "Saved on this phone only. Choose an answer above to send it.";
   $("again").hidden = busy || log.sent || !log.id;
@@ -311,7 +315,7 @@ function store(mode, act) {
     };
   });
 }
-const keepPhoto = (id, blob) => { spare.set(id, blob); return store("readwrite", (s) => s.put(blob, id)).catch(() => {}); };
+const keepPhoto = (id, blob) => { spare.set(id, blob); return store("readwrite", (s) => s.put(blob, id)).then(() => true, () => false); };
 const readPhoto = (id) => spare.has(id) ? spare.get(id) : store("readonly", (s) => s.get(id)).catch(() => null);
 const dropPhoto = (id) => { spare.delete(id); return store("readwrite", (s) => s.delete(id)).catch(() => {}); };
 
@@ -346,18 +350,22 @@ async function deliver(code) {
   try {
     const photo = log.photo ? await readPhoto(log.id) : null;
     const body = new FormData();
-    const note = log.photo && !photo ? (log.note + " (The photo was lost on the phone.)").trim().slice(-500) : log.note;
-    for (const [k, v] of Object.entries({ id: log.id, code, osm: c.id, title: c.title, kind: log.kind, what: log.what, seen: log.seen, note, nick: log.nick })) body.append(k, v);
+    if (log.photo && !photo) throw new Error("photo");
+    for (const [k, v] of Object.entries({ id: log.id, code, osm: c.id, title: c.title, kind: log.kind, what: log.what, seen: log.seen, note: log.note, nick: log.nick })) body.append(k, v);
     if (photo) body.append("photo", photo, "photo.jpg");
     // The receiver ignores an id it already has, so trying again is always safe.
     const r = await fetch(SEND, { method: "POST", body, signal: AbortSignal.timeout?.(60000) });
     const reply = await r.json();
-    result = r.ok && reply.saved ? { sent: true, alerted: reply.alerted } : { error: reply.error || "The receiver refused it." };
-  } catch { result = { error: "" }; }
+    result = r.ok && reply.saved ? { sent: true, alerted: reply.alerted } : { error: reply.error || "The receiver refused it.", stuck: [400, 413].includes(r.status) };
+  } catch (e) {
+    result = e.message === "photo"
+      ? { error: "The browser lost the photo. Remove this log and send it again.", stuck: true }
+      : { error: "" };
+  }
   sending.delete(log.id);
   load();
   if (logs[code]?.id === log.id) {
-    Object.assign(logs[code], { error: "" }, result);
+    Object.assign(logs[code], { error: "", stuck: false }, result);
     save();
     if (result.sent) dropPhoto(log.id);
   }
@@ -367,7 +375,20 @@ function refresh(code) {
   if (!current) draw();
   else if (current.code === code && Object.hasOwn(logs, code)) show(current, logs[code]);
 }
-function sendWaiting() { for (const code of Object.keys(logs)) if (byCode.has(code)) deliver(code); }
+// One at a time, and again a minute later while anything is still waiting.
+let round = false, timer = 0;
+async function sendWaiting() {
+  if (round) return;
+  round = true;
+  for (const code of waiting()) await deliver(code);
+  round = false;
+  later();
+}
+function later() {
+  clearTimeout(timer);
+  if (waiting().length) timer = setTimeout(sendWaiting, 70000);
+}
+const waiting = () => Object.keys(logs).filter((k) => byCode.has(k) && logs[k].id && !logs[k].sent && !logs[k].stuck);
 
 $("form").onsubmit = async (e) => {
   e.preventDefault();
@@ -383,12 +404,16 @@ $("form").onsubmit = async (e) => {
       let blob;
       try { blob = await shrink(file); }
       catch { $("problem").textContent = "This photo can't be read. Choose another, or send without one."; return; }
-      await keepPhoto(log.id, blob);
+      log.loose = !(await keepPhoto(log.id, blob));
       log.photo = true;
     }
   } finally { $("send").disabled = false; }
   load(); // Another tab may have logged something since.
-  if (logs[c.code]?.id) dropPhoto(logs[c.code].id);
+  if (logs[c.code]?.id && !logs[c.code].sent) {
+    dropPhoto(log.id);
+    $("problem").textContent = "Another tab has a log for this building that hasn't been sent yet.";
+    return;
+  }
   logs[c.code] = log;
   logs.nick = log.nick;
   save();
@@ -399,7 +424,8 @@ $("form").onsubmit = async (e) => {
     show(c, log);
     $("done").scrollIntoView({ block: "nearest" });
   }
-  deliver(c.code);
+  await deliver(c.code);
+  later();
 };
 $("again").onclick = () => deliver(current.code);
 addEventListener("online", sendWaiting);

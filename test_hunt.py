@@ -144,12 +144,19 @@ def check_page():
         p.wait_for_timeout(300)
         assert len(p.context.sends) == count, "a sent log was sent again"
         # A refusal and a missed alert are both said plainly.
-        for reply, words in [((429, {"error": "Too many"}), "Not sent: Too many"), ((200, {"saved": True, "alerted": False}), "Saved, but")]:
-            p.context.replies[:] = [reply]
-            p.locator("[data-kind=found]").click()
-            p.locator("#send").click()
+        refusals = [(429, {"error": "Too many"})]
+        for replies, button, words in [
+            (refusals, "#send", "Not sent: Too many"),
+            ([(200, {"saved": True, "alerted": False})], "#again", "Saved, but"),
+        ]:
+            p.context.replies[:] = replies
+            if button == "#send":
+                p.locator("[data-kind=found]").click()
+            p.locator(button).click()
             p.wait_for_function("w => document.getElementById('sent').textContent.startsWith(w)", arg=words)
             assert p.locator("#other").is_visible()
+            # An unsent log can't be replaced by a new one.
+            assert p.locator("#logging").is_visible() == words.startswith("Saved")
         p.locator("#back").click()
         assert "1 logged by you" in p.locator("#score").inner_text()
         p.locator("#todo").click()
@@ -194,6 +201,9 @@ def check_page():
         p.on("request", lambda r: tiles.append(r.url) if "tile.openstreetmap" in r.url else None)
         p.goto(Path(root, "hunt.html").resolve().as_uri())
         assert p.locator("#offline").is_visible()
+        p.locator("#list button").first.click()
+        assert not p.locator("#logging").is_visible()
+        p.locator("#back").click()
         assert p.locator(".pin").count() == len(DATA)
         p.wait_for_timeout(300)
         assert not tiles and not p.errors, (tiles[:1], p.errors)
@@ -253,8 +263,29 @@ def check_page():
         p.goto(url + "#" + OPEN["code"])
         p.locator("[data-kind=gone]").click()
         p.locator("#send").click()
+        p.wait_for_function("document.getElementById('sent').textContent.startsWith('Sent.')")
         assert "No building there" in p.locator("#message").input_value()
+        # With no storage and no signal it says to keep the page open, and can still send.
+        p.locator("#undo").click()
+        p.context.replies[:] = [None]
+        p.locator("[data-kind=gone]").click()
+        p.locator("#send").click()
+        p.wait_for_function("document.getElementById('sent').textContent.includes('keep this page open')")
+        p.wait_for_timeout(200)
+        p.locator("#again").click()
+        p.wait_for_function("document.getElementById('sent').textContent.startsWith('Sent.')")
         assert not p.errors, p.errors
+        p.context.close()
+
+        # A photo the browser lost is reported, never sent as a log without one.
+        p = visit()
+        p.goto(url)
+        p.evaluate("""code => localStorage.setItem('upd-hunt', JSON.stringify({[code]:
+            {id: crypto.randomUUID(), kind: 'gone', what: '', seen: '2026-12-26', note: '', nick: '', photo: true}}))""", OPEN["code"])
+        p.goto(url + "#" + OPEN["code"])
+        p.reload()
+        p.wait_for_function("document.getElementById('sent').textContent.includes('lost the photo')")
+        assert not p.context.sends and not p.errors
         p.context.close()
         browser.close()
         server.shutdown()

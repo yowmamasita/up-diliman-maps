@@ -46,7 +46,12 @@ async function receive(request, env) {
   } else photo = null;
 
   const key = `logs/${log.id}.json`;
-  const repeat = async () => [200, null, { saved: true, alerted: !!(await env.LOGS.head(`alerted/${log.id}`)) }];
+  const repeat = async () => {
+    if (await env.LOGS.head(`alerted/${log.id}`)) return [200, null, { saved: true, alerted: true }];
+    const earlier = await env.LOGS.head(key);
+    const settled = await env.LOGS.head(`failed/${log.id}`) || Date.now() - earlier.uploaded > 60000;
+    return settled ? [200, null, { saved: true, alerted: false }] : [503, "Still sending. Try again in a minute."];
+  };
   if (await env.LOGS.head(key)) return repeat();
   const day = new Date().toISOString().slice(0, 10);
   const today = await env.LOGS.list({ prefix: `day/${day}/`, limit: DAILY });
@@ -63,7 +68,7 @@ async function receive(request, env) {
 
   let alerted = false;
   try { alerted = await post(log, photo, env); } catch (e) { console.error("Discord", e.message); }
-  if (alerted) await env.LOGS.put(`alerted/${log.id}`, "");
+  await env.LOGS.put(`${alerted ? "alerted" : "failed"}/${log.id}`, "");
   return [200, null, { saved: true, alerted }];
 }
 
