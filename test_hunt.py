@@ -1,0 +1,164 @@
+"""Checks the field-visit game (hunt.html) in a browser, with the network cut off from map tiles."""
+
+import json
+import re
+import shutil
+import tempfile
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+from hunt import caches
+from test_site import serve
+
+PAGE = Path("hunt.html").read_text()
+DATA = json.loads(re.search(r"^const CACHES = (.*);$", PAGE, re.M)[1])
+OPEN = next(c for c in DATA if not c["solved"])
+
+
+def check_data():
+    buildings = json.loads(Path("buildings.geojson").read_text())["features"]
+    category = {f["id"]: f["properties"]["category"] for f in buildings}
+    listed = [r["code"] for r in caches() if r["osm_id"] in category]
+    assert [c["code"] for c in DATA] == listed
+    for c in DATA:
+        assert c["solved"] == (category[c["id"]] != "unknown"), c["code"]
+        assert not c["solved"] or c["answer"], c["code"]
+
+
+def check_page():
+    with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
+        shutil.copy("hunt.html", root)
+        # A solved copy proves that merged evidence closes a cache and credits the finder.
+        done = [dict(c) for c in DATA]
+        done[0] |= {"solved": True, "answer": "<b>Test Hall</b>", "by": "sunny", "on": "2026-12-27"}
+        text = json.dumps(done).replace("<", "\\u003c")
+        Path(root, "solved.html").write_text(
+            re.sub(r"^const CACHES = .*;$", lambda _: f"const CACHES = {text};", PAGE, flags=re.M)
+        )
+        server = serve(root)
+        url = f"http://127.0.0.1:{server.server_port}/hunt.html"
+        browser = pw.chromium.launch()
+
+        def visit(width=360, height=740, **options):
+            context = browser.new_context(viewport={"width": width, "height": height}, **options)
+            context.route("https://tile.openstreetmap.org/**", lambda r: r.abort())
+            p = context.new_page()
+            p.errors = []
+            p.on("pageerror", lambda e: p.errors.append(str(e)))
+            return p
+
+        for width, height in [(320, 568), (360, 740), (740, 360), (1400, 900)]:
+            p = visit(width, height)
+            p.goto(url)
+            assert p.locator("#list button").count() == len(DATA)
+            assert p.locator(".pin").count() == len(DATA)
+            assert p.evaluate("document.documentElement.scrollWidth") == width
+            p.locator("#list button").first.click()
+            first = DATA[0]
+            assert p.locator("#title").inner_text() == first["title"]
+            assert p.evaluate("location.hash") == "#" + first["code"]
+            assert f"{first['lat']},{first['lon']}" in p.locator("#go").get_attribute("href")
+            assert not p.locator("#hint").is_visible()
+            p.locator("summary").click()
+            assert p.locator("#hint").inner_text() == first["hint"]
+            for box in (p.locator("#map").bounding_box(), p.locator("#panel").bounding_box()):
+                assert box["width"] >= 150 and box["height"] >= 150, (width, box)
+            spot = p.locator(".pin.on").bounding_box()
+            area = p.locator("#map").bounding_box()
+            assert area["x"] <= spot["x"] <= area["x"] + area["width"], (width, spot)
+            assert area["y"] <= spot["y"] <= area["y"] + area["height"], (width, spot)
+            assert p.evaluate("document.getElementById('panel').scrollWidth <= document.getElementById('panel').clientWidth")
+            p.go_back()
+            p.wait_for_function("!document.getElementById('home').hidden")
+            assert not p.errors, p.errors
+            p.context.close()
+            print("Hunt page passed at", width)
+
+        # Log a find, reload, and remove it.
+        p = visit(permissions=["clipboard-read", "clipboard-write"])
+        p.goto(url + "#" + OPEN["code"].lower())
+        assert p.locator("#title").inner_text() == OPEN["title"]
+        p.locator("[data-kind=found]").click()
+        p.locator("#what").fill("   ")
+        p.locator("#form button").click()
+        assert not p.locator("#done").is_visible(), "a blank find was accepted"
+        p.locator("#what").fill("Annex <img src=x onerror=boom()> & more")
+        p.locator("#nick").fill("sunny")
+        p.locator("#form button").click()
+        message = p.locator("#message").input_value()
+        for part in (OPEN["code"], OPEN["id"], "Found it", "Annex <img", "Credit: sunny"):
+            assert part in message, part
+        assert OPEN["id"] in p.locator("#github").get_attribute("href")
+        p.locator("#copy").click()
+        p.wait_for_function("document.getElementById('copied').textContent.startsWith('Copied')")
+        assert p.evaluate("navigator.clipboard.readText()").splitlines() == message.splitlines()
+        p.reload()
+        assert p.locator("#message").input_value() == message
+        p.locator("#back").click()
+        assert "1 logged by you" in p.locator("#score").inner_text()
+        p.locator("#todo").click()
+        unsolved = sum(not c["solved"] for c in DATA)
+        assert p.locator("#list button").count() == unsolved - 1
+        p.locator("#todo").click()
+        p.goto(url + "#" + OPEN["id"])
+        p.reload()
+        p.locator("#undo").click()
+        assert not p.locator("#done").is_visible()
+        # The other three answers don't demand a name.
+        for kind in ("nosign", "gone", "blocked"):
+            p.locator(f"[data-kind={kind}]").click()
+            assert p.locator("#what").is_visible() == (kind == "nosign")
+            p.locator("#form button").click()
+            assert p.locator("#done").is_visible(), kind
+        assert not p.errors, p.errors
+        p.context.close()
+
+        # Near me sorts by distance, and a refusal says what to do.
+        last = DATA[-1]
+        p = visit(geolocation={"latitude": last["lat"], "longitude": last["lon"]}, permissions=["geolocation"])
+        p.goto(url)
+        p.locator("#near").click()
+        p.wait_for_function("document.querySelector('#list i')")
+        assert last["title"] in p.locator("#list button").first.inner_text()
+        assert p.locator("#list i").first.inner_text() == "0 m"
+        p.locator("#near").click()
+        assert p.locator("#list i").count() == 0
+        assert not p.errors, p.errors
+        p.context.close()
+        p = visit(permissions=[])
+        p.goto(url)
+        p.evaluate("navigator.geolocation.watchPosition = (ok, no) => { setTimeout(() => no({ code: 1 })); return 1; }")
+        p.locator("#near").click()
+        p.wait_for_function("document.getElementById('where').textContent.includes('Location is off')")
+        assert p.locator("#near").get_attribute("aria-pressed") == "false"
+        p.context.close()
+
+        # A solved cache names its answer as text and takes no more logs.
+        p = visit()
+        p.goto(url.replace("hunt.html", "solved.html") + "#" + DATA[0]["code"])
+        assert "<b>Test Hall</b>" in p.locator("#state").inner_text()
+        assert "First found by sunny on 2026-12-27" in p.locator("#state").inner_text()
+        assert not p.locator("#logging").is_visible()
+        p.context.close()
+
+        # Without the map library or storage, the list and logging still work.
+        p = visit()
+        p.route("https://unpkg.com/**", lambda r: r.abort())
+        p.add_init_script("Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } })")
+        p.goto(url + "#%E0%A4%A")
+        assert "couldn't load" in p.locator("#map").inner_text()
+        p.goto(url + "#" + OPEN["code"])
+        p.locator("[data-kind=gone]").click()
+        p.locator("#form button").click()
+        assert "No building there" in p.locator("#message").input_value()
+        assert not p.errors, p.errors
+        p.context.close()
+        browser.close()
+        server.shutdown()
+        print("Hunt logging, distance and fallbacks passed")
+
+
+if __name__ == "__main__":
+    check_data()
+    check_page()

@@ -37,6 +37,7 @@ jobs:
           .venv/bin/python test_facilities.py
           .venv/bin/python test_review.py
           .venv/bin/python test_site.py
+          .venv/bin/python test_hunt.py
       - name: Package
         run: .venv/bin/python package.py
       - name: Collect site
