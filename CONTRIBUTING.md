@@ -53,7 +53,7 @@ Use your building's ID in place of `w123456789`. `add` replaces the row if the b
 
 These rules keep the map trustworthy. A pull request that breaks them will be asked to change.
 
-- **`up`** needs a record that names or locates *this* footprint: a directory entry, the 2023 inventory, a plan label or a UP unit page.
+- **`up`** needs a record that names or locates *this* footprint: a directory entry, the 2023 inventory, a plan label or a UP unit page. A sign on the building itself that names a UP unit or facility also counts. Say in `basis` what it reads, where you saw it and when. A banner, a gate sign or a sign on a neighbouring building is only a lead.
 - **`site`** is for association without such a record, e.g. a shed inside a fenced UP compound. Say what links it.
 - **Proximity, barangay, the campus boundary line, residential building form and historic land use never establish UP affiliation.** A single map pin outside the footprint is a lead, not a match.
 - **`unknown` is a valid answer.** Use it when the evidence is missing or conflicts.
@@ -68,10 +68,11 @@ Building outlines come from OpenStreetMap. Fix outlines and names [in OSM](https
 
 ## Code changes
 
-Keep build scripts offline and reproducible. Add a regression test for each bug you fix. Run `audit.py` and all five test files before opening a pull request. Every push to `main` rebuilds the site and publishes it to GitHub Pages.
+Keep build scripts offline and reproducible. Add a regression test for each bug you fix. Run `audit.py` and all six test files before opening a pull request. Every push to `main` rebuilds the site and publishes it to GitHub Pages.
 
 ## For maintainers
 
+- **Building hunt:** logs and photos from the page arrive in a private Discord channel. Check each one, then add its evidence row. A building in `source/hunt.tsv` is marked solved once its evidence row gives it a category other than `unknown`, and leaves the hunt if that category is `community` or `housing`. To credit the finder, fill in `found_by` (a nickname they agreed to) and `found_on`. Keep each `code` for good, because people share links to it. Never add a building that looks like a private home.
 - The pull request's **Building totals** summary shows what moved. Check that it matches the claim. It is the only check on totals: CI accepts whatever the evidence produces, and warns when more than 25 buildings change category at once.
 - To apply an issue, run `contribute.py add` with the reporter's evidence and put `Closes #123` in the pull request.
 - `counts.json` can lag behind merged evidence without breaking anything. Refresh it now and then with `build.py`, then `counts.py --write`. A changed `footprints` total always fails, because evidence can't move it.

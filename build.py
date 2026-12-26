@@ -8,6 +8,7 @@ from affiliation import classify, export
 from drawing import rect, svg
 from facilities import build as facility_sheets
 from geography import read
+from hunt import build as building_hunt
 from lettering import cartouche, labels, show_labels
 from publish import geographic_png, pdf, png, windows
 from review import build as building_review
@@ -28,6 +29,7 @@ def build():
     export(records, places, content, names)
     facility_sheets()
     building_review()
+    building_hunt()
     credit = "© OpenStreetMap contributors   ·   openstreetmap.org/copyright"
     base = svg(
         W,

@@ -72,7 +72,7 @@ def check_table(text):
             r["source"] == "osm" or "openstreetmap" in r["source"]
         ):
             problems.append(
-                f"{where}: up needs a university record, not OpenStreetMap. Use site if there is none."
+                f"{where}: up needs a university record or the building's own sign, not OpenStreetMap. Use site if there is none."
             )
         if not r["basis"].strip():
             problems.append(f"{where}: basis is empty. Say what the evidence shows.")

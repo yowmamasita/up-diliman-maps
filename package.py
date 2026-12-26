@@ -97,6 +97,13 @@ files = [
     *map(
         Path,
         [
+            "hunt.py",
+            "receiver/worker.js",
+            "receiver/wrangler.toml",
+            "receiver/test.py",
+            "hunt.template.html",
+            "hunt.html",
+            "test_hunt.py",
             "review.py",
             "review.template.html",
             "review.html",
@@ -136,6 +143,7 @@ files = [
             "settlements",
             "groups",
             "group-members",
+            "hunt",
         )
     ),
     *Path().glob("UP-Diliman*"),

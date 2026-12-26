@@ -42,9 +42,9 @@ nav{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;margin:12px 0}
 <div id="made" hidden><p id="where"></p><textarea id="row" readonly aria-label="Row to paste"></textarea><button id="copy">Copy row</button>
 <p><a href="https://github.com/yowmamasita/up-diliman-maps/edit/main/source/affiliations.tsv" target="_blank" rel="noopener">Open the table on GitHub ↗</a> · <a href="https://github.com/yowmamasita/up-diliman-maps/blob/main/CONTRIBUTING.md#evidence-rules" target="_blank" rel="noopener">Evidence rules</a></p></div>
 </details></section><div id="filters"></div>
-<nav><a href="map-viewer.html">Imagery viewer</a><a href="review.html">Building review</a><a href="facilities.html">Facility dimensions</a><a href="buildings.csv" download>CSV</a><a href="buildings.geojson" download>GeoJSON</a><a href="UP-Diliman.pdf">Atlas</a><a href="map.html">Map &amp; sources</a></nav>
+<nav><a href="hunt.html">Building hunt</a><a href="map-viewer.html">Imagery viewer</a><a href="review.html">Building review</a><a href="facilities.html">Facility dimensions</a><a href="buildings.csv" download>CSV</a><a href="buildings.geojson" download>GeoJSON</a><a href="UP-Diliman.pdf">Atlas</a><a href="map.html">Map &amp; sources</a></nav>
 <details><summary>How to read the classifications</summary>
-<p>Residential form identifies mapped houses, terraces or detached homes. It cannot establish a current occupant or residential tenure. UP facility means a building name or use matched to a university record, including teaching, research, service and residence halls. A match does not establish whether the building is currently open. Likely UP covers mapped university uses and footprints within a UP unit compound. Housing is an estate-level identification. Community means a local facility or residential context. BLISS developments have residential context only. Unresolved covers missing or conflicting evidence and historical structures. Individual occupants and property titles are unverified.</p>
+<p>Residential form identifies mapped houses, terraces or detached homes. It cannot establish a current occupant or residential tenure. UP facility means a building name or use matched to a university record or a sign on the building, including teaching, research, service and residence halls. A match does not establish whether the building is currently open. Likely UP covers mapped university uses and footprints within a UP unit compound. Housing is an estate-level identification. Community means a local facility or residential context. BLISS developments have residential context only. Unresolved covers missing or conflicting evidence and historical structures. Individual occupants and property titles are unverified.</p>
 <p>The map gives specific building evidence priority. Otherwise, a site match requires at least 90% of the footprint inside both the site and the outline. Another institution or a commercial use may be on university land. The legend counts footprints, including auxiliary structures, from 18 December 2026.</p>
 <p><a href="https://ovcpd.upd.edu.ph/plans-maps/">UP planning records</a> include the building inventory in Annex 4. <a href="https://lupanghinirang.upd.edu.ph/sections/communities/">UP’s community history</a> gives residential context. The records cover different dates.</p>
 </details>
@@ -92,7 +92,7 @@ function offerHelp(id){
 }
 function checkSource(){
  const mapOnly=/^osm$|openstreetmap/.test($('rowSource').value.trim());
- $('rowSource').setCustomValidity($('rowCategory').value==='up'&&mapOnly?'A UP facility needs a link to a university record, not OpenStreetMap.':'');
+ $('rowSource').setCustomValidity($('rowCategory').value==='up'&&mapOnly?'A UP facility needs a link to a university record or a photo of its own sign, not OpenStreetMap.':'');
 }
 $('editor').oninput=()=>{$('made').hidden=true;checkSource()};
 $('editor').onsubmit=e=>{
@@ -110,7 +110,7 @@ $('copy').onclick=async()=>{
 function clearInfo(){
  $('help').hidden=true;
  if(selected)paths.get(selected).classList.remove('selected');selected='';
- $('info').replaceChildren(el('h2','Use and affiliation'),el('p','UP facilities have a university record match. A site match describes the surrounding compound. Individual tenancy and ownership remain unverified.'));
+ $('info').replaceChildren(el('h2','Use and affiliation'),el('p','UP facilities match a university record or carry their own UP sign. A site match describes the surrounding compound. Individual tenancy and ownership remain unverified.'));
 }
 function choose(id,focus=false){
  clearInfo();selected=id;

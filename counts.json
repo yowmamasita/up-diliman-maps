@@ -5,9 +5,9 @@
     "external": 175,
     "housing": 1000,
     "mixed": 223,
-    "site": 104,
+    "site": 102,
     "unknown": 888,
-    "up": 209
+    "up": 211
   },
   "review_rows": 5230,
   "unresolved": 888,
@@ -16,9 +16,9 @@
     "external": 22,
     "housing": 158,
     "mixed": 31,
-    "site": 42,
+    "site": 40,
     "unknown": 888,
-    "up": 25
+    "up": 27
   },
   "site_to_up": 49,
   "states": {
@@ -29,6 +29,6 @@
   },
   "lead_scope": 119,
   "largest_grid_cell": 47,
-  "up_facilities": 209,
-  "facility_edges": 2421
+  "up_facilities": 211,
+  "facility_edges": 2441
 }
