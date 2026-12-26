@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UPD Building Hunt</title>
+<meta name="description" content="Visit the UP Diliman buildings nobody can identify online, and log what you find.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+:root{color-scheme:light;--ink:#1d211c;--soft:#565e52;--line:#d9ddd4;--maroon:#7b1113;--green:#00713a;--pink:#ff4fd8}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;height:100dvh;font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#fff}
+#map{flex:1 1 45%;min-height:150px;background:#eef0ea;z-index:0}
+#map .leaflet-tile-pane{filter:saturate(.45) brightness(1.04)}
+#panel{flex:1 1 55%;overflow:auto;overscroll-behavior:contain;padding:0 16px calc(16px + env(safe-area-inset-bottom))}
+header{padding-top:14px}
+h1{font-size:23px;line-height:1.1;margin:0;color:var(--maroon)}
+h2{font-size:21px;line-height:1.2;margin:4px 0 8px}
+h2:focus{outline:none}
+p{margin:8px 0}
+a{color:var(--maroon)}
+small,.soft{color:var(--soft);font-size:14px}
+button,.btn{font:inherit;font-weight:600;min-height:44px;padding:9px 14px;border:1px solid var(--maroon);border-radius:8px;background:#fff;color:var(--maroon);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.main{background:var(--maroon);color:#fff}
+.plain{border:0;padding-inline:0;background:none}
+:focus-visible{outline:3px solid #1ea7ff;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.tools{position:sticky;top:0;background:#fff;padding:10px 0;margin:0;border-bottom:1px solid var(--line);z-index:1}
+.tools button{flex:1}
+[aria-pressed=true]{background:var(--maroon);color:#fff}
+#list{list-style:none;margin:0;padding:0}
+#list button{width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:11px 0;color:var(--ink);font-weight:400;justify-content:flex-start;text-align:left;gap:12px}
+#list span{flex:1}
+#list b{display:block}
+#list i{font-style:normal;font-size:14px;color:var(--soft);white-space:nowrap}
+.dot,.pin{display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--pink);color:#1d211c;font:700 13px/1 system-ui,sans-serif;border:2px solid #1d211c}
+#list .dot{flex:0 0 34px;height:34px}
+.pin{width:30px!important;height:30px!important}
+.start{background:var(--maroon);color:#fff}
+.logged{background:var(--green);color:#fff}
+.solved{background:#1d211c;color:#fff}
+.pin.on{outline:4px solid #1ea7ff}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+label{display:block;margin:12px 0;font-weight:600}
+input,textarea{font:inherit;display:block;width:100%;margin-top:4px;padding:10px;border:1px solid #8b9385;border-radius:8px;background:#fff;color:var(--ink)}
+#message{min-height:170px}
+details{border-block:1px solid var(--line);margin:12px 0}
+summary{min-height:44px;padding:10px 0;font-weight:600;cursor:pointer}
+.rules{background:#f3f5f0;padding:10px 12px;border-radius:8px}
+@media(min-width:760px),(orientation:landscape) and (max-height:500px){body{flex-direction:row-reverse}#panel{flex:0 0 min(400px,48%);height:100%}#map{flex:1;height:100%}}
+</style>
+</head>
+<body>
+<div id="map" role="region" aria-label="Map of mystery buildings"></div>
+<main id="panel">
+<section id="home">
+<header><h1>UPD Building Hunt</h1>
+<p>Nobody can identify these campus buildings online. Go there, look for a sign and log what you find.</p>
+<p id="score" class="soft"></p></header>
+<p class="rules">Stay on public roads and paths. Skip homes and anything that feels unsafe. Keep people out of your photos. If there's no sign, ask a guard.</p>
+<div class="row tools"><button id="near" aria-pressed="false">Near me</button><button id="todo" aria-pressed="false">Still to find</button></div>
+<p id="where" class="soft" role="status" hidden></p>
+<ul id="list"></ul>
+<p class="soft">A community project, not affiliated with UP. Your location stays on this phone. <a href="buildings.html">See the full map</a></p>
+</section>
+<section id="cache" hidden>
+<button id="back" class="plain">← All buildings</button>
+<small id="code"></small><h2 id="title" tabindex="-1"></h2>
+<p id="question"></p>
+<p id="state" hidden></p>
+<div class="row"><a id="go" class="btn main" target="_blank" rel="noopener">Directions</a><a id="record" class="btn">Map record</a></div>
+<details id="hintbox"><summary>Show the hint</summary><p id="hint"></p></details>
+<div id="logging"><p><b>What did you find?</b></p>
+<div class="choices" id="choices"></div>
+<form id="form" hidden>
+<label id="whatlabel" for="what">What is it?<input id="what" autocomplete="off" placeholder="Name on the sign, or who told you"></label>
+<label for="seen">Date you went<input id="seen" type="date" required></label>
+<label for="nick">Nickname for the credit (optional)<input id="nick" autocomplete="nickname"></label>
+<label for="note">Anything else? (optional)<input id="note" autocomplete="off"></label>
+<button class="main">Make my log</button>
+</form>
+<div id="done" hidden>
+<label for="message">Your log<textarea id="message" readonly></textarea></label>
+<p>Send this with your photo to the person who invited you. It counts on the map after they check it.</p>
+<div class="row"><button id="copy" class="main">Copy log</button><button id="share" hidden>Share</button><a id="github" class="btn" target="_blank" rel="noopener">Send on GitHub</a></div>
+<p id="copied" role="status"></p>
+</div>
+<button id="undo" class="plain" hidden>Remove my log from this phone</button></div>
+</section>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+const CACHES = /*CACHES*/;
+const KINDS = {
+  found: "Found it",
+  nosign: "There, but no sign",
+  gone: "No building there",
+  blocked: "Couldn't reach it",
+};
+const $ = (id) => document.getElementById(id);
+const byCode = new Map(CACHES.map((c) => [c.code, c]));
+let current = null, kind = null, here = null, watch = null, todo = false;
+
+// Logs live on this phone only. Private browsing can refuse storage, so keep a copy in memory.
+let logs = {};
+try { logs = JSON.parse(localStorage.getItem("upd-hunt") || "{}") || {}; } catch {}
+const save = () => { try { localStorage.setItem("upd-hunt", JSON.stringify(logs)); } catch {} };
+const today = () => {
+  const d = new Date();
+  return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
+};
+const el = (tag, text, cls) => {
+  const e = document.createElement(tag);
+  if (text) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+};
+const status = (c) => c.solved ? "solved" : Object.hasOwn(logs, c.code) ? "logged" : c.start ? "start" : "";
+const badge = (c) => ["solved", "logged"].includes(status(c)) ? "✓" : String(+c.code.slice(4));
+function metres(c) {
+  const r = Math.PI / 180, x = (c.lon - here.lon) * r * Math.cos(c.lat * r), y = (c.lat - here.lat) * r;
+  return Math.hypot(x, y) * 6371000;
+}
+const far = (m) => m < 995 ? Math.round(m / 10) * 10 + " m" : (m / 1000).toFixed(1) + " km";
+
+// The list, logging and directions still work if the map library can't load.
+let map = null, outline = null, me = null;
+const pins = new Map();
+if (window.L) {
+  map = L.map("map", { zoomControl: false, maxZoom: 20 });
+  L.control.zoom({ position: "topright" }).addTo(map);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 20, maxNativeZoom: 19,
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  }).addTo(map);
+  for (const c of CACHES) {
+    const pin = L.marker([c.lat, c.lon], { title: c.code + " " + c.title, alt: c.code + " " + c.title }).addTo(map);
+    pin.on("click", () => open(c.code));
+    pins.set(c.code, pin);
+  }
+  overview();
+  new ResizeObserver(() => map.invalidateSize()).observe($("map"));
+} else {
+  $("map").textContent = "The map couldn't load. The list still works.";
+}
+function overview() {
+  map?.fitBounds(CACHES.map((c) => [c.lat, c.lon]), { padding: [24, 24] });
+}
+function drawPins() {
+  for (const [code, pin] of pins) {
+    const c = byCode.get(code), on = current?.code === code;
+    pin.setIcon(L.divIcon({ className: `pin ${status(c)}${on ? " on" : ""}`, html: badge(c), iconSize: [30, 30] }));
+    pin.setZIndexOffset(on ? 2000 : c.start ? 500 : 0);
+  }
+}
+
+function draw() {
+  drawPins();
+  const solved = CACHES.filter((c) => c.solved).length;
+  const mine = CACHES.filter((c) => Object.hasOwn(logs, c.code)).length;
+  $("score").textContent = `${CACHES.length} buildings · ${solved} solved · ${mine} logged by you`;
+  let shown = CACHES.filter((c) => !todo || !["solved", "logged"].includes(status(c)));
+  if (here) shown = shown.toSorted ? shown.toSorted((a, b) => metres(a) - metres(b)) : [...shown].sort((a, b) => metres(a) - metres(b));
+  $("list").replaceChildren(...shown.map((c) => {
+    const li = el("li"), b = el("button"), text = el("span");
+    const s = status(c);
+    text.append(el("b", c.title), el("small", s === "solved" ? "Solved: " + c.answer
+      : s === "logged" ? "You logged: " + KINDS[logs[c.code].kind]
+      : c.start ? "Good first stop" : c.code));
+    b.append(el("div", badge(c), "dot " + s), text);
+    if (here) b.append(el("i", far(metres(c))));
+    b.onclick = () => open(c.code);
+    li.append(b);
+    return li;
+  }));
+  if (!shown.length) $("list").append(el("li", "Nothing left to find. Well done!"));
+}
+
+function open(code, push = true) {
+  const c = byCode.get(code);
+  if (!c) return;
+  current = c;
+  $("home").hidden = true;
+  $("cache").hidden = false;
+  $("code").textContent = `${c.code} · about ${c.area.toLocaleString()} m²`;
+  $("title").textContent = c.title;
+  $("question").textContent = c.question;
+  $("hint").textContent = c.hint;
+  $("hintbox").open = false;
+  $("hintbox").hidden = !c.hint;
+  $("go").href = `https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lon}`;
+  $("record").href = "buildings.html#" + c.id;
+  $("state").hidden = !c.solved;
+  $("state").textContent = c.solved ? `Solved: ${c.answer}.${c.by ? ` First found by ${c.by}${c.on ? " on " + c.on : ""}.` : ""}` : "";
+  $("logging").hidden = c.solved;
+  const old = Object.hasOwn(logs, code) ? logs[code] : null;
+  $("what").value = old?.what || "";
+  $("note").value = old?.note || "";
+  $("seen").value = old?.seen || today();
+  $("nick").value = old?.nick || logs.nick || "";
+  $("undo").hidden = !old;
+  $("done").hidden = !old;
+  choose(old?.kind || null);
+  if (old) show(c, old);
+  drawPins();
+  if (map) {
+    outline?.remove();
+    outline = L.geoJSON(c.shape, { interactive: false, style: { color: "#7b1113", weight: 3, fillColor: "#ff4fd8", fillOpacity: .35 } }).addTo(map);
+    map.setView([c.lat, c.lon], 18);
+  }
+  $("panel").scrollTop = 0;
+  $("title").focus({ preventScroll: true });
+  if (push && location.hash !== "#" + code) history.pushState(null, "", "#" + code);
+}
+function home(push = true) {
+  current = null;
+  outline?.remove();
+  $("cache").hidden = true;
+  $("home").hidden = false;
+  draw();
+  overview();
+  $("panel").scrollTop = 0;
+  if (push && location.hash) history.pushState(null, "", location.pathname + location.search);
+}
+function route() {
+  const key = location.hash.slice(1);
+  const c = byCode.get(key.toUpperCase()) || CACHES.find((x) => x.id === key);
+  c ? open(c.code, false) : home(false);
+}
+
+$("choices").append(...Object.entries(KINDS).map(([k, label]) => {
+  const b = el("button", label);
+  b.type = "button";
+  b.dataset.kind = k;
+  b.onclick = () => { choose(k); $("done").hidden = true; };
+  return b;
+}));
+function choose(k) {
+  kind = k;
+  for (const b of $("choices").children) b.setAttribute("aria-pressed", String(b.dataset.kind === k));
+  $("form").hidden = !k;
+  $("whatlabel").hidden = !["found", "nosign"].includes(k);
+  $("what").required = k === "found";
+}
+function message(c, log) {
+  return [
+    `${c.code} · ${KINDS[log.kind]}`,
+    c.title,
+    log.what && "What it is: " + log.what,
+    "Visited: " + log.seen,
+    log.note && "Note: " + log.note,
+    log.nick && "Credit: " + log.nick,
+    "Building ID: " + c.id,
+    location.origin + location.pathname + "#" + c.code,
+  ].filter(Boolean).join("\n");
+}
+function show(c, log) {
+  $("message").value = message(c, log);
+  $("copied").textContent = "";
+  $("done").hidden = false;
+  $("undo").hidden = false;
+  $("github").href = "https://github.com/yowmamasita/up-diliman-maps/issues/new?" + new URLSearchParams({
+    template: "identify-building.yml", title: `Building: ${c.id} (${c.code})`, osm_id: c.id,
+    what: log.what || KINDS[log.kind], evidence: message(c, log),
+  });
+}
+$("form").onsubmit = (e) => {
+  e.preventDefault();
+  const visible = ["found", "nosign"].includes(kind);
+  const log = { kind, what: visible ? $("what").value.trim() : "", seen: $("seen").value, note: $("note").value.trim(), nick: $("nick").value.trim() };
+  if (kind === "found" && !log.what) { $("what").value = ""; $("what").reportValidity(); return; }
+  logs[current.code] = log;
+  logs.nick = log.nick;
+  save();
+  show(current, log);
+  drawPins();
+  $("done").scrollIntoView({ block: "nearest" });
+};
+$("copy").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($("message").value);
+    $("copied").textContent = "Copied. Paste it in your chat and add the photo.";
+  } catch {
+    $("message").focus();
+    $("message").select();
+    $("copied").textContent = "Select the text above and copy it.";
+  }
+};
+$("share").hidden = !navigator.share;
+$("share").onclick = () => navigator.share({ text: $("message").value }).catch(() => {});
+$("undo").onclick = () => { delete logs[current.code]; save(); open(current.code, false); };
+$("back").onclick = () => home();
+$("todo").onclick = () => { todo = !todo; $("todo").setAttribute("aria-pressed", String(todo)); draw(); };
+
+const tell = (text) => { $("where").hidden = !text; $("where").textContent = text; };
+function stopNear(text = "") {
+  if (watch !== null) navigator.geolocation.clearWatch(watch);
+  watch = here = null;
+  me?.remove();
+  me = null;
+  $("near").setAttribute("aria-pressed", "false");
+  tell(text);
+  draw();
+}
+$("near").onclick = () => {
+  if (watch !== null) { stopNear(); return; }
+  if (!navigator.geolocation) { tell("This browser can't share your location."); return; }
+  $("near").setAttribute("aria-pressed", "true");
+  tell("Finding you…");
+  watch = navigator.geolocation.watchPosition((p) => {
+    const first = !here;
+    here = { lat: p.coords.latitude, lon: p.coords.longitude };
+    tell("Closest first.");
+    if (map) {
+      me ||= L.circleMarker([0, 0], { radius: 8, color: "#fff", weight: 3, fillColor: "#0a6cff", fillOpacity: 1, interactive: false }).addTo(map);
+      me.setLatLng([here.lat, here.lon]);
+      const near = CACHES.filter((c) => !c.solved).sort((a, b) => metres(a) - metres(b)).slice(0, 3);
+      if (first && !current && near.length) map.fitBounds([[here.lat, here.lon], ...near.map((c) => [c.lat, c.lon])], { padding: [40, 40], maxZoom: 18 });
+    }
+    // Rebuilding a list someone is tabbing through would drop their focus.
+    if (!current && !$("list").contains(document.activeElement)) draw();
+  }, (e) => {
+    if (e.code === 1) stopNear("Location is off. Allow it for this site to sort by distance.");
+    else if (!here) stopNear("Couldn't find your location. Try again outside.");
+  }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 });
+};
+
+addEventListener("popstate", route);
+draw();
+route();
+</script>
+</body>
+</html>
