@@ -22,6 +22,11 @@ def caches():
     return rows
 
 
+def is_solved(category, found_on):
+    """Evidence solves a cache. A likely-UP building stays open until it is confirmed or a find is credited."""
+    return category != "unknown" and (category != "site" or bool(found_on))
+
+
 def build():
     data = json.loads(Path("buildings.geojson").read_text())
     buildings = {f["id"]: f for f in data["features"]}
@@ -37,8 +42,7 @@ def build():
             # Never send visitors to a place that turned out to be homes.
             print("Hunt: residential, left out", r["code"], r["osm_id"])
             continue
-        # Evidence solves a cache: any answer in affiliations.tsv closes it here.
-        solved = p["category"] != "unknown"
+        solved = is_solved(p["category"], r["found_on"])
         out.append(
             {
                 "code": r["code"],
