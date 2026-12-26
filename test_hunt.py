@@ -205,6 +205,59 @@ def check_page():
         assert not p.errors, p.errors
         p.context.close()
 
+        # An unreadable photo stops a send that was already under way, so nothing goes missing unseen.
+        p = visit()
+        p.goto(url + "#" + OPEN["code"])
+        p.locator("[data-kind=gone]").click()
+        p.evaluate("""() => { const real = shrink; window.slow = true;
+            shrink = async (f) => { while (window.slow) await new Promise((r) => setTimeout(r, 20)); return real(f); }; }""")
+        p.locator("#photo").set_input_files([good, bad])
+        p.locator("#send").click()
+        assert p.evaluate("document.getElementById('shots').disabled && document.getElementById('send').disabled")
+        p.evaluate("window.slow = false")
+        p.wait_for_function("document.getElementById('problem').textContent.includes('be read')")
+        p.wait_for_function("!document.getElementById('send').disabled")
+        assert not p.context.sends and p.locator("#form").is_visible()
+        p.wait_for_function(shown, arg=1)
+        # A second tab's photos show up here and go out with the log.
+        q = p.context.new_page()
+        q.goto(url + "#" + OPEN["code"])
+        q.wait_for_function(shown, arg=1)
+        q.locator("#photo").set_input_files([good])
+        q.wait_for_function(shown, arg=2)
+        p.wait_for_function(shown, arg=2)
+        # Saved photos that can't be read back block the send instead of vanishing.
+        p.reload()
+        p.wait_for_function(shown, arg=2)
+        p.evaluate("window.realStore = store; store = () => Promise.reject(new Error('slow')); 0")
+        p.locator("#send").click()
+        p.wait_for_function("document.getElementById('problem').textContent.includes('open your saved photos')")
+        assert not p.context.sends
+        p.evaluate("store = realStore; 0")
+        p.locator("#send").click()
+        p.wait_for_function("document.getElementById('sent').textContent.startsWith('Sent.')")
+        assert p.evaluate("lastForm.getAll('photo').length") == 2
+        # Without room to save them, the page says so and still sends them.
+        p.evaluate("store = () => Promise.reject(new Error('full')); 0")
+        p.locator("[data-kind=gone]").click()
+        p.locator("#photo").set_input_files([good])
+        p.wait_for_function("document.getElementById('photohelp').textContent.includes('keep this page open')")
+        p.locator("#send").click()
+        p.wait_for_function("lastForm.getAll('photo').length === 1 && document.getElementById('sent').textContent.startsWith('Sent.')")
+        assert not p.errors, p.errors
+        p.context.close()
+
+        # A draft for a building that has since been solved is cleared.
+        p = visit()
+        p.goto(url + "#" + DATA[0]["code"])
+        p.locator("[data-kind=gone]").click()
+        p.locator("#photo").set_input_files([good])
+        p.wait_for_function(shown, arg=1)
+        p.goto(url.replace("hunt.html", "solved.html"))
+        assert p.evaluate("localStorage.getItem('upd-hunt-draft')") == "{}"
+        p.wait_for_function("store('readonly', (s) => s.getAllKeys()).then((k) => k.length === 0)")
+        p.context.close()
+
         # A photo that stays heavy is squeezed under the limit for one log.
         p = visit()
         p.goto(url)
