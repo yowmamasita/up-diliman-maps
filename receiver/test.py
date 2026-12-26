@@ -4,6 +4,7 @@ import http.server
 import json
 import os
 import signal
+import socket
 import subprocess
 import tempfile
 import threading
@@ -15,7 +16,10 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).parent
-PORT, posts, answer = 8799, [], [200]
+posts, answer = [], [200]
+# A free port, so two runs at once never answer for each other.
+with socket.create_server(("127.0.0.1", 0)) as s:
+    PORT = s.getsockname()[1]
 JPEG = b"\xff\xd8\xff\xe0" + b"0" * 500
 
 
