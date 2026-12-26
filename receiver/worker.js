@@ -13,7 +13,8 @@ const KINDS = {
 };
 const LIMITS = { title: 120, what: 200, note: 500, nick: 40 };
 const MAX_PHOTO = 3_000_000;
-const MAX_BODY = MAX_PHOTO + 20_000;
+const MAX_PHOTOS = 6;
+const MAX_BODY = 9_000_000 + 20_000;
 const DAILY = 100;
 
 const plain = (s) => s.replace(/[\\*_~`|>[\]()#<@:-]/g, "\\$&");
@@ -23,7 +24,7 @@ async function receive(request, env) {
   if (!(await env.LIMIT.limit({ key: ip })).success) return [429, "Too many logs at once. Try again in a minute."];
   const size = Number(request.headers.get("Content-Length"));
   if (!size) return [411, "Missing length."];
-  if (size > MAX_BODY) return [413, "That photo is too large."];
+  if (size > MAX_BODY) return [413, "Those photos are too large."];
 
   let form;
   try { form = await request.formData(); } catch { return [400, "Unreadable log."]; }
@@ -37,13 +38,16 @@ async function receive(request, env) {
   if (log.kind === "found" && !log.what) return [400, "Say what the building is."];
   for (const [k, max] of Object.entries(LIMITS)) if (log[k].length > max) return [400, `The ${k} is too long.`];
 
-  let photo = form.get("photo");
-  if (photo && typeof photo !== "string" && photo.size) {
-    if (photo.size > MAX_PHOTO) return [413, "That photo is too large."];
-    photo = await photo.arrayBuffer();
+  const photos = [];
+  for (const file of form.getAll("photo")) {
+    if (typeof file === "string" || !file.size) continue;
+    if (photos.length === MAX_PHOTOS) return [413, `Send at most ${MAX_PHOTOS} photos.`];
+    if (file.size > MAX_PHOTO) return [413, "That photo is too large."];
+    const photo = await file.arrayBuffer();
     const b = new Uint8Array(photo);
     if (b[0] !== 0xff || b[1] !== 0xd8 || b[2] !== 0xff) return [400, "The photo must be a JPEG."];
-  } else photo = null;
+    photos.push(photo);
+  }
 
   const key = `logs/${log.id}.json`;
   const repeat = async () => {
@@ -57,22 +61,23 @@ async function receive(request, env) {
   const today = await env.LOGS.list({ prefix: `day/${day}/`, limit: DAILY });
   if (today.objects.length >= DAILY) return [429, "The hunt has had too many logs today. Try again tomorrow."];
 
-  if (photo) await env.LOGS.put(`photos/${log.id}.jpg`, photo, { httpMetadata: { contentType: "image/jpeg" } });
+  await Promise.all(photos.map((photo, i) =>
+    env.LOGS.put(`photos/${log.id}${i ? "-" + (i + 1) : ""}.jpg`, photo, { httpMetadata: { contentType: "image/jpeg" } })));
   const booked = await env.LOGS.put(
     key,
-    JSON.stringify({ ...log, photo: !!photo, received: new Date().toISOString() }),
+    JSON.stringify({ ...log, photos: photos.length, received: new Date().toISOString() }),
     { onlyIf: new Headers({ "If-None-Match": "*" }) },
   );
   if (!booked) return repeat();
   await env.LOGS.put(`day/${day}/${log.id}`, "");
 
   let alerted = false;
-  try { alerted = await post(log, photo, env); } catch (e) { console.error("Discord", e.message); }
+  try { alerted = await post(log, photos, env); } catch (e) { console.error("Discord", e.message); }
   await env.LOGS.put(`${alerted ? "alerted" : "failed"}/${log.id}`, "");
   return [200, null, { saved: true, alerted }];
 }
 
-async function post(log, photo, env) {
+async function post(log, photos, env) {
   const field = (name, value, inline = false) => value ? [{ name, value: plain(value), inline }] : [];
   const embed = {
     title: `${log.code} · ${KINDS[log.kind]}`,
@@ -85,15 +90,16 @@ async function post(log, photo, env) {
       ...field("Visited", log.seen, true),
       ...field("Credit", log.nick, true),
       ...field("Building ID", log.osm, true),
-      ...field("Photo", photo ? "" : "None sent", true),
+      ...field("Photos", photos.length === 1 ? "" : photos.length ? `${photos.length} sent` : "None sent", true),
     ],
     footer: { text: "Log " + log.id },
   };
-  if (photo) embed.image = { url: "attachment://photo.jpg" };
+  // The first photo sits in the card. Discord shows the rest beside it.
+  if (photos.length) embed.image = { url: "attachment://photo-1.jpg" };
   const body = new FormData();
   body.set("payload_json", JSON.stringify({ embeds: [embed], allowed_mentions: { parse: [] } }));
-  if (photo) body.set("files[0]", new Blob([photo], { type: "image/jpeg" }), "photo.jpg");
-  const r = await fetch(env.DISCORD_WEBHOOK + "?wait=true", { method: "POST", body, signal: AbortSignal.timeout(15000) });
+  photos.forEach((photo, i) => body.set(`files[${i}]`, new Blob([photo], { type: "image/jpeg" }), `photo-${i + 1}.jpg`));
+  const r = await fetch(env.DISCORD_WEBHOOK + "?wait=true", { method: "POST", body, signal: AbortSignal.timeout(30000) });
   if (!r.ok) console.error("Discord answered", r.status);
   return r.ok;
 }
