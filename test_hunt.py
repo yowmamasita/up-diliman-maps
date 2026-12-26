@@ -2,24 +2,32 @@
 
 import json
 import re
-import shutil
 import tempfile
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-from hunt import caches
+from hunt import RESIDENTIAL, caches
 from test_site import serve
 
 PAGE = Path("hunt.html").read_text()
 DATA = json.loads(re.search(r"^const CACHES = (.*);$", PAGE, re.M)[1])
-OPEN = next(c for c in DATA if not c["solved"])
+# The browser checks use an all-open copy, so solving real caches never breaks them.
+FRESH = [c | {"solved": False, "answer": ""} for c in DATA]
+OPEN = FRESH[1]
+
+
+def page_with(data):
+    text = json.dumps(data).replace("<", "\\u003c")
+    return re.sub(
+        r"^const CACHES = .*;$", lambda _: f"const CACHES = {text};", PAGE, flags=re.M
+    )
 
 
 def check_data():
     buildings = json.loads(Path("buildings.geojson").read_text())["features"]
     category = {f["id"]: f["properties"]["category"] for f in buildings}
-    listed = [r["code"] for r in caches() if r["osm_id"] in category]
+    listed = [r["code"] for r in caches() if category.get(r["osm_id"], "housing") not in RESIDENTIAL]
     assert [c["code"] for c in DATA] == listed
     for c in DATA:
         assert c["solved"] == (category[c["id"]] != "unknown"), c["code"]
@@ -28,14 +36,11 @@ def check_data():
 
 def check_page():
     with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
-        shutil.copy("hunt.html", root)
+        Path(root, "hunt.html").write_text(page_with(FRESH))
         # A solved copy proves that merged evidence closes a cache and credits the finder.
         done = [dict(c) for c in DATA]
         done[0] |= {"solved": True, "answer": "<b>Test Hall</b>", "by": "sunny", "on": "2026-12-27"}
-        text = json.dumps(done).replace("<", "\\u003c")
-        Path(root, "solved.html").write_text(
-            re.sub(r"^const CACHES = .*;$", lambda _: f"const CACHES = {text};", PAGE, flags=re.M)
-        )
+        Path(root, "solved.html").write_text(page_with(done))
         server = serve(root)
         url = f"http://127.0.0.1:{server.server_port}/hunt.html"
         browser = pw.chromium.launch()
@@ -98,8 +103,7 @@ def check_page():
         p.locator("#back").click()
         assert "1 logged by you" in p.locator("#score").inner_text()
         p.locator("#todo").click()
-        unsolved = sum(not c["solved"] for c in DATA)
-        assert p.locator("#list button").count() == unsolved - 1
+        assert p.locator("#list button").count() == len(DATA) - 1
         p.locator("#todo").click()
         p.goto(url + "#" + OPEN["id"])
         p.reload()
@@ -139,7 +143,40 @@ def check_page():
         p.goto(url.replace("hunt.html", "solved.html") + "#" + DATA[0]["code"])
         assert "<b>Test Hall</b>" in p.locator("#state").inner_text()
         assert "First found by sunny on 2026-12-27" in p.locator("#state").inner_text()
-        assert not p.locator("#logging").is_visible()
+        for part in ("#logging", "#go", "#question", "#hintbox", "#undo"):
+            assert not p.locator(part).is_visible(), part
+        # A log made before it was solved stays readable and removable.
+        p.evaluate("""code => localStorage.setItem('upd-hunt', JSON.stringify(
+            {[code]: {kind: 'found', what: 'Early find', seen: '2026-12-26'}}))""", DATA[0]["code"])
+        p.reload()
+        assert "Early find" in p.locator("#message").input_value()
+        p.locator("#undo").click()
+        assert not p.locator("#done").is_visible()
+        p.context.close()
+
+        # Two tabs keep each other's logs, and Back never reopens a closed stop.
+        p = visit()
+        p.goto(url)
+        q = p.context.new_page()
+        q.goto(url)
+        for tab, c in ((p, FRESH[0]), (q, FRESH[1])):
+            tab.locator("#list button").nth(FRESH.index(c)).click()
+            tab.locator("[data-kind=gone]").click()
+            tab.locator("#form button").click()
+        q.locator("#back").click()
+        q.wait_for_function("!document.getElementById('home').hidden")
+        assert "2 logged by you" in q.locator("#score").inner_text()
+        assert q.evaluate("location.hash") == ""
+        q.go_forward()
+        assert q.locator("#title").inner_text() == FRESH[1]["title"]
+        q.locator("#back").click()
+        q.wait_for_function("!document.getElementById('home').hidden")
+        # Arriving by a shared link, the list button still works.
+        q.goto(url + "#" + OPEN["code"])
+        q.reload()
+        q.evaluate("history.replaceState(null, '', location.href)")
+        q.locator("#back").click()
+        q.wait_for_function("!document.getElementById('home').hidden")
         p.context.close()
 
         # Without the map library or storage, the list and logging still work.

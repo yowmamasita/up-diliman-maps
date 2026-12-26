@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 
 FIELDS = "code osm_id start title question hint found_by found_on".split()
+RESIDENTIAL = {"community", "housing"}
 
 
 def caches():
@@ -32,6 +33,10 @@ def build():
             print("Hunt: no footprint for", r["code"], r["osm_id"])
             continue
         p = f["properties"]
+        if p["category"] in RESIDENTIAL:
+            # Never send visitors to a place that turned out to be homes.
+            print("Hunt: residential, left out", r["code"], r["osm_id"])
+            continue
         # Evidence solves a cache: any answer in affiliations.tsv closes it here.
         solved = p["category"] != "unknown"
         out.append(

@@ -80,14 +80,14 @@ summary{min-height:44px;padding:10px 0;font-weight:600;cursor:pointer}
 <label for="nick">Nickname for the credit (optional)<input id="nick" autocomplete="nickname"></label>
 <label for="note">Anything else? (optional)<input id="note" autocomplete="off"></label>
 <button class="main">Make my log</button>
-</form>
+</form></div>
 <div id="done" hidden>
 <label for="message">Your log<textarea id="message" readonly></textarea></label>
 <p>Send this with your photo to the person who invited you. It counts on the map after they check it.</p>
 <div class="row"><button id="copy" class="main">Copy log</button><button id="share" hidden>Share</button><a id="github" class="btn" target="_blank" rel="noopener">Send on GitHub</a></div>
 <p id="copied" role="status"></p>
 </div>
-<button id="undo" class="plain" hidden>Remove my log from this phone</button></div>
+<button id="undo" class="plain" hidden>Remove my log from this phone</button>
 </section>
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
@@ -105,7 +105,8 @@ let current = null, kind = null, here = null, watch = null, todo = false;
 
 // Logs live on this phone only. Private browsing can refuse storage, so keep a copy in memory.
 let logs = {};
-try { logs = JSON.parse(localStorage.getItem("upd-hunt") || "{}") || {}; } catch {}
+const load = () => { try { logs = JSON.parse(localStorage.getItem("upd-hunt")) || {}; } catch {} };
+load();
 const save = () => { try { localStorage.setItem("upd-hunt", JSON.stringify(logs)); } catch {} };
 const today = () => {
   const d = new Date();
@@ -181,6 +182,7 @@ function draw() {
 function open(code, push = true) {
   const c = byCode.get(code);
   if (!c) return;
+  const was = current;
   current = c;
   $("home").hidden = true;
   $("cache").hidden = false;
@@ -189,12 +191,13 @@ function open(code, push = true) {
   $("question").textContent = c.question;
   $("hint").textContent = c.hint;
   $("hintbox").open = false;
-  $("hintbox").hidden = !c.hint;
+  $("hintbox").hidden = !c.hint || c.solved;
   $("go").href = `https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lon}`;
   $("record").href = "buildings.html#" + c.id;
   $("state").hidden = !c.solved;
   $("state").textContent = c.solved ? `Solved: ${c.answer}.${c.by ? ` First found by ${c.by}${c.on ? " on " + c.on : ""}.` : ""}` : "";
-  $("logging").hidden = c.solved;
+  // A solved stop needs no visit, but a log on this phone can still be read or removed.
+  for (const id of ["question", "go", "logging"]) $(id).hidden = c.solved;
   const old = Object.hasOwn(logs, code) ? logs[code] : null;
   $("what").value = old?.what || "";
   $("note").value = old?.note || "";
@@ -212,7 +215,11 @@ function open(code, push = true) {
   }
   $("panel").scrollTop = 0;
   $("title").focus({ preventScroll: true });
-  if (push && location.hash !== "#" + code) history.pushState(null, "", "#" + code);
+  // One history step per visit away from the list, so Back always returns to it.
+  if (push && location.hash !== "#" + code) {
+    if (was) history.replaceState(history.state, "", "#" + code);
+    else history.pushState({ list: true }, "", "#" + code);
+  }
 }
 function home(push = true) {
   current = null;
@@ -222,7 +229,7 @@ function home(push = true) {
   draw();
   overview();
   $("panel").scrollTop = 0;
-  if (push && location.hash) history.pushState(null, "", location.pathname + location.search);
+  if (push && location.hash) history.replaceState(null, "", location.pathname + location.search);
 }
 function route() {
   const key = location.hash.slice(1);
@@ -271,6 +278,7 @@ $("form").onsubmit = (e) => {
   const visible = ["found", "nosign"].includes(kind);
   const log = { kind, what: visible ? $("what").value.trim() : "", seen: $("seen").value, note: $("note").value.trim(), nick: $("nick").value.trim() };
   if (kind === "found" && !log.what) { $("what").value = ""; $("what").reportValidity(); return; }
+  load(); // Another tab may have logged something since.
   logs[current.code] = log;
   logs.nick = log.nick;
   save();
@@ -290,8 +298,8 @@ $("copy").onclick = async () => {
 };
 $("share").hidden = !navigator.share;
 $("share").onclick = () => navigator.share({ text: $("message").value }).catch(() => {});
-$("undo").onclick = () => { delete logs[current.code]; save(); open(current.code, false); };
-$("back").onclick = () => home();
+$("undo").onclick = () => { load(); delete logs[current.code]; save(); open(current.code, false); };
+$("back").onclick = () => history.state?.list ? history.back() : home();
 $("todo").onclick = () => { todo = !todo; $("todo").setAttribute("aria-pressed", String(todo)); draw(); };
 
 const tell = (text) => { $("where").hidden = !text; $("where").textContent = text; };
@@ -328,6 +336,7 @@ $("near").onclick = () => {
 };
 
 addEventListener("popstate", route);
+addEventListener("storage", () => { load(); if (!current) draw(); });
 draw();
 route();
 </script>
