@@ -3,6 +3,7 @@
 import csv
 import functools
 import http.server
+import re
 import shutil
 import tempfile
 import threading
@@ -28,11 +29,25 @@ def serve(root):
     return server
 
 
+def check_libraries():
+    """Pages carry their own scripts and styles, so an outage elsewhere can't break them."""
+    pages = [p for p in Path().glob("*.html") if not p.name.endswith(".template.html")]
+    for page in [*pages, Path("site/index.html")]:
+        text = page.read_text()
+        tags = re.findall(r"<script\b[^>]*\bsrc=[^>]*>", text)
+        tags += [t for t in re.findall(r"<link\b[^>]*>", text) if "stylesheet" in t]
+        for tag in tags:
+            link = re.search(r"""(?:src|href)=["']?([^"' >]+)""", tag)[1]
+            assert not re.match(r"(https?:)?//", link), f"{page} loads {link}"
+            assert Path(link).is_file(), f"{page} needs {link}"
+
+
 def check_site():
     with tempfile.TemporaryDirectory() as root:
         for name in ["buildings.geojson", "layers.json"]:
             shutil.copy(name, root)
         shutil.copy("site/index.html", Path(root) / "index.html")
+        shutil.copytree("vendor", Path(root) / "vendor")
         server = serve(root)
         url = f"http://127.0.0.1:{server.server_port}/"
         with sync_playwright() as pw:
@@ -212,4 +227,5 @@ def check_site():
 
 
 if __name__ == "__main__":
+    check_libraries()
     check_site()

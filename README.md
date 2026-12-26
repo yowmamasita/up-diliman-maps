@@ -73,6 +73,7 @@ Open `buildings.html` or `review.html` in a browser. [BUILD.md](BUILD.md) has th
 | `source/hunt.tsv` | The building hunt: which buildings to visit, the question and hint for each, and who found it |
 | `source/settlements.*` | The settlement study, with the reason each remaining building is held back |
 | `source/diliman.osm.pbf` | The OpenStreetMap snapshot everything is built from |
+| `vendor/leaflet/` | An unchanged copy of the Leaflet map library, used by the viewer and the hunt |
 | `site/index.html` | The imagery viewer, published on GitHub Pages as `map-viewer.html` |
 | `*.py`, `*.template.html` | Build scripts and page templates |
 | `contribute.py` | Adds a row to the evidence table, or checks the tables |
@@ -82,6 +83,7 @@ Open `buildings.html` or `review.html` in a browser. [BUILD.md](BUILD.md) has th
 
 - **Code:** [MIT](LICENSE).
 - **Map data and evidence tables:** based on © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Keep that attribution when you reuse them.
+- **Map library:** [Leaflet](https://leafletjs.com/) 1.9.4 in `vendor/leaflet/`, [BSD 2-Clause](vendor/leaflet/LICENSE).
 - **Font:** Source Sans 3 under the [SIL Open Font License](source/OFL.txt).
 - **Roof crops** in `source/roofs/`: UP Department of Geography and UPRI via [OpenAerialMap](https://map.openaerialmap.org/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Google Maps, Overture and [Wikimapia](https://wikimapia.org/) (CC BY-SA) were used only to identify buildings. Research notes cite individual listings (a name, a place ID, a distance) as evidence. No geometry or bulk data from them is included.

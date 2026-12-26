@@ -3,6 +3,7 @@
 import csv
 import json
 import re
+import shutil
 import tempfile
 from pathlib import Path
 
@@ -46,6 +47,7 @@ def check_data():
 def check_page():
     with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
         Path(root, "hunt.html").write_text(page_with(FRESH))
+        shutil.copytree("vendor", Path(root, "vendor"))
         # A solved copy proves that merged evidence closes a cache and credits the finder.
         done = [dict(c) for c in DATA]
         done[0] |= {"solved": True, "answer": "<b>Test Hall</b>", "by": "sunny", "on": "2026-12-27"}
@@ -265,7 +267,7 @@ def check_page():
 
         # Without the map library or storage, the list and logging still work.
         p = visit()
-        p.route("https://unpkg.com/**", lambda r: r.abort())
+        p.route("**/vendor/leaflet/**", lambda r: r.abort())
         p.add_init_script("Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } })")
         p.goto(url + "#%E0%A4%A")
         assert "couldn't load" in p.locator("#map").inner_text()

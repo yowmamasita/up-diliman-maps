@@ -49,6 +49,7 @@ jobs:
           rm _site/*.template.html
           cp buildings.html _site/index.html
           cp -r source _site/source
+          cp -r vendor _site/vendor
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name != 'pull_request'
         with:

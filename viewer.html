@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UP Diliman drone viewer</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <style>html,body,#map{height:100%;margin:0}#info{position:absolute;z-index:1000;bottom:8px;left:8px;background:#fff;padding:6px 10px;font:12px system-ui;border-radius:4px;max-width:60%}</style>
 </head><body><div id="map"></div><div id="info">Drone mosaics (OpenAerialMap, CC-BY 4.0) over Google satellite. Zoom to 21-23 for full detail. Use the layer control (top right) to switch.</div>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="vendor/leaflet/leaflet.js"></script>
 <script src="layers.js"></script>
 <script>
 const map=L.map('map',{maxZoom:23}).setView([14.6537,121.0648],16);
