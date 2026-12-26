@@ -48,6 +48,22 @@ def check_page():
         def visit(width=360, height=740, **options):
             context = browser.new_context(viewport={"width": width, "height": height}, **options)
             context.route("https://tile.openstreetmap.org/**", lambda r: r.abort())
+            context.sends = []
+
+            def receiver(route):
+                context.sends.append(1)
+                reply = context.replies.pop(0) if context.replies else (200, {"saved": True, "alerted": True})
+                if reply is None:
+                    route.abort()
+                else:
+                    cors = {"Access-Control-Allow-Origin": "*"}
+                    route.fulfill(status=reply[0], json=reply[1], headers=cors)
+
+            context.replies = []
+            context.route("https://upd-hunt.bensarmiento.workers.dev/**", receiver)
+            # Keep the last form, because Playwright can't read uploaded files.
+            context.add_init_script("""const real = window.fetch; window.fetch = (u, o) => {
+                if (o?.body instanceof FormData) window.lastForm = o.body; return real(u, o); };""")
             p = context.new_page()
             p.errors = []
             p.on("pageerror", lambda e: p.errors.append(str(e)))
@@ -65,7 +81,7 @@ def check_page():
             assert p.evaluate("location.hash") == "#" + first["code"]
             assert f"{first['lat']},{first['lon']}" in p.locator("#go").get_attribute("href")
             assert not p.locator("#hint").is_visible()
-            p.locator("summary").click()
+            p.locator("#hintbox summary").click()
             assert p.locator("#hint").inner_text() == first["hint"]
             for box in (p.locator("#map").bounding_box(), p.locator("#panel").bounding_box()):
                 assert box["width"] >= 150 and box["height"] >= 150, (width, box)
@@ -86,20 +102,54 @@ def check_page():
         assert p.locator("#title").inner_text() == OPEN["title"]
         p.locator("[data-kind=found]").click()
         p.locator("#what").fill("   ")
-        p.locator("#form button").click()
+        p.locator("#send").click()
         assert not p.locator("#done").is_visible(), "a blank find was accepted"
         p.locator("#what").fill("Annex <img src=x onerror=boom()> & more")
         p.locator("#nick").fill("sunny")
-        p.locator("#form button").click()
+        p.locator("#send").click()
         message = p.locator("#message").input_value()
         for part in (OPEN["code"], OPEN["id"], "Found it", "Annex <img", "Credit: sunny"):
             assert part in message, part
         assert OPEN["id"] in p.locator("#github").get_attribute("href")
+        # Sent without copying anything, and the other ways to send step aside.
+        p.wait_for_function("document.getElementById('sent').textContent.startsWith('Sent.')")
+        assert not p.locator("#other").is_visible() and not p.locator("#again").is_visible()
+        assert p.evaluate("lastForm.get('osm') + lastForm.get('what')") == OPEN["id"] + "Annex <img src=x onerror=boom()> & more"
+        # A lost signal keeps the log and its photo through a reload, then sends once.
+        p.context.replies[:] = [None, None]
+        p.locator("[data-kind=found]").click()
+        p.locator("#photo").set_input_files({"name": "x.jpg", "mimeType": "image/jpeg", "buffer": b"not a photo"})
+        p.locator("#send").click()
+        p.wait_for_function("document.getElementById('problem').textContent.includes('be read')")
+        p.locator("#photo").set_input_files("facility-preview.png")
+        p.locator("#send").click()
+        p.wait_for_function("document.getElementById('sent').textContent.startsWith('Not sent yet')")
+        first = p.evaluate("lastForm.get('id')")
+        p.reload()
+        p.wait_for_function("document.getElementById('sent').textContent.startsWith('Not sent yet')")
+        assert p.evaluate("lastForm.get('id')") == first
+        p.locator("#other summary").click()
+        message = p.locator("#message").input_value()
         p.locator("#copy").click()
         p.wait_for_function("document.getElementById('copied').textContent.startsWith('Copied')")
         assert p.evaluate("navigator.clipboard.readText()").splitlines() == message.splitlines()
+        p.locator("#again").click()
+        p.wait_for_function("document.getElementById('sent').textContent.startsWith('Sent.')")
+        photo = p.evaluate("""async () => { const f = lastForm.get('photo'), b = await createImageBitmap(f);
+            return { type: f.type, size: f.size, side: Math.max(b.width, b.height), id: lastForm.get('id') }; }""")
+        assert photo["type"] == "image/jpeg" and photo["id"] == first, photo
+        assert 0 < photo["size"] < 3_000_000 and photo["side"] <= 1800, photo
+        count = len(p.context.sends)
         p.reload()
-        assert p.locator("#message").input_value() == message
+        p.wait_for_timeout(300)
+        assert len(p.context.sends) == count, "a sent log was sent again"
+        # A refusal and a missed alert are both said plainly.
+        for reply, words in [((429, {"error": "Too many"}), "Not sent: Too many"), ((200, {"saved": True, "alerted": False}), "Saved, but")]:
+            p.context.replies[:] = [reply]
+            p.locator("[data-kind=found]").click()
+            p.locator("#send").click()
+            p.wait_for_function("w => document.getElementById('sent').textContent.startsWith(w)", arg=words)
+            assert p.locator("#other").is_visible()
         p.locator("#back").click()
         assert "1 logged by you" in p.locator("#score").inner_text()
         p.locator("#todo").click()
@@ -113,7 +163,7 @@ def check_page():
         for kind in ("nosign", "gone", "blocked"):
             p.locator(f"[data-kind={kind}]").click()
             assert p.locator("#what").is_visible() == (kind == "nosign")
-            p.locator("#form button").click()
+            p.locator("#send").click()
             assert p.locator("#done").is_visible(), kind
         assert not p.errors, p.errors
         p.context.close()
@@ -177,7 +227,7 @@ def check_page():
         for tab, c in ((p, FRESH[0]), (q, FRESH[1])):
             tab.locator("#list button").nth(FRESH.index(c)).click()
             tab.locator("[data-kind=gone]").click()
-            tab.locator("#form button").click()
+            tab.locator("#send").click()
         q.locator("#back").click()
         q.wait_for_function("!document.getElementById('home').hidden")
         assert "2 logged by you" in q.locator("#score").inner_text()
@@ -202,7 +252,7 @@ def check_page():
         assert "couldn't load" in p.locator("#map").inner_text()
         p.goto(url + "#" + OPEN["code"])
         p.locator("[data-kind=gone]").click()
-        p.locator("#form button").click()
+        p.locator("#send").click()
         assert "No building there" in p.locator("#message").input_value()
         assert not p.errors, p.errors
         p.context.close()

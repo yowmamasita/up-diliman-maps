@@ -98,6 +98,9 @@ files = [
         Path,
         [
             "hunt.py",
+            "receiver/worker.js",
+            "receiver/wrangler.toml",
+            "receiver/test.py",
             "hunt.template.html",
             "hunt.html",
             "test_hunt.py",

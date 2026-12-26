@@ -48,6 +48,8 @@ input,textarea{font:inherit;display:block;width:100%;margin-top:4px;padding:10px
 #message{min-height:170px}
 details{border-block:1px solid var(--line);margin:12px 0}
 summary{min-height:44px;padding:10px 0;font-weight:600;cursor:pointer}
+button:disabled{opacity:.6}
+#problem{color:#a30000;font-weight:600}
 .rules{background:#f3f5f0;padding:10px 12px;border-radius:8px}
 @media(min-width:760px),(orientation:landscape) and (max-height:500px){body{flex-direction:row-reverse}#panel{flex:0 0 min(400px,48%);height:100%}#map{flex:1;height:100%}}
 </style>
@@ -64,7 +66,7 @@ summary{min-height:44px;padding:10px 0;font-weight:600;cursor:pointer}
 <div class="row tools"><button id="near" aria-pressed="false">Near me</button><button id="todo" aria-pressed="false">Still to find</button></div>
 <p id="where" class="soft" role="status" hidden></p>
 <ul id="list"></ul>
-<p class="soft">A community project, not affiliated with UP. Your location stays on this phone. <a href="buildings.html">See the full map</a></p>
+<p class="soft">A community project, not affiliated with UP. Your location stays on this phone, and only what you send leaves it. <a href="buildings.html">See the full map</a></p>
 </section>
 <section id="cache" hidden>
 <button id="back" class="plain">← All buildings</button>
@@ -76,17 +78,23 @@ summary{min-height:44px;padding:10px 0;font-weight:600;cursor:pointer}
 <div id="logging"><p><b>What did you find?</b></p>
 <div class="choices" id="choices"></div>
 <form id="form" hidden>
-<label id="whatlabel" for="what">What is it?<input id="what" autocomplete="off" placeholder="Name on the sign, or who told you"></label>
+<label id="whatlabel" for="what">What is it?<input id="what" autocomplete="off" maxlength="200" placeholder="Name on the sign, or who told you"></label>
 <label for="seen">Date you went<input id="seen" type="date" required></label>
-<label for="nick">Nickname for the credit (optional)<input id="nick" autocomplete="nickname"></label>
-<label for="note">Anything else? (optional)<input id="note" autocomplete="off"></label>
-<button class="main">Make my log</button>
+<label for="photo">Photo of the sign or building<input id="photo" type="file" accept="image/*"></label>
+<label for="nick">Nickname for the credit (optional)<input id="nick" autocomplete="nickname" maxlength="40"></label>
+<label for="note">Anything else? (optional)<input id="note" autocomplete="off" maxlength="500"></label>
+<button id="send" class="main">Send it</button>
+<p class="soft">This goes privately to the map's maintainer, who checks it before it counts. Location data is removed from the photo.</p>
+<p id="problem" role="alert"></p>
 </form></div>
 <div id="done" hidden>
+<p id="sent" class="rules" role="status"></p>
+<button id="again" class="main">Try again</button>
+<details id="other"><summary>Send it another way</summary>
 <label for="message">Your log<textarea id="message" readonly></textarea></label>
-<p>Send this with your photo to the person who invited you. It counts on the map after they check it.</p>
-<div class="row"><button id="copy" class="main">Copy log</button><button id="share" hidden>Share</button><a id="github" class="btn" target="_blank" rel="noopener">Send on GitHub</a></div>
-<p id="copied" role="status"></p>
+<div class="row"><button id="copy">Copy log</button><button id="share" hidden>Share</button><a id="github" class="btn" target="_blank" rel="noopener">Post on GitHub</a></div>
+<p class="soft">GitHub posts are public.</p>
+<p id="copied" role="status"></p></details>
 </div>
 <button id="undo" class="plain" hidden>Remove my log from this phone</button>
 </section>
@@ -94,6 +102,7 @@ summary{min-height:44px;padding:10px 0;font-weight:600;cursor:pointer}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 const CACHES = /*CACHES*/;
+const SEND = "https://upd-hunt.bensarmiento.workers.dev/log";
 const KINDS = {
   found: "Found it",
   nosign: "There, but no sign",
@@ -171,7 +180,7 @@ function draw() {
     const li = el("li"), b = el("button"), text = el("span");
     const s = status(c);
     text.append(el("b", c.title), el("small", s === "solved" ? "Solved: " + c.answer
-      : s === "logged" ? "You logged: " + KINDS[logs[c.code].kind]
+      : s === "logged" ? (logs[c.code].sent ? "Sent: " : "Not sent yet: ") + KINDS[logs[c.code].kind]
       : c.start ? "Good first stop" : c.code));
     b.append(el("div", badge(c), "dot " + s), text);
     if (here) b.append(el("i", far(metres(c))));
@@ -208,7 +217,9 @@ function open(code, push = true) {
   $("nick").value = old?.nick || logs.nick || "";
   $("undo").hidden = !old;
   $("done").hidden = !old;
-  choose(old?.kind || null);
+  choose(null);
+  $("photo").value = "";
+  $("problem").textContent = "";
   if (old) show(c, old);
   drawPins();
   if (map) {
@@ -262,33 +273,136 @@ function message(c, log) {
     "Visited: " + log.seen,
     log.note && "Note: " + log.note,
     log.nick && "Credit: " + log.nick,
+    log.photo && "I have a photo of it.",
     "Building ID: " + c.id,
     location.origin + location.pathname + "#" + c.code,
   ].filter(Boolean).join("\n");
 }
 function show(c, log) {
   $("message").value = message(c, log);
+  const busy = sending.has(log.id);
   $("copied").textContent = "";
   $("done").hidden = false;
+  $("sent").textContent = busy ? "Sending…"
+    : log.sent && log.alerted ? "Sent. Thank you! It counts on the map once it's checked."
+    : log.sent ? "Saved, but the maintainer wasn't alerted. Please also tell them you sent it."
+    : log.error ? "Not sent: " + log.error
+    : log.id ? "Not sent yet. It's saved on this phone and will send when you open this page with a signal."
+    : "Saved on this phone only. Choose an answer above to send it.";
+  $("again").hidden = busy || log.sent || !log.id;
+  $("other").hidden = busy || (log.sent && log.alerted);
   $("undo").hidden = false;
   $("github").href = "https://github.com/yowmamasita/up-diliman-maps/issues/new?" + new URLSearchParams({
     template: "identify-building.yml", title: `Building: ${c.id} (${c.code})`, osm_id: c.id,
     what: log.what || KINDS[log.kind], evidence: message(c, log),
   });
 }
-$("form").onsubmit = (e) => {
+// A photo waits here until its log is sent, so it survives a closed page and a dead signal.
+const spare = new Map();
+function store(mode, act) {
+  return new Promise((done, fail) => {
+    const r = indexedDB.open("upd-hunt", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("photos");
+    r.onerror = () => fail(r.error);
+    r.onsuccess = () => {
+      const tx = r.result.transaction("photos", mode), q = act(tx.objectStore("photos"));
+      tx.oncomplete = () => { r.result.close(); done(q.result); };
+      tx.onerror = tx.onabort = () => { r.result.close(); fail(tx.error); };
+    };
+  });
+}
+const keepPhoto = (id, blob) => { spare.set(id, blob); return store("readwrite", (s) => s.put(blob, id)).catch(() => {}); };
+const readPhoto = (id) => spare.has(id) ? spare.get(id) : store("readonly", (s) => s.get(id)).catch(() => null);
+const dropPhoto = (id) => { spare.delete(id); return store("readwrite", (s) => s.delete(id)).catch(() => {}); };
+
+// Redrawing the photo makes it small enough for mobile data and leaves its GPS data behind.
+async function shrink(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const k = Math.min(1, 1800 / Math.max(img.naturalWidth, img.naturalHeight));
+    const canvas = el("canvas");
+    canvas.width = Math.max(1, Math.round(img.naturalWidth * k));
+    canvas.height = Math.max(1, Math.round(img.naturalHeight * k));
+    const g = canvas.getContext("2d");
+    g.fillStyle = "#fff";
+    g.fillRect(0, 0, canvas.width, canvas.height);
+    g.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise((ok) => canvas.toBlob(ok, "image/jpeg", 0.82));
+    if (!blob) throw new Error("empty");
+    return blob;
+  } finally { URL.revokeObjectURL(url); }
+}
+
+const sending = new Set();
+async function deliver(code) {
+  const c = byCode.get(code), log = Object.hasOwn(logs, code) ? logs[code] : null;
+  if (!c || !log?.id || log.sent || sending.has(log.id)) return;
+  sending.add(log.id);
+  refresh(code);
+  let result = {};
+  try {
+    const photo = log.photo ? await readPhoto(log.id) : null;
+    const body = new FormData();
+    const note = log.photo && !photo ? (log.note + " (The photo was lost on the phone.)").trim().slice(-500) : log.note;
+    for (const [k, v] of Object.entries({ id: log.id, code, osm: c.id, title: c.title, kind: log.kind, what: log.what, seen: log.seen, note, nick: log.nick })) body.append(k, v);
+    if (photo) body.append("photo", photo, "photo.jpg");
+    // The receiver ignores an id it already has, so trying again is always safe.
+    const r = await fetch(SEND, { method: "POST", body, signal: AbortSignal.timeout?.(60000) });
+    const reply = await r.json();
+    result = r.ok && reply.saved ? { sent: true, alerted: reply.alerted } : { error: reply.error || "The receiver refused it." };
+  } catch { result = { error: "" }; }
+  sending.delete(log.id);
+  load();
+  if (logs[code]?.id === log.id) {
+    Object.assign(logs[code], { error: "" }, result);
+    save();
+    if (result.sent) dropPhoto(log.id);
+  }
+  refresh(code);
+}
+function refresh(code) {
+  if (!current) draw();
+  else if (current.code === code && Object.hasOwn(logs, code)) show(current, logs[code]);
+}
+function sendWaiting() { for (const code of Object.keys(logs)) if (byCode.has(code)) deliver(code); }
+
+$("form").onsubmit = async (e) => {
   e.preventDefault();
-  const visible = ["found", "nosign"].includes(kind);
-  const log = { kind, what: visible ? $("what").value.trim() : "", seen: $("seen").value, note: $("note").value.trim(), nick: $("nick").value.trim() };
+  const c = current, visible = ["found", "nosign"].includes(kind);
+  const log = { id: "", kind, what: visible ? $("what").value.trim() : "", seen: $("seen").value, note: $("note").value.trim(), nick: $("nick").value.trim(), photo: false, sent: false };
   if (kind === "found" && !log.what) { $("what").value = ""; $("what").reportValidity(); return; }
+  $("problem").textContent = "";
+  $("send").disabled = true;
+  try {
+    log.id = crypto.randomUUID();
+    const file = $("photo").files[0];
+    if (file) {
+      let blob;
+      try { blob = await shrink(file); }
+      catch { $("problem").textContent = "This photo can't be read. Choose another, or send without one."; return; }
+      await keepPhoto(log.id, blob);
+      log.photo = true;
+    }
+  } finally { $("send").disabled = false; }
   load(); // Another tab may have logged something since.
-  logs[current.code] = log;
+  if (logs[c.code]?.id) dropPhoto(logs[c.code].id);
+  logs[c.code] = log;
   logs.nick = log.nick;
   save();
-  show(current, log);
   drawPins();
-  $("done").scrollIntoView({ block: "nearest" });
+  if (current === c) {
+    $("photo").value = "";
+    choose(null);
+    show(c, log);
+    $("done").scrollIntoView({ block: "nearest" });
+  }
+  deliver(c.code);
 };
+$("again").onclick = () => deliver(current.code);
+addEventListener("online", sendWaiting);
 $("copy").onclick = async () => {
   try {
     await navigator.clipboard.writeText($("message").value);
@@ -301,7 +415,7 @@ $("copy").onclick = async () => {
 };
 $("share").hidden = !navigator.share;
 $("share").onclick = () => navigator.share({ text: $("message").value }).catch(() => {});
-$("undo").onclick = () => { load(); delete logs[current.code]; save(); open(current.code, false); };
+$("undo").onclick = () => { load(); if (logs[current.code]?.id) dropPhoto(logs[current.code].id); delete logs[current.code]; save(); open(current.code, false); };
 $("back").onclick = () => history.state?.list ? history.back() : home();
 $("todo").onclick = () => { todo = !todo; $("todo").setAttribute("aria-pressed", String(todo)); draw(); };
 
@@ -342,6 +456,7 @@ addEventListener("popstate", route);
 addEventListener("storage", () => { load(); if (!current) draw(); });
 draw();
 route();
+sendWaiting();
 </script>
 </body>
 </html>
